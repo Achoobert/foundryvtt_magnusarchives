@@ -1,7 +1,7 @@
 {
   "id": "magnusarchives",
   "title": "The Magnus Archives",
-  "description": "An unofficial Foundry VTT v14 system for The Magnus Archives Roleplaying Game, with Stress, the damage track and the book's price categories.",
+  "description": "An unofficial Foundry VTT v14 system for The Magnus Archives Roleplaying Game",
   "version": "0.1.0-beta.5",
   "manifest": "https://github.com/Achoobert/foundryvtt_magnusarchives/releases/latest/download/system.json",
   "download": "https://github.com/Achoobert/foundryvtt_magnusarchives/releases/latest/download/magnusarchives.zip",
@@ -14,16 +14,32 @@
       "name": "Achoobert"
     },
     {
-      "name": "Cypher V2 Contributors"
+      "name": "SebsokK"
+    },
+    {
+      "name": "Marko"
     }
   ],
   "esmodules": ["dist/magnusarchives.mjs"],
   "styles": ["dist/magnusarchives.css"],
+  "flags": {
+    "hotReload": {
+      "extensions": ["hbs", "css", "json", "js", "html"],
+      "paths": [
+        "styles/",
+        "lang/",
+        "templates/",
+        "themes/",
+        "packs/",
+        "module/"
+      ]
+    }
+  },
   "media": [
     {
       "type": "setup",
-      "url": "systems/magnusarchives/assets/magnusmeta.webp",
-      "thumbnail": "systems/magnusarchives/assets/magnusmeta.webp"
+      "url": "systems/magnusarchives/assets/magnuslobby.webp",
+      "thumbnail": "systems/magnusarchives/assets/magnuslobby.webp"
     }
   ],
   "packs": [
@@ -117,6 +133,16 @@
       "path": "packs/example-characters",
       "type": "Actor",
       "system": "magnusarchives"
+    },
+    {
+      "name": "gm-macros",
+      "label": "GM Macros",
+      "path": "packs/gm-macros",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
     }
   ],
   "documentTypes": {

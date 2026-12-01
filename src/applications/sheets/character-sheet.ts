@@ -1902,6 +1902,15 @@ export class CharacterSheet extends ActorSheetV2 {
       character,
       shield: headerShield?.tracks[index] ?? null
     }));
+    const damageTrackSteps = headerDamageTrack(
+      coreSystem.damageTrack.step,
+      coreSystem.derived.damageTrack.hurtAvailable
+    ).map((entry) => ({
+      ...entry,
+      label: game.i18n.localize(entry.label),
+      hint: game.i18n.localize(entry.hintLabel),
+      notes: entry.noteLabels.map((note) => game.i18n.localize(note))
+    }));
     const header = {
       appearance: resolveCharacterAppearance(coreSystem.appearance, this.actor.img),
       identity,
@@ -1949,14 +1958,8 @@ export class CharacterSheet extends ActorSheetV2 {
         hurtAvailable: coreSystem.derived.damageTrack.hurtAvailable,
         dead: coreSystem.derived.damageTrack.dead,
         canEdit: this.isEditable,
-        steps: headerDamageTrack(coreSystem.damageTrack.step, coreSystem.derived.damageTrack.hurtAvailable).map(
-          (entry) => ({
-            ...entry,
-            label: game.i18n.localize(entry.label),
-            hint: game.i18n.localize(entry.hintLabel),
-            notes: entry.noteLabels.map((note) => game.i18n.localize(note))
-          })
-        )
+        steps: damageTrackSteps,
+        currentNotes: damageTrackSteps.find((entry) => entry.current)?.notes ?? []
       },
       recoveries: headerRecoveries(coreSystem.recovery.slots).map((recovery) => ({
         ...recovery,

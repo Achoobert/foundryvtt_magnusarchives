@@ -1,4 +1,10 @@
-import {DAMAGE_TRACK_STEPS, RECOVERY_KINDS, RECOVERY_TYPES, REST_TYPES} from "../../constants/system";
+import {
+  DAMAGE_TRACK_STEPS,
+  HURT_STEP_ABILITY_SLUGS,
+  RECOVERY_KINDS,
+  RECOVERY_TYPES,
+  REST_TYPES
+} from "../../constants/system";
 import type {
   CharacterDerivedData,
   CharacterOverrides,
@@ -522,6 +528,18 @@ export class CharacterDataModel extends ActorDataModelBase {
           slug?: string;
         }
       }));
+    const hurtStep = allItems
+      .filter(
+        (item) =>
+          item.type === "ability" && HURT_STEP_ABILITY_SLUGS.includes((item.system as {slug?: string}).slug ?? "")
+      )
+      .map((item) => ({
+        id: `ability.${item.id}.hurt-step`,
+        sourceId: item.id ?? "",
+        sourceType: "item" as const,
+        label: item.name ?? "",
+        value: 1
+      }));
     const proficiencies = (
       this as unknown as {
         proficiencies: {
@@ -553,7 +571,7 @@ export class CharacterDataModel extends ActorDataModelBase {
       this.stats,
       this.wounds,
       this.recovery.used,
-      packages.extensions,
+      {...packages.extensions, hurtStep},
       parentItems,
       combinedProficiencies,
       this.recovery.bonus,

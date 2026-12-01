@@ -485,16 +485,8 @@
     list-style: none;
 
     > li {
-      display: grid;
-      grid-template-columns: 5rem minmax(0, 1fr);
-      gap: 0.3rem;
-      align-items: start;
+      width: 5rem;
       min-width: 0;
-    }
-
-    // Only the current step's notes are shown; the rest live in each step's tooltip.
-    > li:not(:has(.is-current)) .character-hud-damage-step-notes {
-      display: none;
     }
   }
 
@@ -505,7 +497,7 @@
     margin: 0;
     padding: 0;
     color: var(--magnusarchives-text-muted);
-    font-size: 0.52rem;
+    font-size: 0.62rem;
     line-height: 1.25;
     list-style: none;
 
@@ -574,8 +566,9 @@
     justify-content: flex-start;
   }
 
+  // -/+ sit at the right end of the STRESS heading row.
   .character-hud-stress-actions {
-    justify-content: flex-end;
+    margin-left: auto;
   }
 
   .character-hud-wounds {

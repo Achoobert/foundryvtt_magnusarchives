@@ -79,12 +79,6 @@
       <article class="character-hud-card character-hud-damage-track {{#if header.damageTrack.dead}}is-dead{{/if}}">
         <div class="character-hud-card-heading">
           <strong class="character-hud-card-title">{{localize "MAGNUSARCHIVES.DamageTrack.Label"}}</strong>
-          {{#if header.damageTrack.canEdit}}
-            <span class="character-hud-track-actions">
-              <button type="button" class="magnusarchives-icon-action" data-action="healDamageTrack" title="{{localize 'MAGNUSARCHIVES.DamageTrack.Heal'}}" aria-label="{{localize 'MAGNUSARCHIVES.DamageTrack.Heal'}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
-              <button type="button" class="magnusarchives-icon-action" data-action="applySeriousInjury" title="{{localize 'MAGNUSARCHIVES.DamageTrack.SeriousInjury'}}" aria-label="{{localize 'MAGNUSARCHIVES.DamageTrack.SeriousInjury'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-            </span>
-          {{/if}}
         </div>
         <ol class="character-hud-damage-track-steps" role="radiogroup" aria-label="{{localize 'MAGNUSARCHIVES.DamageTrack.Label'}}">
           {{#each header.damageTrack.steps as |entry|}}
@@ -94,21 +88,27 @@
               {{else}}
                 <span class="character-hud-damage-step {{#if entry.current}}is-current{{/if}} {{#if entry.reached}}is-reached{{/if}}" role="radio" aria-checked="{{entry.current}}" title="{{entry.hint}}">{{entry.label}}</span>
               {{/if}}
-              {{#if entry.notes.length}}
-                <ul class="character-hud-damage-step-notes">
-                  {{#each entry.notes as |note|}}<li>{{note}}</li>{{/each}}
-                </ul>
-              {{/if}}
             </li>
           {{/each}}
         </ol>
         {{#if header.damageTrack.dead}}<strong class="character-hud-danger">{{localize "MAGNUSARCHIVES.DamageTrack.dead"}}</strong>{{/if}}
+        {{#if header.damageTrack.currentNotes.length}}
+          <ul class="character-hud-damage-step-notes">
+            {{#each header.damageTrack.currentNotes as |note|}}<li>{{note}}</li>{{/each}}
+          </ul>
+        {{/if}}
       </article>
 
       <article class="character-hud-card character-hud-stress">
         <div class="character-hud-card-heading">
           <strong class="character-hud-card-title">{{localize "MAGNUSARCHIVES.Stress.Label"}}</strong>
           {{#if header.stress.level}}<span class="character-hud-hindrance" title="{{localize 'MAGNUSARCHIVES.Stress.Hindrance'}}">{{header.stress.hindranceModifier}}</span>{{/if}}
+          {{#if header.stress.canEdit}}
+            <div class="character-hud-stress-actions">
+              <button type="button" class="magnusarchives-icon-action" data-action="adjustStress" data-delta="-1" title="{{localize 'MAGNUSARCHIVES.Stress.Relieve'}}" aria-label="{{localize 'MAGNUSARCHIVES.Stress.Relieve'}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+              <button type="button" class="magnusarchives-icon-action" data-action="adjustStress" data-delta="1" title="{{localize 'MAGNUSARCHIVES.Stress.Apply'}}" aria-label="{{localize 'MAGNUSARCHIVES.Stress.Apply'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            </div>
+          {{/if}}
         </div>
         <div class="character-hud-stress-values">
           <label class="character-hud-stat-box">
@@ -127,16 +127,10 @@
           <small>{{localize "MAGNUSARCHIVES.Stress.Supernatural"}}</small>
           {{#if header.stress.canEdit}}<input class="character-hud-stat-value" name="system.stress.supernatural" type="number" data-dtype="Number" value="{{header.stress.supernatural}}" min="0" step="1" inputmode="numeric">{{else}}<strong class="character-hud-stat-value">{{header.stress.supernatural}}</strong>{{/if}}
         </label>
-        {{#if header.stress.canEdit}}
-          <div class="character-hud-stress-actions">
-            <button type="button" class="magnusarchives-icon-action" data-action="adjustStress" data-delta="-1" title="{{localize 'MAGNUSARCHIVES.Stress.Relieve'}}" aria-label="{{localize 'MAGNUSARCHIVES.Stress.Relieve'}}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
-            <button type="button" class="magnusarchives-icon-action" data-action="adjustStress" data-delta="1" title="{{localize 'MAGNUSARCHIVES.Stress.Apply'}}" aria-label="{{localize 'MAGNUSARCHIVES.Stress.Apply'}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-          </div>
-        {{/if}}
       </article>
       <article class="character-hud-card character-hud-recovery">
-        <div class="character-hud-card-heading character-hud-recovery-heading">
           <strong class="character-hud-card-title">{{localize "MAGNUSARCHIVES.Character.Recovery"}}</strong>
+        <div class="character-hud-card-heading character-hud-recovery-heading">
           <small class="character-hud-recovery-formula">{{header.recoveryFormulaLabel}}</small>
           {{#if header.canResetRecoveries}}<button type="button" class="magnusarchives-icon-action" data-action="resetRecoveries" title="{{localize 'MAGNUSARCHIVES.Hud.ResetRecoveries'}}" aria-label="{{localize 'MAGNUSARCHIVES.Hud.ResetRecoveries'}}"><i class="fa-solid fa-rotate-right"></i></button>{{/if}}
         </div>

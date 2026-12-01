@@ -23,6 +23,7 @@ import {initializePlayerIntrusionController} from "./intrusions/player-intrusion
 import {initializeCombatTrackerDoneReset, registerCombatTracker} from "./applications/combat-tracker";
 import {registerCombatTurnMarker, registerGamePause} from "./applications/game-pause";
 import {initializeBlankCanvasBackground} from "./canvas/blank-canvas-background";
+import {initializeHorrorOverlay} from "./horror/horror-overlay";
 import {
   prepareCharacterGenreCompendiumIndexes,
   registerGenreCompendiumIndexFields
@@ -56,6 +57,7 @@ Hooks.once("init", async () => {
 
 Hooks.once("ready", async () => {
   initializeBlankCanvasBackground();
+  initializeHorrorOverlay();
   const selectedTheme = String(game.settings.get(SYSTEM_ID, SETTING_KEYS.theme));
   game.magnusarchives.themes.apply(game.magnusarchives.themes.has(selectedTheme) ? selectedTheme : "core");
   initializeGMIntrusionController(game.magnusarchives.services.intrusions, game.magnusarchives.services.intrusionChat);

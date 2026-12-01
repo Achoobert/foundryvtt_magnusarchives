@@ -232,6 +232,7 @@ interface MagnusArchivesGameApi {
   readonly rules: import("../rules/rule-registry").RuleRegistry;
   readonly services: import("../services").CoreServices;
   readonly themes: import("../themes/theme-registry").ThemeRegistry;
+  readonly horror: import("../horror/horror-api").HorrorApi;
 }
 
 declare const game: {

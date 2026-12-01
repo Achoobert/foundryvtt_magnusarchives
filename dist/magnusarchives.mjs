@@ -1,13 +1,13 @@
-const U = "magnusarchives", Pr = "0.1.0";
-const ie = ["inability", "untrained", "trained", "specialized", "expert"], Os = ["choose", "might", "speed", "intellect"], Le = ["light", "medium", "heavy"], Bs = ["melee", "ranged"], Gn = ["immediate", "short", "long", "very-long", "specified"], je = ["light", "medium", "heavy"], Ls = ["block", "blockWithShield", "dodge"], xr = ["d6", "d10", "d20"], Kn = ["subtle", "manifest"], Xn = ["low", "medium", "advanced", "high", "ultra"], ge = ["minor", "moderate", "major"], Bt = ["hale", "hurt", "impaired", "debilitated", "dead"], xi = ["none", "stress", "seriousInjury"];
-const Un = [
+const G = "magnusarchives", Yr = "0.1.0";
+const ie = ["inability", "untrained", "trained", "specialized", "expert"], Ys = ["choose", "might", "speed", "intellect"], Le = ["light", "medium", "heavy"], Js = ["melee", "ranged"], Dn = ["immediate", "short", "long", "very-long", "specified"], je = ["light", "medium", "heavy"], Qs = ["block", "blockWithShield", "dodge"], Jr = ["d6", "d10", "d20"], Zn = ["subtle", "manifest"], ea = ["low", "medium", "advanced", "high", "ultra"], ge = ["minor", "moderate", "major"], jt = ["hale", "hurt", "impaired", "debilitated", "dead"], Qr = ["protector-tough", "never-says-die-tough"], Bi = ["none", "stress", "seriousInjury"];
+const Fn = [
   "inexpensive",
   "moderate",
   "expensive",
   "veryExpensive",
   "exorbitant",
   "priceless"
-], js = [
+], Zs = [
   "action",
   "firstAction",
   "lastAction",
@@ -17,72 +17,282 @@ const Un = [
   "perpetual",
   "passive",
   "special"
-], Ga = ["none", "might", "speed", "intellect", "choose"], Ws = ["none", "task", "attack", "defense"], _s = ["none", "single", "multiple"], ke = ["one-action", "10-minutes", "1-hour", "10-hours"], qr = ["normal", "nonRest"], Or = ["10-minutes", "1-hour", "10-hours"];
-function Br(n, e, t) {
-  return Object.freeze({
-    version: Pr,
-    rules: n,
-    services: e,
-    themes: t
+], $a = ["none", "might", "speed", "intellect", "choose"], eo = ["none", "task", "attack", "defense"], to = ["none", "single", "multiple"], ke = ["one-action", "10-minutes", "1-hour", "10-hours"], Zr = ["normal", "nonRest"], el = ["10-minutes", "1-hour", "10-hours"];
+function Qe(n) {
+  const e = Number(n);
+  return Number.isFinite(e) ? Math.min(20, Math.max(1, Math.trunc(e))) : 1;
+}
+function tl(n) {
+  return Number.isInteger(n) && Number(n) >= 1 && Number(n) <= 20;
+}
+function io(n) {
+  const e = Qe(n);
+  return e === 1 ? "neutral" : e <= 3 ? "low" : e <= 5 ? "elevated" : e <= 8 ? "severe" : e <= 12 ? "extreme" : e <= 16 ? "catastrophic" : "maximum";
+}
+function no(n) {
+  return (Qe(n) - 1) / 19 * 100;
+}
+const q = {
+  difficultyVisibility: "difficultyVisibility",
+  showGmRollAudit: "showGmRollAudit",
+  defaultDifficultyCeiling: "defaultDifficultyCeiling",
+  enabledRuleModules: "enabledRuleModules",
+  interfaceHiddenDifficulty: "interfaceHiddenDifficulty",
+  debugRules: "debugRules",
+  worldSchemaVersion: "worldSchemaVersion",
+  theme: "theme",
+  horrorIntrusionRange: "horrorIntrusionRange",
+  horrorOverlayVignette: "horrorOverlayVignette",
+  horrorOverlayBlood: "horrorOverlayBlood",
+  horrorOverlayStatic: "horrorOverlayStatic",
+  horrorOverlayGlitch: "horrorOverlayGlitch",
+  pendingIntrusionXP: "gmIntrusions"
+};
+function il(n) {
+  game.settings.register(G, q.difficultyVisibility, {
+    name: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Name",
+    hint: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Hint",
+    scope: "world",
+    // Legacy compatibility only. Roll cards now have fixed, unambiguous disclosure rules.
+    config: !1,
+    type: String,
+    choices: {
+      full: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Full",
+      resultOnly: "MAGNUSARCHIVES.Settings.DifficultyVisibility.ResultOnly",
+      rollOnly: "MAGNUSARCHIVES.Settings.DifficultyVisibility.RollOnly"
+    },
+    default: "full"
+  }), game.settings.register(G, q.showGmRollAudit, {
+    name: "MAGNUSARCHIVES.Settings.ShowGmRollAudit.Name",
+    hint: "MAGNUSARCHIVES.Settings.ShowGmRollAudit.Hint",
+    scope: "world",
+    config: !0,
+    type: Boolean,
+    default: !1
+  }), game.settings.register(G, q.defaultDifficultyCeiling, {
+    name: "MAGNUSARCHIVES.Settings.DifficultyCeiling.Name",
+    hint: "MAGNUSARCHIVES.Settings.DifficultyCeiling.Hint",
+    scope: "world",
+    config: !0,
+    type: Number,
+    default: 10,
+    range: { min: 0, max: 15, step: 1 }
+  }), game.settings.register(G, q.interfaceHiddenDifficulty, {
+    name: "MAGNUSARCHIVES.Settings.HiddenDifficulty.Name",
+    hint: "MAGNUSARCHIVES.Settings.HiddenDifficulty.Hint",
+    scope: "world",
+    config: !0,
+    type: Boolean,
+    default: !0
+  }), game.settings.register(G, q.enabledRuleModules, {
+    scope: "world",
+    config: !1,
+    type: Array,
+    default: []
+  }), game.settings.register(G, q.debugRules, {
+    name: "MAGNUSARCHIVES.Settings.DebugRules.Name",
+    hint: "MAGNUSARCHIVES.Settings.DebugRules.Hint",
+    scope: "world",
+    config: !0,
+    type: Boolean,
+    default: !1
+  }), game.settings.register(G, q.worldSchemaVersion, {
+    scope: "world",
+    config: !1,
+    type: Number,
+    default: 1
+  }), game.settings.register(G, q.theme, {
+    name: "MAGNUSARCHIVES.Settings.Theme.Name",
+    hint: "MAGNUSARCHIVES.Settings.Theme.Hint",
+    scope: "world",
+    config: !0,
+    type: String,
+    choices: n.choices(),
+    default: "core",
+    onChange: (e) => n.apply(e)
+  }), game.settings.register(G, q.horrorIntrusionRange, {
+    name: "MAGNUSARCHIVES.Horror.SettingName",
+    hint: "MAGNUSARCHIVES.Horror.SettingHint",
+    scope: "world",
+    config: !1,
+    type: Number,
+    default: 1,
+    range: {
+      min: 1,
+      max: 20,
+      step: 1
+    },
+    onChange: (e) => Hooks.callAll("magnusarchivesHorrorIntrusionRangeChanged", Qe(e))
+  });
+  for (const [e, t] of nl)
+    game.settings.register(G, q[e], {
+      name: `MAGNUSARCHIVES.Horror.Overlay.${t}.Name`,
+      hint: `MAGNUSARCHIVES.Horror.Overlay.${t}.Hint`,
+      scope: "world",
+      config: !0,
+      type: Boolean,
+      default: !0,
+      onChange: () => Hooks.callAll("magnusarchivesHorrorOverlaySettingsChanged", so())
+    });
+  game.settings.register(G, q.pendingIntrusionXP, {
+    scope: "world",
+    config: !1,
+    type: Array,
+    default: [],
+    onChange: (e) => Hooks.callAll("magnusarchivesIntrusionPendingChanged", e)
   });
 }
-const Lr = Bt.filter((n) => n !== "hurt");
-function ti(n) {
-  return n ? Bt : Lr;
+function xe() {
+  const n = rt();
+  return {
+    base: {
+      difficultyCeiling: Number(game.settings.get(G, q.defaultDifficultyCeiling)),
+      assetLimit: 0
+    },
+    enabledRuleModuleIds: n
+  };
 }
-function ki(n) {
+function rt() {
+  const n = game.settings.get(G, q.enabledRuleModules);
+  return Array.isArray(n) ? n.filter((e) => typeof e == "string") : [];
+}
+function Li() {
+  const n = game.settings.get(G, q.difficultyVisibility);
+  return n === "resultOnly" || n === "rollOnly" ? n : "full";
+}
+function ao() {
+  return game.settings.get(G, q.interfaceHiddenDifficulty) === !0;
+}
+function ji() {
+  return game.settings.get(G, q.showGmRollAudit) === !0;
+}
+function Qt() {
+  return typeof game > "u" ? 1 : Qe(game.settings.get(G, q.horrorIntrusionRange));
+}
+const nl = [
+  ["horrorOverlayVignette", "Vignette"],
+  ["horrorOverlayBlood", "Blood"],
+  ["horrorOverlayStatic", "Static"],
+  ["horrorOverlayGlitch", "Glitch"]
+];
+function so() {
+  const n = (e) => {
+    try {
+      return game.settings.get(G, q[e]) !== !1;
+    } catch {
+      return !0;
+    }
+  };
+  return {
+    vignette: n("horrorOverlayVignette"),
+    blood: n("horrorOverlayBlood"),
+    static: n("horrorOverlayStatic"),
+    glitch: n("horrorOverlayGlitch")
+  };
+}
+async function oo(n) {
+  if (!game.user.isGM) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Horror.Errors.GMOnly"));
+  if (!tl(n))
+    throw new Error(game.i18n.localize("MAGNUSARCHIVES.Horror.Errors.InvalidRange"));
+  return await game.settings.set(G, q.horrorIntrusionRange, n), n;
+}
+function al(n, e) {
+  if (n === e) return;
+  const t = n <= 1 ? game.i18n.localize("MAGNUSARCHIVES.Horror.Notify.Ended") : game.i18n.format(
+    n > e ? "MAGNUSARCHIVES.Horror.Notify.Rises" : "MAGNUSARCHIVES.Horror.Notify.Eases",
+    {
+      level: n
+    }
+  );
+  ui.notifications.info(t);
+}
+const sl = {
+  get: Qt,
+  set: oo,
+  notify: al
+};
+function ol(n = sl) {
+  const e = async (i) => {
+    const a = n.get(), s = Qe(i);
+    return s !== a && await n.set(s), n.notify(s, a), s;
+  }, t = (i) => {
+    const a = Math.trunc(Number(i));
+    return Number.isFinite(a) && a > 0 ? a : 1;
+  };
+  return Object.freeze({
+    level: () => n.get(),
+    set: e,
+    increase: (i = 1) => e(n.get() + t(i)),
+    decrease: (i = 1) => e(n.get() - t(i)),
+    end: () => e(1)
+  });
+}
+function rl(n, e, t) {
+  return Object.freeze({
+    version: Yr,
+    rules: n,
+    services: e,
+    themes: t,
+    horror: ol()
+  });
+}
+const ll = jt.filter((n) => n !== "hurt");
+function ai(n) {
+  return n ? jt : ll;
+}
+function Vi(n) {
   return Math.floor(Math.max(0, n) / 3);
 }
-function Ks(n) {
+function ro(n) {
   const e = Math.max(0, n) % 3;
   return e === 0 ? 3 : 3 - e;
 }
-function Xs(n, e) {
+function lo(n, e) {
   return Math.max(0, Math.max(0, n) - Math.max(0, Math.floor(e)) * 3);
 }
 function Et(n, e) {
-  return ti(e).includes(n) ? n : "hale";
+  return ai(e).includes(n) ? n : "hale";
 }
-function jr(n, e, t = 1) {
-  const i = ti(e), a = i.indexOf(Et(n, e)), s = Math.min(i.length - 1, a + Math.max(0, t));
+function cl(n, e, t = 1) {
+  const i = ai(e), a = i.indexOf(Et(n, e)), s = Math.min(i.length - 1, a + Math.max(0, t));
   return i[s] ?? "dead";
 }
-function Wr(n, e, t = 1) {
-  const i = ti(e), a = i.indexOf(Et(n, e)), s = Math.max(0, a - Math.max(0, t));
+function ul(n, e, t = 1) {
+  const i = ai(e), a = i.indexOf(Et(n, e)), s = Math.max(0, a - Math.max(0, t));
   return i[s] ?? "hale";
 }
-const _r = Object.freeze({
+const dl = Object.freeze({
   effortSurcharge: 0,
   ignoresSpecialEffects: !1,
   reducedSpecialDamage: !1,
   moveOnly: !1,
   dead: !1
-}), Ys = Object.freeze({
+}), co = Object.freeze({
   effortSurcharge: 1,
   ignoresSpecialEffects: !0,
   reducedSpecialDamage: !0,
   moveOnly: !1,
   dead: !1
-}), Js = Object.freeze({
-  ...Ys,
+}), uo = Object.freeze({
+  ...co,
   moveOnly: !0
-}), Kr = Object.freeze({
-  ...Js,
+}), ml = Object.freeze({
+  ...uo,
   dead: !0
 });
-function Xr(n) {
+function pl(n) {
   switch (n) {
     case "impaired":
-      return Ys;
+      return co;
     case "debilitated":
-      return Js;
+      return uo;
     case "dead":
-      return Kr;
+      return ml;
     default:
-      return _r;
+      return dl;
   }
 }
-const k = ["might", "speed", "intellect"], ii = {
+const k = ["might", "speed", "intellect"], si = {
   "one-action": "oneAction",
   "10-minutes": "tenMinutes",
   "1-hour": "oneHour",
@@ -91,13 +301,13 @@ const k = ["might", "speed", "intellect"], ii = {
 function It(n = !1) {
   return { oneAction: n, tenMinutes: n, oneHour: n, tenHours: n };
 }
-function Qs(n) {
-  return ke.filter((e) => !n[ii[e]]);
+function mo(n) {
+  return ke.filter((e) => !n[si[e]]);
 }
-let Ua = 0;
-const _e = () => {
+let Va = 0;
+const We = () => {
   const n = globalThis.crypto?.randomUUID;
-  return n ? n.call(globalThis.crypto) : (Ua += 1, `magnusarchives-${Date.now()}-${Ua}`);
+  return n ? n.call(globalThis.crypto) : (Va += 1, `magnusarchives-${Date.now()}-${Va}`);
 };
 function j(n) {
   if (n.type !== "character") throw new Error("Core Character services require a Character Actor.");
@@ -112,7 +322,7 @@ function yt(n) {
     major: n.major.map((e) => ({ ...e }))
   };
 }
-const Zi = [
+const an = [
   "tier",
   "effort",
   "mightMax",
@@ -122,7 +332,7 @@ const Zi = [
   "intellectMax",
   "intellectEdge"
 ];
-function Yr() {
+function fl() {
   return {
     tier: null,
     effort: null,
@@ -137,13 +347,13 @@ function Yr() {
 function St(n, e) {
   return Number.isInteger(e) ? Number(e) : n;
 }
-function Yn(n) {
+function ta(n) {
   return n.startsWith("might") ? "might" : n.startsWith("speed") ? "speed" : n.startsWith("intellect") ? "intellect" : null;
 }
 function vt(n) {
-  return n === "tier" || n === "effort" ? `system.overrides.${n}` : `system.overrides.stats.${Yn(n)}.${n.endsWith("Max") ? "max" : "edge"}`;
+  return n === "tier" || n === "effort" ? `system.overrides.${n}` : `system.overrides.stats.${ta(n)}.${n.endsWith("Max") ? "max" : "edge"}`;
 }
-function fi(n, e, t) {
+function gi(n, e, t) {
   if (!Number.isFinite(t)) throw new Error("Character progression delta must be finite.");
   if (e === "tier") {
     const l = Number.isInteger(n.overrides?.tier);
@@ -161,7 +371,7 @@ function fi(n, e, t) {
       overrideActive: l
     };
   }
-  const i = Yn(e), a = e.endsWith("Max") ? "max" : "edge", s = n.overrides?.stats?.[i]?.[a], o = Number.isInteger(s), r = a === "max" ? n.stats[i].baseMax : n.stats[i].baseEdge;
+  const i = ta(e), a = e.endsWith("Max") ? "max" : "edge", s = n.overrides?.stats?.[i]?.[a], o = Number.isInteger(s), r = a === "max" ? n.stats[i].baseMax : n.stats[i].baseEdge;
   return {
     path: o ? vt(e) : `system.stats.${i}.${a === "max" ? "baseMax" : "baseEdge"}`,
     value: (o ? Number(s) : r) + t,
@@ -171,7 +381,7 @@ function fi(n, e, t) {
 function L(n) {
   return n.derived?.tier?.value ?? St(n.tier, n.overrides?.tier);
 }
-function kn(n, e) {
+function Tn(n, e) {
   if (e === "tier")
     return {
       key: e,
@@ -190,7 +400,7 @@ function kn(n, e) {
       effective: n.derived.effort.max,
       minimum: 0
     };
-  const t = Yn(e), i = e.endsWith("Max") ? "max" : "edge", a = n.derived.pools[t];
+  const t = ta(e), i = e.endsWith("Max") ? "max" : "edge", a = n.derived.pools[t];
   return {
     key: e,
     path: vt(e),
@@ -200,56 +410,56 @@ function kn(n, e) {
     minimum: i === "max" ? 1 : -20
   };
 }
-const Jr = [
+const gl = [
   { id: "core-recovery-action", type: "one-action" },
   { id: "core-recovery-ten-minutes", type: "10-minutes" },
   { id: "core-recovery-one-hour", type: "1-hour" },
   { id: "core-recovery-ten-hours", type: "10-hours" }
 ];
-function lt(n = It(!1)) {
-  return Jr.map((e) => ({
+function ct(n = It(!1)) {
+  return gl.map((e) => ({
     ...e,
-    used: n[ii[e.type]]
+    used: n[si[e.type]]
   }));
 }
-function Qr(n, e = It(!1)) {
-  if (!Array.isArray(n) || n.length === 0) return lt(e);
+function hl(n, e = It(!1)) {
+  if (!Array.isArray(n) || n.length === 0) return ct(e);
   const t = /* @__PURE__ */ new Set(), i = [];
   for (const a of n) {
     if (!a || typeof a != "object") continue;
     const s = a, o = typeof s.id == "string" ? s.id.trim() : "", r = String(s.type ?? "");
     !o || t.has(o) || !ke.includes(r) || (t.add(o), i.push({ id: o, type: r, used: s.used === !0 }));
   }
-  return i.length > 0 ? i : lt(e);
+  return i.length > 0 ? i : ct(e);
 }
 function Rt(n) {
   const e = It(!1);
   for (const t of ke) {
     const i = n.filter((a) => a.type === t);
-    e[ii[t]] = i.length > 0 && i.every((a) => a.used);
+    e[si[t]] = i.length > 0 && i.every((a) => a.used);
   }
   return e;
 }
-function Lt(n) {
+function _t(n) {
   return n.filter((e) => !e.used).map((e) => ({ ...e }));
 }
-function ka(n, e, t) {
+function Da(n, e, t) {
   const i = n.find((a) => a.id === e && a.type === t);
   if (!i) throw new Error(`Recovery slot '${e}' is not available for '${t}'.`);
   if (i.used) throw new Error(`Recovery slot '${e}' has already been used today.`);
   return t === "10-hours" ? n.map((a) => ({ ...a, used: !1 })) : n.map((a) => a.id === e ? { ...a, used: !0 } : { ...a });
 }
-function Zr(n) {
+function yl(n) {
   const e = It(!1);
   for (const t of ke)
-    e[ii[t]] = n.some((i) => i.type === t && i.used);
-  return lt(e);
+    e[si[t]] = n.some((i) => i.type === t && i.used);
+  return ct(e);
 }
-const el = Object.freeze({
+const Sl = Object.freeze({
   stressPoints: 0,
   damageTrackStep: "hale",
   hurtAvailable: !1
-}), en = Object.freeze({
+}), sn = Object.freeze({
   light: 1,
   medium: 2,
   heavy: 3
@@ -260,7 +470,7 @@ function be(n) {
 function we(n, e, t, i, a) {
   return { id: n, sourceId: e, sourceType: t, label: i, value: a };
 }
-function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] }, o = 0, r = {
+function Al(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] }, o = 0, r = {
   weaponCategories: [],
   weaponFamilies: [],
   armorCategories: [],
@@ -271,7 +481,7 @@ function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] },
   descriptorNames: [],
   speciesNames: [],
   characterSentence: ""
-}, l = 2, u = 1, d = Yr(), p = 0, y = [], m = el) {
+}, l = 2, d = 1, c = fl(), p = 0, y = [], m = Sl) {
   const h = {};
   for (const N of k) {
     const S = [
@@ -292,12 +502,12 @@ function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] },
         n[N].baseEdge
       ),
       ...i.poolEdge?.[N] ?? []
-    ], Ke = be(S), mi = be(J);
+    ], Ke = be(S), Vt = be(J);
     h[N] = {
       calculatedMax: Ke,
-      calculatedEdge: mi,
-      max: St(Ke, d.stats?.[N]?.max),
-      edge: St(mi, d.stats?.[N]?.edge),
+      calculatedEdge: Vt,
+      max: St(Ke, c.stats?.[N]?.max),
+      edge: St(Vt, c.stats?.[N]?.edge),
       maxContributions: S,
       edgeContributions: J
     };
@@ -311,13 +521,13 @@ function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] },
   ], E = be(v), H = [
     we("cypher-limit.base", "system.cypherLimitBase", "base", "Base Cypher Limit", l),
     ...i.cypherLimit ?? []
-  ], R = {}, G = {}, P = {};
+  ], R = {}, U = {}, P = {};
   for (const N of ge) {
     const S = [
       we(`wound.${N}.capacity.core`, "magnusarchives.core", "core", `${N} Wound capacity`, 3),
       ...i.woundCapacity?.[N] ?? []
-    ], J = Math.max(1, be(S)), Ke = d.wounds?.[N] ?? 0;
-    G[N] = J, R[N] = Ke === 0 ? S : [
+    ], J = Math.max(1, be(S)), Ke = c.wounds?.[N] ?? 0;
+    U[N] = J, R[N] = Ke === 0 ? S : [
       ...S,
       we(
         `wound.${N}.capacity.manual`,
@@ -328,69 +538,69 @@ function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] },
       )
     ], P[N] = Math.max(1, J + Ke);
   }
-  const X = [];
-  e.moderate.length >= P.moderate && X.push(
+  const Y = [];
+  e.moderate.length >= P.moderate && Y.push(
     we("wound.moderate.full.hindrance", "magnusarchives.core", "core", "Moderate Wounds full", 1)
   );
   for (const N of e.major)
-    X.push(
+    Y.push(
       we(`wound.major.${N.id}.hindrance`, N.id, "wound", N.label || "Major Wound", 1)
     );
-  const M = Math.max(0, m.stressPoints), D = ki(M);
-  D > 0 && X.push(
+  const M = Math.max(0, m.stressPoints), D = Vi(M);
+  D > 0 && Y.push(
     we("stress.level.hindrance", "magnusarchives.core", "stress", `Stress Level ${D}`, D)
-  ), X.push(...i.hindrance ?? []);
-  const ne = [...a].filter((N) => N.type === "armor" && N.system.equipped).some((N) => N.system.grantsHurtStep !== !1), _ = m.hurtAvailable || ne || (i.hurtStep?.length ?? 0) > 0, He = Et(m.damageTrackStep, _), O = Xr(He), Q = [...a].filter((N) => N.type === "armor" && N.system.equipped).filter((N) => je.includes(N.system.category)).sort(
-    (N, S) => en[S.system.category] - en[N.system.category] || N.id.localeCompare(S.id)
-  )[0], $e = Q?.system.category ?? "none", Se = Q ? en[Q.system.category] : 0, Ie = Q ? s.armorCategories.includes(Q.system.category) : !0, ce = (N, S, J) => Q && J > 0 ? [we(`armor.${Q.id}.${N}`, Q.id, "item", S, J)] : [], Z = ce("block", "Armor: Block", Se), Ae = ce("dodge", "Armor: Dodge", Se), pe = ce(
+  ), Y.push(...i.hindrance ?? []);
+  const ne = [...a].filter((N) => N.type === "armor" && N.system.equipped).some((N) => N.system.grantsHurtStep !== !1), W = m.hurtAvailable || ne || (i.hurtStep?.length ?? 0) > 0, He = Et(m.damageTrackStep, W), B = pl(He), Q = [...a].filter((N) => N.type === "armor" && N.system.equipped).filter((N) => je.includes(N.system.category)).sort(
+    (N, S) => sn[S.system.category] - sn[N.system.category] || N.id.localeCompare(S.id)
+  )[0], $e = Q?.system.category ?? "none", Se = Q ? sn[Q.system.category] : 0, Ie = Q ? s.armorCategories.includes(Q.system.category) : !0, ce = (N, S, J) => Q && J > 0 ? [we(`armor.${Q.id}.${N}`, Q.id, "item", S, J)] : [], Z = ce("block", "Armor: Block", Se), Ae = ce("dodge", "Armor: Dodge", Se), pe = ce(
     "speed-task",
     "Armor: Speed task",
     Math.max(Q?.system.speedTaskHindrance ?? 0, Ie ? 0 : Se)
   );
   return {
     tier: {
-      calculated: u,
-      value: St(u, d.tier)
+      calculated: d,
+      value: St(d, c.tier)
     },
     pools: h,
     effort: {
       calculatedMax: A,
-      max: Math.max(0, St(A, d.effort)),
+      max: Math.max(0, St(A, c.effort)),
       contributions: f
     },
     stress: {
       value: M,
       level: D,
-      toNextLevel: Ks(M),
+      toNextLevel: ro(M),
       hindrance: D
     },
     damageTrack: {
       step: He,
-      hurtAvailable: _,
-      steps: [...ti(_)],
-      effortSurcharge: O.effortSurcharge,
-      ignoresSpecialEffects: O.ignoresSpecialEffects,
-      reducedSpecialDamage: O.reducedSpecialDamage,
-      moveOnly: O.moveOnly,
-      dead: O.dead
+      hurtAvailable: W,
+      steps: [...ai(W)],
+      effortSurcharge: B.effortSurcharge,
+      ignoresSpecialEffects: B.ignoresSpecialEffects,
+      reducedSpecialDamage: B.reducedSpecialDamage,
+      moveOnly: B.moveOnly,
+      dead: B.dead
     },
-    totalHindrance: be(X),
+    totalHindrance: be(Y),
     wounds: {
-      calculatedCapacities: G,
+      calculatedCapacities: U,
       capacities: P,
       capacityContributions: R,
-      hindrance: be(X),
-      hindranceContributions: X,
+      hindrance: be(Y),
+      hindranceContributions: Y,
       dead: e.major.length >= P.major
     },
     recovery: {
-      formula: Ha(E + p),
-      calculatedFormula: Ha(E),
+      formula: Fa(E + p),
+      calculatedFormula: Fa(E),
       calculatedBonus: E,
       manualModifier: p,
       bonus: E + p,
       bonusContributions: v,
-      availableTypes: y.length > 0 ? [...new Set(Lt(y).map((N) => N.type))] : Qs(t)
+      availableTypes: y.length > 0 ? [...new Set(_t(y).map((N) => N.type))] : mo(t)
     },
     cypherLimit: { max: Math.max(0, be(H)), contributions: H },
     combat: {
@@ -409,15 +619,15 @@ function tl(n, e, t, i = {}, a = [], s = { armorCategories: [], freelyUse: [] },
     packages: r
   };
 }
-function Ha(n) {
+function Fa(n) {
   return n === 0 ? "1d6 + Tier" : `1d6 + Tier ${n > 0 ? "+" : "-"} ${Math.abs(n)}`;
 }
-const { ArrayField: Jn, BooleanField: qi, HTMLField: Zs, NumberField: Nt, ObjectField: il, SchemaField: kt, StringField: he } = foundry.data.fields, c = {
-  ArrayField: Jn,
-  BooleanField: qi,
-  HTMLField: Zs,
+const { ArrayField: ia, BooleanField: _i, HTMLField: po, NumberField: Nt, ObjectField: bl, SchemaField: kt, StringField: he } = foundry.data.fields, u = {
+  ArrayField: ia,
+  BooleanField: _i,
+  HTMLField: po,
   NumberField: Nt,
-  ObjectField: il,
+  ObjectField: bl,
   SchemaField: kt,
   StringField: he
 };
@@ -425,13 +635,13 @@ function w(n = 0, e = 0) {
   return new Nt({ required: !0, nullable: !1, integer: !0, min: e, initial: n });
 }
 function ee(n = []) {
-  return new Jn(new he({ required: !0, nullable: !1, blank: !1 }), {
+  return new ia(new he({ required: !0, nullable: !1, blank: !1 }), {
     required: !0,
     nullable: !1,
     initial: [...n]
   });
 }
-function tn(n = 10) {
+function on(n = 10) {
   return new kt({
     value: w(n),
     baseMax: w(n, 1),
@@ -458,12 +668,12 @@ function Ct() {
   return new kt({
     id: new he({ required: !0, nullable: !1, blank: !1 }),
     label: new he({ required: !0, nullable: !1, initial: "" }),
-    description: new Zs({ required: !0, nullable: !1, initial: "" }),
+    description: new po({ required: !0, nullable: !1, initial: "" }),
     sourceUuid: new he({ required: !0, nullable: !1, initial: "" }),
-    treated: new qi({ required: !0, nullable: !1, initial: !1 })
+    treated: new _i({ required: !0, nullable: !1, initial: !1 })
   });
 }
-function nl() {
+function wl() {
   return new kt({
     id: new he({ required: !0, nullable: !1, blank: !1 }),
     sourceId: new he({ required: !0, nullable: !1, blank: !1 }),
@@ -477,16 +687,16 @@ function nl() {
   });
 }
 function fe() {
-  return new Jn(nl(), {
+  return new ia(wl(), {
     required: !0,
     nullable: !1,
     initial: [],
     persisted: !1
   });
 }
-function al() {
+function vl() {
   return new kt({
-    enabled: new qi({ required: !0, nullable: !1, initial: !1 }),
+    enabled: new _i({ required: !0, nullable: !1, initial: !1 }),
     trigger: new he({
       required: !0,
       nullable: !1,
@@ -495,9 +705,9 @@ function al() {
     })
   });
 }
-function Oi(n = "") {
+function Wi(n = "") {
   return new kt({
-    enabled: new qi({ required: !0, nullable: !1, initial: !1 }),
+    enabled: new _i({ required: !0, nullable: !1, initial: !1 }),
     die: new he({
       required: !0,
       nullable: !1,
@@ -514,22 +724,22 @@ function Oi(n = "") {
     })
   });
 }
-class eo extends foundry.abstract.TypeDataModel {
+class fo extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       schemaVersion: w(1, 1),
-      description: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
-      notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
-      gmNotes: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+      description: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
+      notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
+      gmNotes: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
     };
   }
 }
-const Qn = [
+const na = [
   "increaseCapabilities",
   "moveTowardPerfection",
   "extraEffort",
   "skillTraining"
-], to = ["recovery", "focus", "armor", "weapons", "genre"], sl = [...Qn, "other"], io = ["characterCreation", "additionalFocus", "otherAdvancement", "newTier"], ol = ["otherAdvancement", "newTier"], no = Object.freeze({
+], go = ["recovery", "focus", "armor", "weapons", "genre"], Cl = [...na, "other"], ho = ["characterCreation", "additionalFocus", "otherAdvancement", "newTier"], El = ["otherAdvancement", "newTier"], yo = Object.freeze({
   xpCost: 4,
   purchasesPerTier: 4,
   capabilityPoints: 4,
@@ -538,24 +748,24 @@ const Qn = [
   genreChoiceForTier: (n) => n >= 3 && n % 3 === 0,
   attackDefenseTrainingTier: 2,
   attackDefenseSpecializationTier: 4
-}), ao = ["axes", "knives", "swords"];
-function ct(n) {
+}), So = ["axes", "knives", "swords"];
+function ut(n) {
   const e = String(n ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("en-US").replace(/[^\p{Letter}\p{Number}]+/gu, "-").replace(/^-+|-+$/g, "");
   return e === "none" ? "" : e;
 }
 function le(n) {
   const e = Array.isArray(n) ? n : typeof n == "string" ? n.split(/[,;\n]/) : [];
-  return [...new Set(e.map(ct).filter(Boolean))];
+  return [...new Set(e.map(ut).filter(Boolean))];
 }
 function At(n) {
-  return ct(n).split("-").filter(Boolean).map((e) => `${e[0]?.toLocaleUpperCase("en-US") ?? ""}${e.slice(1)}`).join(" ");
+  return ut(n).split("-").filter(Boolean).map((e) => `${e[0]?.toLocaleUpperCase("en-US") ?? ""}${e.slice(1)}`).join(" ");
 }
-function Bi(n) {
+function Ki(n) {
   return !n || typeof n != "object" || Array.isArray(n) ? [] : le(
     Object.entries(n).filter(([, e]) => e === !0).map(([e]) => e)
   );
 }
-const rl = [
+const Il = [
   "Accuracy",
   "Strength",
   "Dexterity",
@@ -570,7 +780,7 @@ const rl = [
   "Savant",
   "Custom"
 ];
-function so(n) {
+function Ao(n) {
   if (!n || typeof n != "object" || Array.isArray(n)) return null;
   const e = n, t = String(e.id ?? "").trim(), i = String(e.category ?? "").trim(), a = Number(e.shifts);
   return !t || !i || !Number.isInteger(a) || a < 1 ? null : {
@@ -581,16 +791,16 @@ function so(n) {
     description: String(e.description ?? "").trim()
   };
 }
-function oo(n) {
+function bo(n) {
   if (!Array.isArray(n)) return [];
   const e = /* @__PURE__ */ new Set(), t = [];
   for (const i of n) {
-    const a = so(i);
+    const a = Ao(i);
     !a || e.has(a.id) || (e.add(a.id), t.push(a));
   }
   return t;
 }
-function ll(n) {
+function Rl(n) {
   return n.filter((e) => e.type === "characterType").flatMap((e) => {
     const t = e.system.instance?.instanceId || e.id;
     return (e.system.instance?.selections?.powerShifts ?? []).flatMap((i, a) => {
@@ -607,17 +817,17 @@ function ll(n) {
     });
   });
 }
-function $a(n, e) {
-  const t = oo(n);
-  return t.length > 0 ? t : ll(e);
+function Ta(n, e) {
+  const t = bo(n);
+  return t.length > 0 ? t : Rl(e);
 }
-function cl(n) {
+function Nl(n) {
   return n.filter((e) => e.type === "characterType").reduce((e, t) => {
     const i = Number(t.system.superhero?.powerShiftCount ?? 0);
     return e + (Number.isInteger(i) && i > 0 ? i : 0);
   }, 0);
 }
-function dl(n, e) {
+function Ml(n, e) {
   const t = n.reduce((a, s) => a + s.shifts, 0), i = /* @__PURE__ */ new Map();
   for (const a of n) {
     const s = a.category.trim().toLocaleLowerCase("en-US");
@@ -630,24 +840,24 @@ function dl(n, e) {
     categoryWarnings: new Set([...i].filter(([, a]) => a > 3).map(([a]) => a))
   };
 }
-function ul(n, e, t = _e) {
-  const i = e.id?.trim() || t(), a = so({ ...e, id: i });
+function Gl(n, e, t = We) {
+  const i = e.id?.trim() || t(), a = Ao({ ...e, id: i });
   if (!a) throw new Error("A Power Shift requires a category and a positive whole-number value.");
   const s = n.findIndex((o) => o.id === i);
   return s < 0 ? [...n, a] : n.map((o, r) => r === s ? a : o);
 }
-function ml(n, e) {
+function Ul(n, e) {
   return n.filter((t) => t.id !== e);
 }
-function gi(n, e) {
+function hi(n, e) {
   return Number.isInteger(n) && Number(n) >= e ? Number(n) : null;
 }
-function Va(n, e = !1) {
+function za(n, e = !1) {
   const t = {}, i = n.stats && typeof n.stats == "object" ? n.stats : {}, a = (s) => {
     const o = i[s] && typeof i[s] == "object" ? i[s] : {}, r = {};
-    return (!e || T(o, "max")) && (r.max = gi(o.max, 1)), (!e || T(o, "edge")) && (r.edge = gi(o.edge, -20)), r;
+    return (!e || T(o, "max")) && (r.max = hi(o.max, 1)), (!e || T(o, "edge")) && (r.edge = hi(o.edge, -20)), r;
   };
-  if ((!e || T(n, "tier")) && (t.tier = gi(n.tier, 1)), (!e || T(n, "effort")) && (t.effort = gi(n.effort, 0)), !e || T(n, "stats")) {
+  if ((!e || T(n, "tier")) && (t.tier = hi(n.tier, 1)), (!e || T(n, "effort")) && (t.effort = hi(n.effort, 0)), !e || T(n, "stats")) {
     const s = {};
     for (const o of ["might", "speed", "intellect"])
       (!e || T(i, o)) && (s[o] = a(o));
@@ -664,7 +874,7 @@ function Va(n, e = !1) {
 function T(n, e) {
   return Object.prototype.hasOwnProperty.call(n, e);
 }
-function pl(n, e) {
+function kl(n, e) {
   const t = { ...n };
   return (!e || T(n, "cycle")) && (t.cycle = Number.isInteger(n.cycle) ? n.cycle : 1), (!e || T(n, "purchases")) && (t.purchases = Array.isArray(n.purchases) ? n.purchases : []), (!e || T(n, "initializedFocusUuids")) && (t.initializedFocusUuids = Array.isArray(n.initializedFocusUuids) ? n.initializedFocusUuids : []), (!e || T(n, "pendingFocusChoices")) && (t.pendingFocusChoices = Array.isArray(n.pendingFocusChoices) ? n.pendingFocusChoices : []), (!e || T(n, "pendingGenreChoices")) && (t.pendingGenreChoices = Array.isArray(n.pendingGenreChoices) ? n.pendingGenreChoices : []), (!e || T(n, "guidanceCompletedTiers")) && (t.guidanceCompletedTiers = Array.isArray(n.guidanceCompletedTiers) ? [
     ...new Set(
@@ -672,7 +882,7 @@ function pl(n, e) {
     )
   ].sort((i, a) => i - a) : []), (!e || T(n, "notes")) && (t.notes = typeof n.notes == "string" ? n.notes : ""), t;
 }
-function fl(n, e) {
+function Hl(n, e) {
   const t = { ...n };
   if ((!e || T(n, "coreInitialized")) && (t.coreInitialized = n.coreInitialized === !0), !e || T(n, "mode")) {
     const i = n.mode === "setup" ? "completed" : String(n.mode);
@@ -680,7 +890,7 @@ function fl(n, e) {
   }
   return (!e || T(n, "initializedAt")) && (t.initializedAt = Number.isInteger(n.initializedAt) ? n.initializedAt : 0), t;
 }
-function Da(n, e) {
+function Pa(n, e) {
   const t = {};
   if (!e || T(n, "backgroundMode")) {
     const i = String(n.backgroundMode ?? "theme");
@@ -692,11 +902,11 @@ function Da(n, e) {
   }
   return t;
 }
-function gl(n, e = {}) {
+function $l(n, e = {}) {
   const t = e.partial === !0;
-  if (t ? n.overrides && typeof n.overrides == "object" && (n.overrides = Va(n.overrides, !0)) : n.overrides = Va(
+  if (t ? n.overrides && typeof n.overrides == "object" && (n.overrides = za(n.overrides, !0)) : n.overrides = za(
     n.overrides && typeof n.overrides == "object" ? n.overrides : {}
-  ), !t && (!n.genre || typeof n.genre != "object") && (n.genre = { sourceUuid: "", instanceId: "", provenance: "manual", attachedAt: 0 }), t ? n.appearance && typeof n.appearance == "object" && (n.appearance = Da(n.appearance, !0)) : n.appearance = Da(
+  ), !t && (!n.genre || typeof n.genre != "object") && (n.genre = { sourceUuid: "", instanceId: "", provenance: "manual", attachedAt: 0 }), t ? n.appearance && typeof n.appearance == "object" && (n.appearance = Pa(n.appearance, !0)) : n.appearance = Pa(
     n.appearance && typeof n.appearance == "object" ? n.appearance : {},
     !1
   ), Array.isArray(n.focusProgress) && (n.focusProgress = n.focusProgress.map((i) => {
@@ -717,9 +927,9 @@ function gl(n, e = {}) {
       initialChoicesGranted: a.initialChoicesGranted === !0,
       attachedAt: Number.isInteger(a.attachedAt) ? a.attachedAt : 0
     };
-  })), n.advancement && typeof n.advancement == "object" && (n.advancement = pl(n.advancement, t)), !t || n.recovery && typeof n.recovery == "object") {
+  })), n.advancement && typeof n.advancement == "object" && (n.advancement = kl(n.advancement, t)), !t || n.recovery && typeof n.recovery == "object") {
     const i = n.recovery && typeof n.recovery == "object" ? n.recovery : {}, a = i.used && typeof i.used == "object" ? { ...It(!1), ...i.used } : It(!1), s = { ...i };
-    (!t || T(i, "bonus")) && (s.bonus = Number.isInteger(i.bonus) ? i.bonus : 0), (!t || T(i, "slots")) && (s.slots = Qr(i.slots, a), s.used = Rt(s.slots)), (!t || T(i, "customized")) && (s.customized = i.customized === !0), (!t || T(i, "rollModifier")) && (s.rollModifier = Number.isInteger(i.rollModifier) ? Number(i.rollModifier) : 0), (!t || T(i, "history")) && (s.history = Array.isArray(i.history) ? i.history.map(
+    (!t || T(i, "bonus")) && (s.bonus = Number.isInteger(i.bonus) ? i.bonus : 0), (!t || T(i, "slots")) && (s.slots = hl(i.slots, a), s.used = Rt(s.slots)), (!t || T(i, "customized")) && (s.customized = i.customized === !0), (!t || T(i, "rollModifier")) && (s.rollModifier = Number.isInteger(i.rollModifier) ? Number(i.rollModifier) : 0), (!t || T(i, "history")) && (s.history = Array.isArray(i.history) ? i.history.map(
       (o) => o && typeof o == "object" ? { slotId: "", ...o } : o
     ) : []), n.recovery = s;
   }
@@ -739,7 +949,7 @@ function gl(n, e = {}) {
     const i = n.proficiencies && typeof n.proficiencies == "object" ? n.proficiencies : {}, a = { ...i };
     (!t || T(i, "weaponFamilies")) && (a.weaponFamilies = le(i.weaponFamilies)), n.proficiencies = a;
   }
-  return (!t || T(n, "powerShifts")) && (n.powerShifts = oo(n.powerShifts)), n.creation && typeof n.creation == "object" && (n.creation = fl(n.creation, t)), n;
+  return (!t || T(n, "powerShifts")) && (n.powerShifts = bo(n.powerShifts)), n.creation && typeof n.creation == "object" && (n.creation = Hl(n.creation, t)), n;
 }
 function pt(n, e, t) {
   return {
@@ -753,7 +963,7 @@ function pt(n, e, t) {
 function Xe(n) {
   return Number.isInteger(n) && Number(n) > 0 ? Number(n) : 0;
 }
-function ro(n) {
+function wo(n) {
   if (n.type !== "descriptor") return [];
   const e = n.system, t = e.instance?.selections?.poolChoices ?? [];
   return (e.poolBonusChoiceGroups ?? []).flatMap((i) => {
@@ -761,21 +971,21 @@ function ro(n) {
     return a ? r.map((l) => ({ groupId: i.id, pool: l, amount: a })) : [];
   });
 }
-function lo(n) {
+function vo(n) {
   if (n.type !== "characterType") return null;
   const e = n.system;
   if (!e.superhero?.superheroics?.enabled) return null;
   const t = e.instance?.selections?.superheroicsPool, i = Xe(e.superhero.superheroics.poolBonus);
   return t && t !== "none" && k.includes(t) && i > 0 ? { pool: t, amount: i } : null;
 }
-function hl(n, e, t = []) {
+function Vl(n, e, t = []) {
   const i = [...n, ...e].join(" ").trim(), a = t.length > 0 ? `who ${t.join(" and ")}` : "";
   return [i, a].filter(Boolean).join(" ");
 }
-function yl(n, e = [], t = [], i = [], a = []) {
+function Dl(n, e = [], t = [], i = [], a = []) {
   const s = {}, o = {}, r = {}, l = new Set(
     e.filter((f) => Le.includes(f))
-  ), u = new Set(le(a)), d = new Set(
+  ), d = new Set(le(a)), c = new Set(
     t.filter((f) => je.includes(f))
   ), p = [], y = [], m = [], h = [];
   for (const f of n) {
@@ -790,12 +1000,12 @@ function yl(n, e = [], t = [], i = [], a = []) {
       }
       for (const R of le([
         ...E.weaponFamilies ?? [],
-        ...Bi(E.weaponFamilyUse)
+        ...Ki(E.weaponFamilyUse)
       ]))
-        u.add(R);
+        d.add(R);
       for (const R of ["minor", "moderate", "major"]) {
-        const G = Xe(E.woundBonuses[R]);
-        G && (r[R] ??= []).push(pt(f, `wound.${R}`, G));
+        const U = Xe(E.woundBonuses[R]);
+        U && (r[R] ??= []).push(pt(f, `wound.${R}`, U));
       }
       const H = E.edgeGrant.mode === "choice" ? E.instance.selections.edgePool : E.edgeGrant.pool;
       if (H !== "none" && k.includes(H)) {
@@ -803,7 +1013,7 @@ function yl(n, e = [], t = [], i = [], a = []) {
         R && (o[H] ??= []).push(pt(f, `edge.${H}`, R));
       }
       for (const R of Le) E.weaponUse[R] && l.add(R);
-      for (const R of je) E.armorUse[R] && d.add(R);
+      for (const R of je) E.armorUse[R] && c.add(R);
     } else
       y.push(f.name);
     const A = f.system.poolBonuses;
@@ -811,11 +1021,11 @@ function yl(n, e = [], t = [], i = [], a = []) {
       const H = Xe(A[E]);
       H && (s[E] ??= []).push(pt(f, `pool.${E}`, H));
     }
-    for (const E of ro(f))
+    for (const E of wo(f))
       (s[E.pool] ??= []).push(
         pt(f, `pool-choice.${E.groupId}.${E.pool}`, E.amount)
       );
-    const v = lo(f);
+    const v = vo(f);
     v && (s[v.pool] ??= []).push(
       pt(f, `superheroics.${v.pool}`, v.amount)
     );
@@ -823,57 +1033,57 @@ function yl(n, e = [], t = [], i = [], a = []) {
   return {
     extensions: { poolMax: s, poolEdge: o, woundCapacity: r, cypherLimit: h },
     weaponCategories: [...l],
-    weaponFamilies: [...u],
-    armorCategories: [...d],
+    weaponFamilies: [...d],
+    armorCategories: [...c],
     typeNames: p,
     descriptorNames: y,
     speciesNames: m,
-    characterSentence: hl(y, p, i)
+    characterSentence: Vl(y, p, i)
   };
 }
-function nn(n) {
+function rn(n) {
   const e = n.system, t = Object.fromEntries(
     k.map((a) => [a, Xe(e.poolBonuses[a])])
   );
-  for (const a of ro(n)) t[a.pool] += a.amount;
-  const i = lo(n);
+  for (const a of wo(n)) t[a.pool] += a.amount;
+  const i = vo(n);
   return i && (t[i.pool] += i.amount), t;
 }
-function co(n, e, t) {
+function Co(n, e, t) {
   const i = Math.max(0, e - n);
   return Math.max(0, Math.min(t, t - i));
 }
-const uo = ["core", "unlimited"], Sl = ["manual", "typeSuggestion", "migration"], Al = ["progression", "origin"], bl = 6;
-function wl(n, e) {
+const Eo = ["core", "unlimited"], Fl = ["manual", "typeSuggestion", "migration"], Tl = ["progression", "origin"], zl = 6;
+function Pl(n, e) {
   if (!n.sourceUuid) return null;
   const t = e(n.sourceUuid);
-  return !t || t.type !== "genre" || !t.system || !t.system.options || !uo.includes(t.system.options.totalEffortCapMode) ? null : {
+  return !t || t.type !== "genre" || !t.system || !t.system.options || !Eo.includes(t.system.options.totalEffortCapMode) ? null : {
     sourceUuid: n.sourceUuid,
     name: t.name,
     totalEffortCapMode: t.system.options.totalEffortCapMode
   };
 }
-function vl(n) {
-  return n === "unlimited" ? null : bl;
+function Ol(n) {
+  return n === "unlimited" ? null : zl;
 }
-const mo = ["theme", "portrait", "custom"], Cl = "#96082a", El = { r: 23, g: 24, b: 27 };
-function Zn(n) {
+const Io = ["theme", "portrait", "custom"], xl = "#96082a", ql = { r: 23, g: 24, b: 27 };
+function aa(n) {
   const e = n.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i);
   return e ? `#${(e[1].length === 3 ? [...e[1]].map((i) => `${i}${i}`).join("") : e[1]).toLocaleLowerCase("en-US")}` : null;
 }
-function po(n) {
+function Ro(n) {
   return {
     r: Number.parseInt(n.slice(1, 3), 16),
     g: Number.parseInt(n.slice(3, 5), 16),
     b: Number.parseInt(n.slice(5, 7), 16)
   };
 }
-function fo({ r: n, g: e, b: t }) {
+function No({ r: n, g: e, b: t }) {
   return `#${[n, e, t].map(
     (i) => Math.max(0, Math.min(255, Math.round(i))).toString(16).padStart(2, "0")
   ).join("")}`;
 }
-function go(n, e, t) {
+function Mo(n, e, t) {
   const i = 1 - t;
   return {
     r: n.r * t + e.r * i,
@@ -881,109 +1091,109 @@ function go(n, e, t) {
     b: n.b * t + e.b * i
   };
 }
-function Il(n) {
-  const e = po(n);
-  return Math.max(e.r, e.g, e.b) < 96 ? fo(go(e, { r: 255, g: 255, b: 255 }, 0.72)) : n;
+function Bl(n) {
+  const e = Ro(n);
+  return Math.max(e.r, e.g, e.b) < 96 ? No(Mo(e, { r: 255, g: 255, b: 255 }, 0.72)) : n;
 }
-function ho(n) {
-  const e = Zn(n);
-  return e ? fo(go(po(e), El, 0.2)) : null;
+function Go(n) {
+  const e = aa(n);
+  return e ? No(Mo(Ro(e), ql, 0.2)) : null;
 }
-function yo(n) {
-  const e = Zn(n);
-  return e ? Il(e) : null;
+function Uo(n) {
+  const e = aa(n);
+  return e ? Bl(e) : null;
 }
-function Rl(n) {
+function Ll(n) {
   return `url("${n.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replace(/[\n\r\f;]/g, "")}")`;
 }
-function So(n, e = (t) => foundry.utils.getRoute(t)) {
+function sa(n, e = (t) => foundry.utils.getRoute(t)) {
   const t = n.trim();
   return t ? /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(t) ? t : e(t) : "";
 }
-function Nl(n, e, t) {
-  const i = mo.includes(n.backgroundMode) ? n.backgroundMode : "theme", a = n.customImage.trim(), s = Zn(n.color), o = s ? yo(s) : null, r = s ? ho(s) : null, l = i === "portrait" ? e.trim() : i === "custom" ? a : "", u = So(l, t), d = [
+function jl(n, e, t) {
+  const i = Io.includes(n.backgroundMode) ? n.backgroundMode : "theme", a = n.customImage.trim(), s = aa(n.color), o = s ? Uo(s) : null, r = s ? Go(s) : null, l = i === "portrait" ? e.trim() : i === "custom" ? a : "", d = sa(l, t), c = [
     ...o ? [`--magnusarchives-character-accent: ${o}`] : [],
     ...r ? [`--magnusarchives-character-tint: ${r}`] : [],
-    ...u ? [`--magnusarchives-character-background-image: ${Rl(u)}`] : []
+    ...d ? [`--magnusarchives-character-background-image: ${Ll(d)}`] : []
   ];
   return {
     backgroundMode: i,
     customImage: a,
     color: s ?? "",
-    backgroundImage: u,
-    hasBackgroundImage: !!u,
+    backgroundImage: d,
+    hasBackgroundImage: !!d,
     hasCharacterColor: !!s,
     accent: o,
     tint: r,
-    colorInput: s ?? Cl,
+    colorInput: s ?? xl,
     isTheme: i === "theme",
     isPortrait: i === "portrait",
     isCustom: i === "custom",
-    style: d.join("; ")
+    style: c.join("; ")
   };
 }
-function Ml() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    kind: new c.StringField({ required: !0, nullable: !1, choices: [...sl] }),
-    otherKind: new c.StringField({
+function _l() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    kind: new u.StringField({ required: !0, nullable: !1, choices: [...Cl] }),
+    otherKind: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "none",
-      choices: ["none", ...to]
+      choices: ["none", ...go]
     }),
     tier: w(1, 1),
     xpCost: w(),
     timestamp: w()
   });
 }
-function Gl() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    source: new c.StringField({ required: !0, nullable: !1, choices: [...io] }),
+function Wl() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    source: new u.StringField({ required: !0, nullable: !1, choices: [...ho] }),
     grantTier: w(1, 1),
-    focusUuid: new c.StringField({ required: !0, nullable: !1, initial: "" })
+    focusUuid: new u.StringField({ required: !0, nullable: !1, initial: "" })
   });
 }
-function Ul() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    source: new c.StringField({ required: !0, nullable: !1, choices: [...ol] }),
+function Kl() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    source: new u.StringField({ required: !0, nullable: !1, choices: [...El] }),
     grantTier: w(1, 1)
   });
 }
-function kl() {
-  return new c.SchemaField({
-    nodeId: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    mode: new c.StringField({
+function Xl() {
+  return new u.SchemaField({
+    nodeId: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    mode: new u.StringField({
       required: !0,
       nullable: !1,
       choices: ["choice", "manualOverride", "gmOverride", "gmManual", "legacy"]
     }),
-    choiceId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    choiceSource: new c.StringField({
+    choiceId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    choiceSource: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "none",
-      choices: ["none", ...io]
+      choices: ["none", ...ho]
     }),
     choiceGrantTier: w(1, 1),
-    choiceFocusUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
+    choiceFocusUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
     acquiredAt: w()
   });
 }
-function Hl() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    slotId: new c.StringField({ required: !0, nullable: !1, blank: !0, initial: "" }),
-    kind: new c.StringField({
+function Yl() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    slotId: new u.StringField({ required: !0, nullable: !1, blank: !0, initial: "" }),
+    kind: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "normal",
-      choices: [...qr]
+      choices: [...Zr]
     }),
-    type: new c.StringField({ required: !0, nullable: !1, choices: [...ke] }),
-    rolled: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+    type: new u.StringField({ required: !0, nullable: !1, choices: [...ke] }),
+    rolled: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
     dieResult: w(),
     tier: w(1, 1),
     bonus: w(),
@@ -994,25 +1204,25 @@ function Hl() {
     timestamp: w()
   });
 }
-function $l() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    type: new c.StringField({ required: !0, nullable: !1, choices: [...ke] }),
-    used: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+function Jl() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    type: new u.StringField({ required: !0, nullable: !1, choices: [...ke] }),
+    used: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
   });
 }
-function Vl() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    type: new c.StringField({ required: !0, nullable: !1, choices: [...Or] }),
-    choice: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    majorTaskSucceeded: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+function Ql() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    type: new u.StringField({ required: !0, nullable: !1, choices: [...el] }),
+    choice: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    majorTaskSucceeded: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
     removedWoundIds: ee(),
     timestamp: w()
   });
 }
-function an() {
-  return new c.SchemaField({
+function ln() {
+  return new u.SchemaField({
     calculatedMax: w(),
     calculatedEdge: w(0, -20),
     max: w(),
@@ -1021,110 +1231,110 @@ function an() {
     edgeContributions: fe()
   });
 }
-class Dl extends eo {
+class Zl extends fo {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       tier: w(1, 1),
-      overrides: new c.SchemaField({
-        tier: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
-        effort: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: 0, initial: null }),
-        stats: new c.SchemaField({
-          might: new c.SchemaField({
-            max: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
-            edge: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
+      overrides: new u.SchemaField({
+        tier: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
+        effort: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: 0, initial: null }),
+        stats: new u.SchemaField({
+          might: new u.SchemaField({
+            max: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
+            edge: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
           }),
-          speed: new c.SchemaField({
-            max: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
-            edge: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
+          speed: new u.SchemaField({
+            max: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
+            edge: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
           }),
-          intellect: new c.SchemaField({
-            max: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
-            edge: new c.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
+          intellect: new u.SchemaField({
+            max: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: 1, initial: null }),
+            edge: new u.NumberField({ required: !0, nullable: !0, integer: !0, min: -20, initial: null })
           })
         }),
-        wounds: new c.SchemaField({
+        wounds: new u.SchemaField({
           minor: w(0, -20),
           moderate: w(0, -20),
           major: w(0, -20)
         })
       }),
       xp: w(),
-      stats: new c.SchemaField({
+      stats: new u.SchemaField({
         effortBase: w(1),
-        might: tn(8),
-        speed: tn(8),
-        intellect: tn(8)
+        might: on(8),
+        speed: on(8),
+        intellect: on(8)
       }),
-      recovery: new c.SchemaField({
+      recovery: new u.SchemaField({
         bonus: w(),
-        used: new c.SchemaField({
-          oneAction: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-          tenMinutes: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-          oneHour: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-          tenHours: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+        used: new u.SchemaField({
+          oneAction: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+          tenMinutes: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+          oneHour: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+          tenHours: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
         }),
-        slots: new c.ArrayField($l(), {
+        slots: new u.ArrayField(Jl(), {
           required: !0,
           nullable: !1,
-          initial: lt()
+          initial: ct()
         }),
-        customized: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        customized: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
         rollModifier: w(0, -20),
-        history: new c.ArrayField(Hl(), {
+        history: new u.ArrayField(Yl(), {
           required: !0,
           nullable: !1,
           initial: []
         })
       }),
-      rest: new c.SchemaField({
-        lastType: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        history: new c.ArrayField(Vl(), {
+      rest: new u.SchemaField({
+        lastType: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        history: new u.ArrayField(Ql(), {
           required: !0,
           nullable: !1,
           initial: []
         })
       }),
-      wounds: new c.SchemaField({
-        minor: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
-        moderate: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
-        major: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] })
+      wounds: new u.SchemaField({
+        minor: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
+        moderate: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
+        major: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] })
       }),
-      stress: new c.SchemaField({
+      stress: new u.SchemaField({
         value: w(0, 0),
         supernatural: w(0, 0)
       }),
-      damageTrack: new c.SchemaField({
-        step: new c.StringField({
+      damageTrack: new u.SchemaField({
+        step: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "hale",
-          choices: [...Bt]
+          choices: [...jt]
         }),
-        hurtAvailable: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+        hurtAvailable: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
       }),
       cypherLimitBase: w(2),
-      build: new c.SchemaField({
+      build: new u.SchemaField({
         descriptorIds: ee(),
         typeIds: ee(),
         speciesIds: ee()
       }),
-      focusProgress: new c.ArrayField(
-        new c.SchemaField({
-          focusUuid: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+      focusProgress: new u.ArrayField(
+        new u.SchemaField({
+          focusUuid: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
           ownedNodeIds: ee(),
-          acquisitions: new c.ArrayField(kl(), {
+          acquisitions: new u.ArrayField(Xl(), {
             required: !0,
             nullable: !1,
             initial: []
           }),
-          provenance: new c.StringField({
+          provenance: new u.StringField({
             required: !0,
             nullable: !1,
             initial: "additional",
             choices: ["creation", "additional"]
           }),
-          initialChoicesGranted: new c.BooleanField({
+          initialChoicesGranted: new u.BooleanField({
             required: !0,
             nullable: !1,
             initial: !1
@@ -1133,31 +1343,31 @@ class Dl extends eo {
         }),
         { required: !0, nullable: !1, initial: [] }
       ),
-      genre: new c.SchemaField({
-        sourceUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        instanceId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        provenance: new c.StringField({
+      genre: new u.SchemaField({
+        sourceUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        instanceId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        provenance: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "manual",
-          choices: [...Sl]
+          choices: [...Fl]
         }),
         attachedAt: w()
       }),
-      appearance: new c.SchemaField({
-        backgroundMode: new c.StringField({
+      appearance: new u.SchemaField({
+        backgroundMode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "theme",
-          choices: [...mo]
+          choices: [...Io]
         }),
-        customImage: new c.StringField({
+        customImage: new u.StringField({
           required: !0,
           nullable: !1,
           blank: !0,
           initial: ""
         }),
-        color: new c.StringField({
+        color: new u.StringField({
           required: !0,
           nullable: !1,
           blank: !0,
@@ -1165,48 +1375,48 @@ class Dl extends eo {
           validate: (e) => e === "" || /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(e)
         })
       }),
-      presentation: new c.SchemaField({
-        hideFocusInSentence: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-        powerShiftsEnabled: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+      presentation: new u.SchemaField({
+        hideFocusInSentence: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        powerShiftsEnabled: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
       }),
-      powerShifts: new c.ArrayField(
-        new c.SchemaField({
-          id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-          category: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+      powerShifts: new u.ArrayField(
+        new u.SchemaField({
+          id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+          category: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
           shifts: w(1, 1),
-          specification: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-          description: new c.StringField({ required: !0, nullable: !1, initial: "" })
+          specification: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+          description: new u.StringField({ required: !0, nullable: !1, initial: "" })
         }),
         { required: !0, nullable: !1, initial: [] }
       ),
-      advancement: new c.SchemaField({
+      advancement: new u.SchemaField({
         cycle: w(1, 1),
-        purchases: new c.ArrayField(Ml(), {
+        purchases: new u.ArrayField(_l(), {
           required: !0,
           nullable: !1,
           initial: []
         }),
         initializedFocusUuids: ee(),
-        pendingFocusChoices: new c.ArrayField(Gl(), {
+        pendingFocusChoices: new u.ArrayField(Wl(), {
           required: !0,
           nullable: !1,
           initial: []
         }),
-        pendingGenreChoices: new c.ArrayField(Ul(), {
+        pendingGenreChoices: new u.ArrayField(Kl(), {
           required: !0,
           nullable: !1,
           initial: []
         }),
-        guidanceCompletedTiers: new c.ArrayField(w(1, 1), {
+        guidanceCompletedTiers: new u.ArrayField(w(1, 1), {
           required: !0,
           nullable: !1,
           initial: []
         }),
-        notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+        notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
       }),
-      creation: new c.SchemaField({
-        coreInitialized: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-        mode: new c.StringField({
+      creation: new u.SchemaField({
+        coreInitialized: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        mode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "uninitialized",
@@ -1214,111 +1424,111 @@ class Dl extends eo {
         }),
         initializedAt: w()
       }),
-      identity: new c.SchemaField({
-        descriptorLabel: new c.StringField({ required: !0, nullable: !1, initial: "" })
+      identity: new u.SchemaField({
+        descriptorLabel: new u.StringField({ required: !0, nullable: !1, initial: "" })
       }),
-      arc: new c.SchemaField({
-        key: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        name: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        stage: new c.StringField({
+      arc: new u.SchemaField({
+        key: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        name: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        stage: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "none",
           choices: ["none", "opening", "steps", "climax", "resolution", "complete"]
         }),
         stepsCompleted: w(),
-        notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+        notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
       }),
-      proficiencies: new c.SchemaField({
+      proficiencies: new u.SchemaField({
         weaponCategories: ee(["light"]),
         weaponFamilies: ee(),
         armorCategories: ee(),
         freelyUse: ee()
       }),
-      derived: new c.SchemaField(
+      derived: new u.SchemaField(
         {
-          tier: new c.SchemaField({
+          tier: new u.SchemaField({
             calculated: w(1, 1),
             value: w(1, 1)
           }),
-          pools: new c.SchemaField({
-            might: an(),
-            speed: an(),
-            intellect: an()
+          pools: new u.SchemaField({
+            might: ln(),
+            speed: ln(),
+            intellect: ln()
           }),
-          effort: new c.SchemaField({
+          effort: new u.SchemaField({
             calculatedMax: w(),
             max: w(),
             contributions: fe()
           }),
-          stress: new c.SchemaField({
+          stress: new u.SchemaField({
             value: w(),
             level: w(),
             toNextLevel: w(3),
             hindrance: w()
           }),
-          damageTrack: new c.SchemaField({
-            step: new c.StringField({
+          damageTrack: new u.SchemaField({
+            step: new u.StringField({
               required: !0,
               nullable: !1,
               initial: "hale",
-              choices: [...Bt]
+              choices: [...jt]
             }),
-            hurtAvailable: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-            steps: new c.ArrayField(
-              new c.StringField({ required: !0, nullable: !1, choices: [...Bt] }),
+            hurtAvailable: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+            steps: new u.ArrayField(
+              new u.StringField({ required: !0, nullable: !1, choices: [...jt] }),
               { required: !0, nullable: !1, initial: [] }
             ),
             effortSurcharge: w(),
-            ignoresSpecialEffects: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-            reducedSpecialDamage: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-            moveOnly: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-            dead: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+            ignoresSpecialEffects: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+            reducedSpecialDamage: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+            moveOnly: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+            dead: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
           }),
           totalHindrance: w(),
-          wounds: new c.SchemaField({
-            calculatedCapacities: new c.SchemaField({
+          wounds: new u.SchemaField({
+            calculatedCapacities: new u.SchemaField({
               minor: w(3, 1),
               moderate: w(3, 1),
               major: w(3, 1)
             }),
-            capacities: new c.SchemaField({
+            capacities: new u.SchemaField({
               minor: w(3, 1),
               moderate: w(3, 1),
               major: w(3, 1)
             }),
-            capacityContributions: new c.SchemaField({
+            capacityContributions: new u.SchemaField({
               minor: fe(),
               moderate: fe(),
               major: fe()
             }),
             hindrance: w(),
             hindranceContributions: fe(),
-            dead: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+            dead: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
           }),
-          recovery: new c.SchemaField({
-            formula: new c.StringField({ required: !0, nullable: !1, initial: "1d6 + Tier" }),
-            calculatedFormula: new c.StringField({ required: !0, nullable: !1, initial: "1d6 + Tier" }),
+          recovery: new u.SchemaField({
+            formula: new u.StringField({ required: !0, nullable: !1, initial: "1d6 + Tier" }),
+            calculatedFormula: new u.StringField({ required: !0, nullable: !1, initial: "1d6 + Tier" }),
             calculatedBonus: w(0, -20),
             manualModifier: w(0, -20),
             bonus: w(),
             bonusContributions: fe(),
-            availableTypes: new c.ArrayField(
-              new c.StringField({ required: !0, nullable: !1, choices: [...ke] }),
+            availableTypes: new u.ArrayField(
+              new u.StringField({ required: !0, nullable: !1, choices: [...ke] }),
               { required: !0, nullable: !1, initial: [] }
             )
           }),
-          cypherLimit: new c.SchemaField({ max: w(), contributions: fe() }),
-          combat: new c.SchemaField({
-            armor: new c.SchemaField({
-              itemId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-              category: new c.StringField({
+          cypherLimit: new u.SchemaField({ max: w(), contributions: fe() }),
+          combat: new u.SchemaField({
+            armor: new u.SchemaField({
+              itemId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+              category: new u.StringField({
                 required: !0,
                 nullable: !1,
                 initial: "none",
                 choices: ["none", "light", "medium", "heavy"]
               }),
-              freelyUsed: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+              freelyUsed: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
               blockEase: w(),
               dodgeHindrance: w(),
               speedTaskHindrance: w(),
@@ -1327,13 +1537,13 @@ class Dl extends eo {
               speedTaskContributions: fe()
             })
           }),
-          packages: new c.SchemaField({
+          packages: new u.SchemaField({
             weaponCategories: ee(),
             weaponFamilies: ee(),
             armorCategories: ee(),
-            genre: new c.StringField({ required: !0, nullable: !1, initial: "none" }),
-            genreUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-            totalEffortCapMode: new c.StringField({
+            genre: new u.StringField({ required: !0, nullable: !1, initial: "none" }),
+            genreUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+            totalEffortCapMode: new u.StringField({
               required: !0,
               nullable: !1,
               initial: "core",
@@ -1342,7 +1552,7 @@ class Dl extends eo {
             typeNames: ee(),
             descriptorNames: ee(),
             speciesNames: ee(),
-            characterSentence: new c.StringField({ required: !0, nullable: !1, initial: "" })
+            characterSentence: new u.StringField({ required: !0, nullable: !1, initial: "" })
           })
         },
         { required: !0, nullable: !1, persisted: !1 }
@@ -1350,44 +1560,52 @@ class Dl extends eo {
     };
   }
   static migrateData(e, t = {}) {
-    return gl(super.migrateData(e), t);
+    return $l(super.migrateData(e), t);
   }
   prepareDerivedData() {
     super.prepareDerivedData();
-    const e = [...this.parent.items ?? []], t = e.filter((l) => l.type === "armor").map((l) => ({
-      id: l.id,
-      type: l.type,
-      system: l.system
-    })), i = this.proficiencies, a = yl(
+    const e = [...this.parent.items ?? []], t = e.filter((d) => d.type === "armor").map((d) => ({
+      id: d.id,
+      type: d.type,
+      system: d.system
+    })), i = e.filter(
+      (d) => d.type === "ability" && Qr.includes(d.system.slug ?? "")
+    ).map((d) => ({
+      id: `ability.${d.id}.hurt-step`,
+      sourceId: d.id ?? "",
+      sourceType: "item",
+      label: d.name ?? "",
+      value: 1
+    })), a = this.proficiencies, s = Dl(
       e.filter(
-        (l) => l.type === "characterType" || l.type === "descriptor" || l.type === "species"
+        (d) => d.type === "characterType" || d.type === "descriptor" || d.type === "species"
       ),
-      i.weaponCategories,
-      i.armorCategories,
+      a.weaponCategories,
+      a.armorCategories,
       [],
-      le(i.weaponFamilies)
-    ), s = wl(this.genre, (l) => typeof fromUuidSync != "function" ? null : fromUuidSync(l)), o = {
-      armorCategories: a.armorCategories,
-      freelyUse: i.freelyUse
-    }, r = tl(
+      le(a.weaponFamilies)
+    ), o = Pl(this.genre, (d) => typeof fromUuidSync != "function" ? null : fromUuidSync(d)), r = {
+      armorCategories: s.armorCategories,
+      freelyUse: a.freelyUse
+    }, l = Al(
       this.stats,
       this.wounds,
       this.recovery.used,
-      a.extensions,
+      { ...s.extensions, hurtStep: i },
       t,
-      o,
+      r,
       this.recovery.bonus,
       {
-        weaponCategories: [...a.weaponCategories],
-        weaponFamilies: [...a.weaponFamilies],
-        armorCategories: [...a.armorCategories],
-        genre: s?.name ?? "none",
-        genreUuid: s?.sourceUuid ?? "",
-        totalEffortCapMode: s?.totalEffortCapMode ?? "core",
-        typeNames: [...a.typeNames],
-        descriptorNames: [...a.descriptorNames],
-        speciesNames: [...a.speciesNames],
-        characterSentence: a.characterSentence
+        weaponCategories: [...s.weaponCategories],
+        weaponFamilies: [...s.weaponFamilies],
+        armorCategories: [...s.armorCategories],
+        genre: o?.name ?? "none",
+        genreUuid: o?.sourceUuid ?? "",
+        totalEffortCapMode: o?.totalEffortCapMode ?? "core",
+        typeNames: [...s.typeNames],
+        descriptorNames: [...s.descriptorNames],
+        speciesNames: [...s.speciesNames],
+        characterSentence: s.characterSentence
       },
       this.cypherLimitBase,
       this.tier,
@@ -1400,20 +1618,20 @@ class Dl extends eo {
         hurtAvailable: this.damageTrack.hurtAvailable
       }
     );
-    Object.assign(this.derived.tier, r.tier), Object.assign(this.derived.pools.might, r.pools.might), Object.assign(this.derived.pools.speed, r.pools.speed), Object.assign(this.derived.pools.intellect, r.pools.intellect), Object.assign(this.derived.effort, r.effort), Object.assign(this.derived.stress, r.stress), Object.assign(this.derived.damageTrack, r.damageTrack), this.derived.totalHindrance = r.totalHindrance, Object.assign(this.derived.wounds.calculatedCapacities, r.wounds.calculatedCapacities), Object.assign(this.derived.wounds.capacities, r.wounds.capacities), Object.assign(this.derived.wounds.capacityContributions, r.wounds.capacityContributions), this.derived.wounds.hindrance = r.wounds.hindrance, this.derived.wounds.hindranceContributions = r.wounds.hindranceContributions, this.derived.wounds.dead = r.wounds.dead, Object.assign(this.derived.recovery, r.recovery), Object.assign(this.derived.cypherLimit, r.cypherLimit), Object.assign(this.derived.combat.armor, r.combat.armor), Object.assign(this.derived.packages, r.packages);
-    for (const l of ["might", "speed", "intellect"])
-      this.stats[l].max = r.pools[l].max, this.stats[l].edge = r.pools[l].edge;
+    Object.assign(this.derived.tier, l.tier), Object.assign(this.derived.pools.might, l.pools.might), Object.assign(this.derived.pools.speed, l.pools.speed), Object.assign(this.derived.pools.intellect, l.pools.intellect), Object.assign(this.derived.effort, l.effort), Object.assign(this.derived.stress, l.stress), Object.assign(this.derived.damageTrack, l.damageTrack), this.derived.totalHindrance = l.totalHindrance, Object.assign(this.derived.wounds.calculatedCapacities, l.wounds.calculatedCapacities), Object.assign(this.derived.wounds.capacities, l.wounds.capacities), Object.assign(this.derived.wounds.capacityContributions, l.wounds.capacityContributions), this.derived.wounds.hindrance = l.wounds.hindrance, this.derived.wounds.hindranceContributions = l.wounds.hindranceContributions, this.derived.wounds.dead = l.wounds.dead, Object.assign(this.derived.recovery, l.recovery), Object.assign(this.derived.cypherLimit, l.cypherLimit), Object.assign(this.derived.combat.armor, l.combat.armor), Object.assign(this.derived.packages, l.packages);
+    for (const d of ["might", "speed", "intellect"])
+      this.stats[d].max = l.pools[d].max, this.stats[d].edge = l.pools[d].edge;
   }
 }
-class Fl extends eo {
+class ec extends fo {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       level: w(1, 0),
-      health: new c.SchemaField({
+      health: new u.SchemaField({
         value: w(3),
         baseMax: w(3, 1),
-        max: new c.NumberField({
+        max: new u.NumberField({
           required: !0,
           nullable: !1,
           integer: !0,
@@ -1422,7 +1640,7 @@ class Fl extends eo {
           persisted: !1
         })
       }),
-      dead: new c.BooleanField({
+      dead: new u.BooleanField({
         required: !0,
         nullable: !1,
         initial: !1,
@@ -1432,57 +1650,57 @@ class Fl extends eo {
       // the legacy armorBase field where that older automation is required.
       armor: w(),
       armorBase: w(),
-      damage: new c.SchemaField({
+      damage: new u.SchemaField({
         amount: w(1),
         // What this NPC's attack does to a PC. The book writes these as, for
         // example, "Knife deals 3 points of Stress" or "short-range firearm
         // attack deals serious injury".
-        effect: new c.StringField({
+        effect: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "stress",
-          choices: [...xi]
+          choices: [...Bi]
         }),
         stressAmount: w(3),
-        defense: new c.SchemaField({
-          allowBlock: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
-          allowDodge: new c.BooleanField({ required: !0, nullable: !1, initial: !0 })
+        defense: new u.SchemaField({
+          allowBlock: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+          allowDodge: new u.BooleanField({ required: !0, nullable: !1, initial: !0 })
         }),
-        notes: new c.StringField({ required: !0, nullable: !1, initial: "" })
+        notes: new u.StringField({ required: !0, nullable: !1, initial: "" })
       }),
-      movement: new c.SchemaField({
-        category: new c.StringField({ required: !0, nullable: !1, initial: "short" }),
-        distance: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        notes: new c.StringField({ required: !0, nullable: !1, initial: "" })
+      movement: new u.SchemaField({
+        category: new u.StringField({ required: !0, nullable: !1, initial: "short" }),
+        distance: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        notes: new u.StringField({ required: !0, nullable: !1, initial: "" })
       }),
-      modifications: new c.ArrayField(
-        new c.SchemaField({
-          id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-          label: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-          contexts: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+      modifications: new u.ArrayField(
+        new u.SchemaField({
+          id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+          label: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+          contexts: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
             required: !0,
             nullable: !1,
             initial: []
           }),
-          mode: new c.StringField({
+          mode: new u.StringField({
             required: !0,
             nullable: !1,
             initial: "levelOverride",
             choices: ["levelOverride", "levelDelta", "ease", "hinder"]
           }),
-          value: new c.NumberField({ required: !0, nullable: !1, integer: !0, initial: 0 }),
-          visibility: new c.StringField({
+          value: new u.NumberField({ required: !0, nullable: !1, integer: !0, initial: 0 }),
+          visibility: new u.StringField({
             required: !0,
             nullable: !1,
             initial: "gm",
             choices: ["public", "gm"]
           }),
-          predicate: new c.ObjectField({ required: !0, nullable: !1, initial: {} }),
-          description: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+          predicate: new u.ObjectField({ required: !0, nullable: !1, initial: {} }),
+          description: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
         }),
         { required: !0, nullable: !1, initial: [] }
       ),
-      gmIntrusion: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+      gmIntrusion: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
     };
   }
   static migrateData(e, t = {}) {
@@ -1493,32 +1711,32 @@ class Fl extends eo {
     super.prepareDerivedData(), this.health.max = this.health.baseMax, this.dead = this.health.value <= 0;
   }
 }
-const Tl = ["none", "fantasy", "scienceFiction", "superhero", "custom"], zl = ["primary", "additional", "speciesGranted", "custom"], Ao = ["none", "fixed", "choice"], Pl = ["type", "descriptor", "focus", "genre", "species", "other"], xl = ["active", "retained"], ql = ["fixed", "catalog"], Ol = ["none", "descriptor"];
+const tc = ["none", "fantasy", "scienceFiction", "superhero", "custom"], ic = ["primary", "additional", "speciesGranted", "custom"], ko = ["none", "fixed", "choice"], nc = ["type", "descriptor", "focus", "genre", "species", "other"], ac = ["active", "retained"], sc = ["fixed", "catalog"], oc = ["none", "descriptor"];
 function Ht() {
-  return new c.SchemaField({
-    name: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    img: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    system: new c.ObjectField({ required: !0, nullable: !1, initial: {} })
+  return new u.SchemaField({
+    name: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    img: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    system: new u.ObjectField({ required: !0, nullable: !1, initial: {} })
   });
 }
-function bo() {
-  return new c.SchemaField({
-    kind: new c.StringField({ required: !0, nullable: !1, initial: "other", choices: [...Pl] }),
-    sourceUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    instanceId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    grantId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    status: new c.StringField({ required: !0, nullable: !1, initial: "active", choices: [...xl] }),
-    contentUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    contentKey: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    replacement: new c.SchemaField({
-      active: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      originalName: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      originalContentUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      originalContentKey: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      replacementName: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      replacementContentUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      replacementContentKey: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      selectionKind: new c.StringField({
+function Ho() {
+  return new u.SchemaField({
+    kind: new u.StringField({ required: !0, nullable: !1, initial: "other", choices: [...nc] }),
+    sourceUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    instanceId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    grantId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    status: new u.StringField({ required: !0, nullable: !1, initial: "active", choices: [...ac] }),
+    contentUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    contentKey: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    replacement: new u.SchemaField({
+      active: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      originalName: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      originalContentUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      originalContentKey: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      replacementName: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      replacementContentUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      replacementContentKey: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      selectionKind: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
@@ -1527,244 +1745,244 @@ function bo() {
     })
   });
 }
-function wo() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    itemUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    customName: new c.StringField({ required: !0, nullable: !1, initial: "" }),
+function $o() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    itemUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    customName: new u.StringField({ required: !0, nullable: !1, initial: "" }),
     snapshot: Ht()
   });
 }
-function sn() {
-  return new c.SchemaField({
-    groupId: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    optionIds: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+function cn() {
+  return new u.SchemaField({
+    groupId: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    optionIds: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
       required: !0,
       nullable: !1,
       initial: []
     })
   });
 }
-function Bl() {
-  return new c.SchemaField({
-    groupId: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    pools: new c.ArrayField(
-      new c.StringField({ required: !0, nullable: !1, blank: !1, choices: [...k] }),
+function rc() {
+  return new u.SchemaField({
+    groupId: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    pools: new u.ArrayField(
+      new u.StringField({ required: !0, nullable: !1, blank: !1, choices: [...k] }),
       { required: !0, nullable: !1, initial: [] }
     )
   });
 }
-function ea() {
-  return new c.SchemaField({
-    sourceUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    instanceId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    role: new c.StringField({ required: !0, nullable: !1, initial: "primary", choices: [...zl] }),
+function oa() {
+  return new u.SchemaField({
+    sourceUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    instanceId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    role: new u.StringField({ required: !0, nullable: !1, initial: "primary", choices: [...ic] }),
     attachedAt: w(),
-    selections: new c.SchemaField({
-      edgePool: new c.StringField({
+    selections: new u.SchemaField({
+      edgePool: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
         choices: ["none", "might", "speed", "intellect"]
       }),
-      superheroicsPool: new c.StringField({
+      superheroicsPool: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
         choices: ["none", ...k]
       }),
-      powerShifts: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, initial: "" }), {
+      powerShifts: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, initial: "" }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      poolChoices: new c.ArrayField(Bl(), { required: !0, nullable: !1, initial: [] }),
-      skillChoices: new c.ArrayField(sn(), { required: !0, nullable: !1, initial: [] }),
-      abilityChoices: new c.ArrayField(sn(), { required: !0, nullable: !1, initial: [] }),
-      descriptorChoices: new c.ArrayField(sn(), { required: !0, nullable: !1, initial: [] }),
-      suppressedGrantIds: new c.ArrayField(
-        new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+      poolChoices: new u.ArrayField(rc(), { required: !0, nullable: !1, initial: [] }),
+      skillChoices: new u.ArrayField(cn(), { required: !0, nullable: !1, initial: [] }),
+      abilityChoices: new u.ArrayField(cn(), { required: !0, nullable: !1, initial: [] }),
+      descriptorChoices: new u.ArrayField(cn(), { required: !0, nullable: !1, initial: [] }),
+      suppressedGrantIds: new u.ArrayField(
+        new u.StringField({ required: !0, nullable: !1, blank: !1 }),
         { required: !0, nullable: !1, initial: [] }
       )
     }),
-    parent: bo()
+    parent: Ho()
   });
 }
-function Ll() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+function lc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
     amount: w(1, 1),
     choose: w(1, 1),
-    pools: new c.ArrayField(
-      new c.StringField({ required: !0, nullable: !1, blank: !1, choices: [...k] }),
+    pools: new u.ArrayField(
+      new u.StringField({ required: !0, nullable: !1, blank: !1, choices: [...k] }),
       { required: !0, nullable: !1, initial: [] }
     )
   });
 }
-function ta() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    abilityUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    notes: new c.StringField({ required: !0, nullable: !1, initial: "" }),
+function ra() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    abilityUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    notes: new u.StringField({ required: !0, nullable: !1, initial: "" }),
     snapshot: Ht(),
-    alternatives: new c.ArrayField(wo(), { required: !0, nullable: !1, initial: [] })
+    alternatives: new u.ArrayField($o(), { required: !0, nullable: !1, initial: [] })
   });
 }
-function jl() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    skillUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    customName: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
+function cc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    skillUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    customName: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
     snapshot: Ht()
   });
 }
-function ia() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    skillUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    customName: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
-    rank: new c.StringField({ required: !0, nullable: !1, initial: "trained", choices: [...ie] }),
+function la() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    skillUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    customName: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
+    rank: new u.StringField({ required: !0, nullable: !1, initial: "trained", choices: [...ie] }),
     snapshot: Ht(),
-    alternatives: new c.ArrayField(wo(), { required: !0, nullable: !1, initial: [] })
+    alternatives: new u.ArrayField($o(), { required: !0, nullable: !1, initial: [] })
   });
 }
-function na() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+function ca() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
     choose: w(1, 1),
-    rank: new c.StringField({ required: !0, nullable: !1, initial: "trained", choices: [...ie] }),
-    options: new c.ArrayField(jl(), { required: !0, nullable: !1, initial: [] })
+    rank: new u.StringField({ required: !0, nullable: !1, initial: "trained", choices: [...ie] }),
+    options: new u.ArrayField(cc(), { required: !0, nullable: !1, initial: [] })
   });
 }
-function vo() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+function Vo() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
     choose: w(1, 1),
-    options: new c.ArrayField(ta(), { required: !0, nullable: !1, initial: [] })
+    options: new u.ArrayField(ra(), { required: !0, nullable: !1, initial: [] })
   });
 }
-function Co() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    descriptorUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
+function Do() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    descriptorUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
     snapshot: Ht()
   });
 }
-function Wl() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
+function uc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
     choose: w(1, 1),
-    sourceMode: new c.StringField({
+    sourceMode: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "fixed",
-      choices: [...ql]
+      choices: [...sc]
     }),
-    catalogItemType: new c.StringField({
+    catalogItemType: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "none",
-      choices: [...Ol]
+      choices: [...oc]
     }),
-    options: new c.ArrayField(Co(), { required: !0, nullable: !1, initial: [] })
+    options: new u.ArrayField(Do(), { required: !0, nullable: !1, initial: [] })
   });
 }
-function Hi() {
-  return new c.SchemaField({
-    light: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-    medium: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-    heavy: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+function Di() {
+  return new u.SchemaField({
+    light: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+    medium: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+    heavy: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
   });
 }
 class me extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       schemaVersion: w(1, 1),
-      slug: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      description: new c.StringField({ required: !1, nullable: !1, initial: "" }),
-      source: new c.SchemaField({
-        uuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        book: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        page: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        license: new c.StringField({ required: !0, nullable: !1, initial: "original" })
+      slug: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      description: new u.StringField({ required: !1, nullable: !1, initial: "" }),
+      source: new u.SchemaField({
+        uuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        book: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        page: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        license: new u.StringField({ required: !0, nullable: !1, initial: "original" })
       }),
-      automation: new c.SchemaField({
-        mode: new c.StringField({
+      automation: new u.SchemaField({
+        mode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "descriptive",
           choices: ["descriptive", "assisted", "automatic"]
         }),
-        duration: al(),
-        rollDefaults: new c.ObjectField({ required: !0, nullable: !1, initial: {} })
+        duration: vl(),
+        rollDefaults: new u.ObjectField({ required: !0, nullable: !1, initial: {} })
       }),
-      ruleElements: new c.ArrayField(new c.ObjectField({ required: !0, nullable: !1 }), {
+      ruleElements: new u.ArrayField(new u.ObjectField({ required: !0, nullable: !1 }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      tags: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+      tags: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      grantedBy: bo()
+      grantedBy: Ho()
     };
   }
 }
-const _l = [...k];
-function Hn(n, e = "none") {
+const dc = [...k];
+function zn(n, e = "none") {
   return Array.isArray(n) ? k.filter((t) => n.includes(t)) : e === "choose" || e === "any" ? [...k] : k.includes(e) ? [e] : [];
 }
 function Ye(n) {
-  return Hn(n.system.cost.allowedPools, n.system.pool);
+  return zn(n.system.cost.allowedPools, n.system.pool);
 }
-function Kl(n, e, t) {
+function mc(n, e, t) {
   const i = k.filter((a) => n.includes(a));
   return i.length === 0 ? "" : i.length === 1 ? e(i[0]) : i.length === 2 ? `${e(i[0])}${t.pair}${e(i[1])}` : `${e(i[0])}${t.middle}${e(i[1])}${t.final}${e(i[2])}`;
 }
-function Eo(n, e, t, i, a = !1) {
-  return !Number.isInteger(n) || n <= 0 || e.length === 0 ? "" : `${n}${a ? "+" : ""} ${Kl(e, t, i)}`;
+function Fo(n, e, t, i, a = !1) {
+  return !Number.isInteger(n) || n <= 0 || e.length === 0 ? "" : `${n}${a ? "+" : ""} ${mc(e, t, i)}`;
 }
-class Xl extends me {
+class pc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       tier: w(1, 0),
-      category: new c.StringField({ required: !0, nullable: !1, initial: "general" }),
-      archived: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      activation: new c.StringField({
+      category: new u.StringField({ required: !0, nullable: !1, initial: "general" }),
+      archived: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      activation: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "action",
-        choices: [...js]
+        choices: [...Zs]
       }),
       // Legacy V1 single-Pool source retained for safe document migration.
       // Runtime and UI use cost.allowedPools as the normalized authority.
-      pool: new c.StringField({
+      pool: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
-        choices: [...Ga]
+        choices: [...$a]
       }),
-      cost: new c.SchemaField({
+      cost: new u.SchemaField({
         amount: w(),
-        scalable: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-        ignoresEdge: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-        allowedPools: new c.ArrayField(
-          new c.StringField({ required: !0, nullable: !1, choices: [...k] }),
+        scalable: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        ignoresEdge: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        allowedPools: new u.ArrayField(
+          new u.StringField({ required: !0, nullable: !1, choices: [...k] }),
           { required: !0, nullable: !1, initial: [] }
         )
       }),
-      roll: new c.StringField({
+      roll: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
-        choices: [...Ws]
+        choices: [...eo]
       }),
-      rollModifier: new c.NumberField({
+      rollModifier: new u.NumberField({
         required: !0,
         nullable: !1,
         integer: !0,
@@ -1772,7 +1990,7 @@ class Xl extends me {
         max: 10,
         initial: 0
       }),
-      attackModifier: new c.NumberField({
+      attackModifier: new u.NumberField({
         required: !0,
         nullable: !1,
         integer: !0,
@@ -1781,23 +1999,23 @@ class Xl extends me {
         initial: 0
       }),
       damage: w(),
-      damageEffect: new c.StringField({
+      damageEffect: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
-        choices: [...xi]
+        choices: [...Bi]
       }),
       stressAmount: w(3),
-      range: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      targetMode: new c.StringField({
+      range: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      targetMode: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
-        choices: [..._s]
+        choices: [...to]
       }),
       // Reserved for the later Focus acquisition workflow. Phase 1 never writes these fields.
-      sourceFocusUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      sourceNodeId: new c.StringField({ required: !0, nullable: !1, initial: "" })
+      sourceFocusUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      sourceNodeId: new u.StringField({ required: !0, nullable: !1, initial: "" })
     };
   }
   static migrateData(e, t = {}) {
@@ -1809,7 +2027,7 @@ class Xl extends me {
       const s = Object.hasOwn(a, "allowedPools"), o = Object.hasOwn(i, "pool") || Object.hasOwn(a, "pool");
       return (s || o) && (i.cost = {
         ...a,
-        allowedPools: Hn(
+        allowedPools: zn(
           s ? a.allowedPools : void 0,
           i.pool ?? a.pool
         )
@@ -1817,46 +2035,46 @@ class Xl extends me {
     }
     if (i.pool === void 0) {
       const s = String(a.pool ?? "none");
-      i.pool = Ga.includes(s) ? s : "none";
+      i.pool = $a.includes(s) ? s : "none";
     }
     return i.archived = !!(i.archived ?? !1), i.cost = {
       amount: Number(a.amount ?? 0),
       scalable: !!(a.scalable ?? !1),
       ignoresEdge: !!(a.ignoresEdge ?? !1),
-      allowedPools: Hn(a.allowedPools, i.pool ?? a.pool)
+      allowedPools: zn(a.allowedPools, i.pool ?? a.pool)
     }, i.roll === void 0 && (i.roll = "none"), i.targetMode === void 0 && (i.targetMode = "none"), i;
   }
 }
-const nt = Object.freeze({
+const at = Object.freeze({
   minor: 3,
   moderate: 2,
   major: 1
 });
-class Yl extends me {
+class fc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      equipped: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      depletion: Oi(),
-      depleted: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      woundCapacities: new c.SchemaField({
-        minor: w(nt.minor),
-        moderate: w(nt.moderate),
-        major: w(nt.major)
+      equipped: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      depletion: Wi(),
+      depleted: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      woundCapacities: new u.SchemaField({
+        minor: w(at.minor),
+        moderate: w(at.moderate),
+        major: w(at.major)
       }),
-      wounds: new c.SchemaField({
-        minor: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
-        moderate: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
-        major: new c.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] })
+      wounds: new u.SchemaField({
+        minor: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
+        moderate: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] }),
+        major: new u.ArrayField(Ct(), { required: !0, nullable: !1, initial: [] })
       }),
-      derived: new c.SchemaField(
+      derived: new u.SchemaField(
         {
-          capacities: new c.SchemaField({
-            minor: w(nt.minor),
-            moderate: w(nt.moderate),
-            major: w(nt.major)
+          capacities: new u.SchemaField({
+            minor: w(at.minor),
+            moderate: w(at.moderate),
+            major: w(at.major)
           }),
-          broken: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+          broken: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
         },
         { required: !0, nullable: !1, persisted: !1 }
       )
@@ -1866,34 +2084,34 @@ class Yl extends me {
     super.prepareDerivedData(), Object.assign(this.derived.capacities, this.woundCapacities), this.derived.broken = this.wounds.major.length >= this.derived.capacities.major;
   }
 }
-class Jl extends me {
+class gc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      category: new c.StringField({
+      category: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "light",
         choices: [...je]
       }),
-      grantsHurtStep: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+      grantsHurtStep: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
       speedTaskHindrance: w(1),
       // Legacy compatibility only. Effective Armor familiarity is derived from the Character.
-      freelyUsed: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      depletion: Oi(),
-      depleted: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      equipped: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+      freelyUsed: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      depletion: Wi(),
+      depleted: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      equipped: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
     };
   }
 }
-class Ql extends me {
+class hc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      level: new c.StringField({ required: !0, nullable: !1, initial: "1", blank: !1 }),
-      identified: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
-      depletion: Oi("1d6"),
-      depleted: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      level: new u.StringField({ required: !0, nullable: !1, initial: "1", blank: !1 }),
+      identified: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+      depletion: Wi("1d6"),
+      depleted: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
       uses: w()
     };
   }
@@ -1912,20 +2130,20 @@ class Ql extends me {
     return i;
   }
 }
-class Zl extends me {
+class yc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      poolBonuses: new c.SchemaField({ might: w(), speed: w(), intellect: w() }),
-      woundBonuses: new c.SchemaField({ minor: w(), moderate: w(), major: w() }),
-      edgeGrant: new c.SchemaField({
-        mode: new c.StringField({
+      poolBonuses: new u.SchemaField({ might: w(), speed: w(), intellect: w() }),
+      woundBonuses: new u.SchemaField({ minor: w(), moderate: w(), major: w() }),
+      edgeGrant: new u.SchemaField({
+        mode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "none",
-          choices: [...Ao]
+          choices: [...ko]
         }),
-        pool: new c.StringField({
+        pool: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "none",
@@ -1933,16 +2151,16 @@ class Zl extends me {
         }),
         amount: w(1)
       }),
-      weaponUse: Hi(),
-      weaponFamilies: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+      weaponUse: Di(),
+      weaponFamilies: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      armorUse: Hi(),
-      superhero: new c.SchemaField({
-        rank: new c.NumberField({ required: !0, nullable: !1, integer: !0, min: 0, max: 5, initial: 0 }),
-        powerShiftCount: new c.NumberField({
+      armorUse: Di(),
+      superhero: new u.SchemaField({
+        rank: new u.NumberField({ required: !0, nullable: !1, integer: !0, min: 0, max: 5, initial: 0 }),
+        powerShiftCount: new u.NumberField({
           required: !0,
           nullable: !1,
           integer: !0,
@@ -1950,57 +2168,57 @@ class Zl extends me {
           max: 10,
           initial: 0
         }),
-        superheroics: new c.SchemaField({
-          enabled: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+        superheroics: new u.SchemaField({
+          enabled: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
           poolBonus: w()
         })
       }),
-      abilityGrants: new c.ArrayField(ta(), { required: !0, nullable: !1, initial: [] }),
-      abilityChoiceGroups: new c.ArrayField(vo(), {
+      abilityGrants: new u.ArrayField(ra(), { required: !0, nullable: !1, initial: [] }),
+      abilityChoiceGroups: new u.ArrayField(Vo(), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      skillGrants: new c.ArrayField(ia(), { required: !0, nullable: !1, initial: [] }),
-      choiceGroups: new c.ArrayField(na(), { required: !0, nullable: !1, initial: [] }),
-      genre: new c.StringField({ required: !0, nullable: !1, initial: "none", choices: [...Tl] }),
-      customGenreId: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      backgroundOptions: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
-      equipmentNotes: new c.HTMLField({ required: !0, nullable: !1, initial: "" }),
-      equipmentBundleUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      instance: ea()
+      skillGrants: new u.ArrayField(la(), { required: !0, nullable: !1, initial: [] }),
+      choiceGroups: new u.ArrayField(ca(), { required: !0, nullable: !1, initial: [] }),
+      genre: new u.StringField({ required: !0, nullable: !1, initial: "none", choices: [...tc] }),
+      customGenreId: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      backgroundOptions: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
+      equipmentNotes: new u.HTMLField({ required: !0, nullable: !1, initial: "" }),
+      equipmentBundleUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      instance: oa()
     };
   }
   static migrateData(e, t = {}) {
-    const i = Bi(e.weaponFamilyUse), a = super.migrateData(e, t);
+    const i = Ki(e.weaponFamilyUse), a = super.migrateData(e, t);
     return (!t.partial || Object.hasOwn(e, "weaponFamilies") || i.length > 0) && (a.weaponFamilies = le([
       ...Array.isArray(e.weaponFamilies) ? e.weaponFamilies : [],
       ...i
     ])), delete a.weaponFamilyUse, a;
   }
 }
-class ec extends me {
+class Sc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       level: w(1, 1),
-      levelOverride: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      category: new c.StringField({ required: !0, nullable: !1, initial: "general" }),
-      manifest: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      manifestation: new c.StringField({
+      levelOverride: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      category: new u.StringField({ required: !0, nullable: !1, initial: "general" }),
+      manifest: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      manifestation: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "subtle",
-        choices: [...Kn]
+        choices: [...Zn]
       }),
-      form: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      power: new c.StringField({
+      form: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      power: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "low",
-        choices: [...Xn]
+        choices: [...ea]
       }),
-      identified: new c.BooleanField({ required: !0, nullable: !1, initial: !0 }),
+      identified: new u.BooleanField({ required: !0, nullable: !1, initial: !0 }),
       uses: w(1)
     };
   }
@@ -2013,54 +2231,54 @@ class ec extends me {
     return i;
   }
 }
-class tc extends me {
+class Ac extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      poolBonuses: new c.SchemaField({ might: w(), speed: w(), intellect: w() }),
-      poolBonusChoiceGroups: new c.ArrayField(Ll(), {
+      poolBonuses: new u.SchemaField({ might: w(), speed: w(), intellect: w() }),
+      poolBonusChoiceGroups: new u.ArrayField(lc(), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      skillGrants: new c.ArrayField(ia(), { required: !0, nullable: !1, initial: [] }),
-      choiceGroups: new c.ArrayField(na(), { required: !0, nullable: !1, initial: [] }),
-      instance: ea()
+      skillGrants: new u.ArrayField(la(), { required: !0, nullable: !1, initial: [] }),
+      choiceGroups: new u.ArrayField(ca(), { required: !0, nullable: !1, initial: [] }),
+      instance: oa()
     };
   }
 }
-class ic extends me {
+class bc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
       // Mundane equipment is about level 4 (p99).
       level: w(4),
       quantity: w(1),
-      equipped: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      equipped: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
       // One of the six price categories (p98) rather than a currency amount.
-      price: new c.StringField({
+      price: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "inexpensive",
-        choices: [...Un]
+        choices: [...Fn]
       }),
-      priceNote: new c.StringField({ required: !0, nullable: !1, initial: "" })
+      priceNote: new u.StringField({ required: !0, nullable: !1, initial: "" })
     };
   }
   static migrateData(e, t = {}) {
     const i = super.migrateData(e, t);
-    return typeof i.price == "string" && !Un.includes(i.price) && (i.priceNote === void 0 && i.price !== "" && (i.priceNote = i.price), i.price = "inexpensive"), i;
+    return typeof i.price == "string" && !Fn.includes(i.price) && (i.priceNote === void 0 && i.price !== "" && (i.priceNote = i.price), i.price = "inexpensive"), i;
   }
 }
-function nc() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    abilityUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    abilitySnapshot: new c.SchemaField({
-      name: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      description: new c.StringField({ required: !1, nullable: !1, initial: "" })
+function wc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    abilityUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    abilitySnapshot: new u.SchemaField({
+      name: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      description: new u.StringField({ required: !1, nullable: !1, initial: "" })
     }),
-    tier: new c.NumberField({
+    tier: new u.NumberField({
       required: !0,
       nullable: !1,
       integer: !0,
@@ -2068,27 +2286,27 @@ function nc() {
       max: 6,
       initial: 1
     }),
-    position: new c.SchemaField({
-      x: new c.NumberField({ required: !0, nullable: !0, initial: null }),
-      y: new c.NumberField({ required: !0, nullable: !0, initial: null })
+    position: new u.SchemaField({
+      x: new u.NumberField({ required: !0, nullable: !0, initial: null }),
+      y: new u.NumberField({ required: !0, nullable: !0, initial: null })
     })
   });
 }
-function ac() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    from: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    to: new c.StringField({ required: !0, nullable: !1, blank: !1 })
+function vc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    from: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    to: new u.StringField({ required: !0, nullable: !1, blank: !1 })
   });
 }
-class sc extends me {
+class Cc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      graph: new c.SchemaField({
+      graph: new u.SchemaField({
         version: w(1, 1),
-        nodes: new c.ArrayField(nc(), { required: !0, nullable: !1, initial: [] }),
-        connections: new c.ArrayField(ac(), {
+        nodes: new u.ArrayField(wc(), { required: !0, nullable: !1, initial: [] }),
+        connections: new u.ArrayField(vc(), {
           required: !0,
           nullable: !1,
           initial: []
@@ -2103,7 +2321,7 @@ class sc extends me {
     return i.graph = {
       version: Number(i.graphVersion ?? 1),
       nodes: a.map((o) => {
-        const r = o, l = r.abilitySnapshot && typeof r.abilitySnapshot == "object" ? r.abilitySnapshot : {}, u = r.position && typeof r.position == "object" ? r.position : {};
+        const r = o, l = r.abilitySnapshot && typeof r.abilitySnapshot == "object" ? r.abilitySnapshot : {}, d = r.position && typeof r.position == "object" ? r.position : {};
         return {
           id: String(r.id ?? ""),
           abilityUuid: String(r.abilitySourceUuid ?? ""),
@@ -2113,8 +2331,8 @@ class sc extends me {
           },
           tier: Number(r.tierRequired ?? 1),
           position: {
-            x: typeof u.x == "number" ? u.x : null,
-            y: typeof u.y == "number" ? u.y : null
+            x: typeof d.x == "number" ? d.x : null,
+            y: typeof d.y == "number" ? d.y : null
           }
         };
       }),
@@ -2129,57 +2347,57 @@ class sc extends me {
     }, delete i.graphVersion, delete i.startNodeIds, delete i.nodes, delete i.connections, i;
   }
 }
-const ot = 1, Yt = 6;
-class aa extends Error {
+const lt = 1, Zt = 6;
+class ua extends Error {
   constructor(e, t) {
     super(t), this.code = e, this.name = "GenreCatalogError";
   }
   code;
 }
-function Io(n) {
+function To(n) {
   const e = Number(n);
-  if (!Number.isInteger(e) || e < ot || e > Yt)
-    throw new aa(
+  if (!Number.isInteger(e) || e < lt || e > Zt)
+    throw new ua(
       "invalid-minimum-tier",
-      `Genre Ability Minimum Tier must be an integer from ${ot} to ${Yt}.`
+      `Genre Ability Minimum Tier must be an integer from ${lt} to ${Zt}.`
     );
   return e;
 }
-function oc(n, e, t) {
-  const i = Io(t);
+function Ec(n, e, t) {
+  const i = To(t);
   let a = !1;
   const s = n.map((o) => o.id !== e ? o : (a = !0, { ...o, minimumTier: i }));
-  if (!a) throw new aa("entry-missing", "Genre Ability catalog entry not found.");
+  if (!a) throw new ua("entry-missing", "Genre Ability catalog entry not found.");
   return s;
 }
-function rc(n, e, t) {
+function Ic(n, e, t) {
   let i = !1;
   const a = n.map((s) => s.id !== e ? s : (i = !0, { ...s, snapshot: t }));
-  if (!i) throw new aa("entry-missing", "Genre Ability catalog entry not found.");
+  if (!i) throw new ua("entry-missing", "Genre Ability catalog entry not found.");
   return a;
 }
-function lc(n, e) {
+function Rc(n, e) {
   return n.filter((t) => t.id !== e);
 }
-function cc() {
-  return new c.SchemaField({
-    id: new c.StringField({ required: !0, nullable: !1, blank: !1 }),
-    abilityUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-    minimumTier: new c.NumberField({
+function Nc() {
+  return new u.SchemaField({
+    id: new u.StringField({ required: !0, nullable: !1, blank: !1 }),
+    abilityUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+    minimumTier: new u.NumberField({
       required: !0,
       nullable: !1,
       integer: !0,
-      min: ot,
-      max: Yt,
-      initial: ot
+      min: lt,
+      max: Zt,
+      initial: lt
     }),
-    catalog: new c.StringField({
+    catalog: new u.StringField({
       required: !0,
       nullable: !1,
       initial: "progression",
-      choices: [...Al]
+      choices: [...Tl]
     }),
-    minimumSuperheroRank: new c.NumberField({
+    minimumSuperheroRank: new u.NumberField({
       required: !0,
       nullable: !1,
       integer: !0,
@@ -2190,54 +2408,54 @@ function cc() {
     snapshot: Ht()
   });
 }
-class dc extends me {
+class Mc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      abilityCatalog: new c.ArrayField(cc(), {
+      abilityCatalog: new u.ArrayField(Nc(), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      options: new c.SchemaField({
-        totalEffortCapMode: new c.StringField({
+      options: new u.SchemaField({
+        totalEffortCapMode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "core",
-          choices: [...uo]
+          choices: [...Eo]
         })
       }),
-      legacyKey: new c.StringField({ required: !0, nullable: !1, initial: "" })
+      legacyKey: new u.StringField({ required: !0, nullable: !1, initial: "" })
     };
   }
 }
-class uc extends me {
+class Gc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      rank: new c.StringField({
+      rank: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "untrained",
         choices: [...ie]
       }),
-      defaultPool: new c.StringField({
+      defaultPool: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "choose",
-        choices: [...Os]
+        choices: [...Ys]
       }),
-      category: new c.StringField({ required: !0, nullable: !1, initial: "general" }),
-      contexts: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+      category: new u.StringField({ required: !0, nullable: !1, initial: "general" }),
+      contexts: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      initiative: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      acquisition: new c.SchemaField({
+      initiative: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      acquisition: new u.SchemaField({
         minimumTier: w(1, 1),
-        grantedByUuid: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-        notes: new c.HTMLField({ required: !0, nullable: !1, initial: "" })
+        grantedByUuid: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+        notes: new u.HTMLField({ required: !0, nullable: !1, initial: "" })
       })
     };
   }
@@ -2246,20 +2464,20 @@ class uc extends me {
     return (!t.partial || a) && (i.defaultPool === "" || i.defaultPool === null || i.defaultPool === void 0) && (i.defaultPool = "choose"), i;
   }
 }
-class mc extends me {
+class Uc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      poolBonuses: new c.SchemaField({ might: w(), speed: w(), intellect: w() }),
-      woundBonuses: new c.SchemaField({ minor: w(), moderate: w(), major: w() }),
-      edgeGrant: new c.SchemaField({
-        mode: new c.StringField({
+      poolBonuses: new u.SchemaField({ might: w(), speed: w(), intellect: w() }),
+      woundBonuses: new u.SchemaField({ minor: w(), moderate: w(), major: w() }),
+      edgeGrant: new u.SchemaField({
+        mode: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "none",
-          choices: [...Ao]
+          choices: [...ko]
         }),
-        pool: new c.StringField({
+        pool: new u.StringField({
           required: !0,
           nullable: !1,
           initial: "none",
@@ -2267,83 +2485,83 @@ class mc extends me {
         }),
         amount: w(1)
       }),
-      weaponUse: Hi(),
-      weaponFamilies: new c.ArrayField(new c.StringField({ required: !0, nullable: !1, blank: !1 }), {
+      weaponUse: Di(),
+      weaponFamilies: new u.ArrayField(new u.StringField({ required: !0, nullable: !1, blank: !1 }), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      armorUse: Hi(),
+      armorUse: Di(),
       cypherLimitBonus: w(),
-      skillGrants: new c.ArrayField(ia(), { required: !0, nullable: !1, initial: [] }),
-      choiceGroups: new c.ArrayField(na(), { required: !0, nullable: !1, initial: [] }),
-      abilityGrants: new c.ArrayField(ta(), { required: !0, nullable: !1, initial: [] }),
-      abilityChoiceGroups: new c.ArrayField(vo(), {
+      skillGrants: new u.ArrayField(la(), { required: !0, nullable: !1, initial: [] }),
+      choiceGroups: new u.ArrayField(ca(), { required: !0, nullable: !1, initial: [] }),
+      abilityGrants: new u.ArrayField(ra(), { required: !0, nullable: !1, initial: [] }),
+      abilityChoiceGroups: new u.ArrayField(Vo(), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      descriptorGrants: new c.ArrayField(Co(), { required: !0, nullable: !1, initial: [] }),
-      descriptorChoiceGroups: new c.ArrayField(Wl(), {
+      descriptorGrants: new u.ArrayField(Do(), { required: !0, nullable: !1, initial: [] }),
+      descriptorChoiceGroups: new u.ArrayField(uc(), {
         required: !0,
         nullable: !1,
         initial: []
       }),
-      instance: ea()
+      instance: oa()
     };
   }
   static migrateData(e, t = {}) {
-    const i = Bi(e.weaponFamilyUse), a = super.migrateData(e, t);
+    const i = Ki(e.weaponFamilyUse), a = super.migrateData(e, t);
     return (!t.partial || Object.hasOwn(e, "weaponFamilies") || i.length > 0) && (a.weaponFamilies = le([
       ...Array.isArray(e.weaponFamilies) ? e.weaponFamilies : [],
       ...i
     ])), delete a.weaponFamilyUse, a;
   }
 }
-class pc extends me {
+class kc extends me {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      category: new c.StringField({
+      category: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "medium",
         choices: [...Le]
       }),
-      family: new c.StringField({ required: !0, nullable: !1, blank: !0, initial: "" }),
-      attackType: new c.StringField({
+      family: new u.StringField({ required: !0, nullable: !1, blank: !0, initial: "" }),
+      attackType: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "melee",
-        choices: [...Bs]
+        choices: [...Js]
       }),
-      rangeCategory: new c.StringField({
+      rangeCategory: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "immediate",
-        choices: [...Gn]
+        choices: [...Dn]
       }),
-      rangeNotes: new c.StringField({ required: !0, nullable: !1, initial: "" }),
-      skillLevel: new c.StringField({
+      rangeNotes: new u.StringField({ required: !0, nullable: !1, initial: "" }),
+      skillLevel: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "untrained",
         choices: [...ie]
       }),
-      defaultPool: new c.StringField({
+      defaultPool: new u.StringField({
         required: !0,
         nullable: !1,
         initial: "none",
         choices: ["none", ...k]
       }),
-      damageOverride: new c.NumberField({
+      damageOverride: new u.NumberField({
         required: !0,
         nullable: !0,
         integer: !0,
         min: 0,
         initial: null
       }),
-      attackModifier: new c.NumberField({
+      attackModifier: new u.NumberField({
         required: !0,
         nullable: !1,
         integer: !0,
@@ -2351,14 +2569,14 @@ class pc extends me {
         max: 2,
         initial: 0
       }),
-      bonusDamage: new c.NumberField({
+      bonusDamage: new u.NumberField({
         required: !0,
         nullable: !1,
         integer: !0,
         min: 0,
         initial: 0
       }),
-      baseDamage: new c.NumberField({
+      baseDamage: new u.NumberField({
         required: !0,
         nullable: !1,
         integer: !0,
@@ -2367,31 +2585,31 @@ class pc extends me {
         persisted: !1
       }),
       // Legacy compatibility only. Effective Weapon familiarity is derived from the Character.
-      freelyUsed: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      ammo: new c.SchemaField({
-        enabled: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      freelyUsed: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      ammo: new u.SchemaField({
+        enabled: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
         value: w(),
         max: w(),
         perAttack: w(1, 1)
       }),
       // Assault rifles and submachine guns are rapid-fire weapons (p103-104).
-      rapidFire: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      rapidFire: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
       // Explosives hit every target in an area and always leave a mark (p100).
-      explosive: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      depletion: Oi(),
-      depleted: new c.BooleanField({ required: !0, nullable: !1, initial: !1 }),
-      equipped: new c.BooleanField({ required: !0, nullable: !1, initial: !1 })
+      explosive: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      depletion: Wi(),
+      depleted: new u.BooleanField({ required: !0, nullable: !1, initial: !1 }),
+      equipped: new u.BooleanField({ required: !0, nullable: !1, initial: !1 })
     };
   }
   static migrateData(e, t = {}) {
     const i = super.migrateData(e, t);
-    (!t.partial || Object.hasOwn(i, "family")) && (i.family = ct(i.family));
+    (!t.partial || Object.hasOwn(i, "family")) && (i.family = ut(i.family));
     const a = Object.hasOwn(i, "defaultPool");
     (!t.partial || a) && i.defaultPool !== "none" && !k.includes(i.defaultPool) && (i.defaultPool = "none");
     const s = Le.includes(i.category) ? i.category : "medium", o = { light: 2, medium: 4, heavy: 6 }, r = typeof i.damageOverride == "number" ? i.damageOverride : typeof i.damage == "number" ? i.damage : null;
     if (i.bonusDamage === void 0 && r !== null && (i.bonusDamage = Math.max(0, r - o[s])), i.damageOverride = null, i.rangeCategory === void 0 && typeof i.range == "string") {
       const l = i.range;
-      i.rangeCategory = Gn.includes(l) ? l : "specified", i.rangeCategory === "specified" && i.rangeNotes === void 0 && (i.rangeNotes = i.range);
+      i.rangeCategory = Dn.includes(l) ? l : "specified", i.rangeCategory === "specified" && i.rangeNotes === void 0 && (i.rangeNotes = i.range);
     }
     return i;
   }
@@ -2401,24 +2619,24 @@ class pc extends me {
     this.baseDamage = Math.max(0, e[this.category] + this.bonusDamage);
   }
 }
-function fc() {
+function Hc() {
   Object.assign(CONFIG.Actor.dataModels, {
-    character: Dl,
-    npc: Fl
+    character: Zl,
+    npc: ec
   }), Object.assign(CONFIG.Item.dataModels, {
-    ability: Xl,
-    skill: uc,
-    weapon: pc,
-    armor: Jl,
-    shield: Yl,
-    equipment: ic,
-    cypher: ec,
-    artifact: Ql,
-    descriptor: tc,
-    characterType: Zl,
-    focus: sc,
-    genre: dc,
-    species: mc
+    ability: pc,
+    skill: Gc,
+    weapon: kc,
+    armor: gc,
+    shield: fc,
+    equipment: bc,
+    cypher: Sc,
+    artifact: hc,
+    descriptor: Ac,
+    characterType: yc,
+    focus: Cc,
+    genre: Mc,
+    species: Uc
   }), CONFIG.Actor.trackableAttributes = {
     character: {
       bar: ["stats.might", "stats.speed", "stats.intellect"],
@@ -2430,248 +2648,106 @@ function fc() {
     }
   };
 }
-const Y = "systems/magnusarchives/assets", Fa = {
-  character: `${Y}/icons/magnuspc.webp`,
-  npc: `${Y}/icons/magnusnpc.webp`
-}, Ta = {
-  ability: `${Y}/icons/magnusability.webp`,
-  armor: `${Y}/icons/magnusarmor.webp`,
-  artifact: `${Y}/icons/magnusartefact.webp`,
-  cypher: `${Y}/icons/magnuscypher.webp`,
-  descriptor: `${Y}/icons/magnusdescriptor.webp`,
-  equipment: `${Y}/icons/magnusequipment.webp`,
-  focus: `${Y}/icons/magnusfocus.webp`,
-  genre: `${Y}/icons/magnusgenre.webp`,
-  shield: `${Y}/icons/magnusshield.webp`,
-  skill: `${Y}/icons/magnusskill.webp`,
-  species: `${Y}/icons/magnusspecies.webp`,
-  characterType: `${Y}/icons/magnustype.webp`,
-  weapon: `${Y}/icons/magnusweapons.webp`
-}, sa = {
-  gamePaused: `${Y}/ui/magnusgamepaused.webp`,
-  lobby: `${Y}/magnuslobby.webp`,
-  turnMarker: `${Y}/ui/magnusturnmarker.webp`
+const X = "systems/magnusarchives/assets", Oa = {
+  character: `${X}/icons/magnuspc.webp`,
+  npc: `${X}/icons/magnusnpc.webp`
+}, xa = {
+  ability: `${X}/icons/magnusability.webp`,
+  armor: `${X}/icons/magnusarmor.webp`,
+  artifact: `${X}/icons/magnusartefact.webp`,
+  cypher: `${X}/icons/magnuscypher.webp`,
+  descriptor: `${X}/icons/magnusdescriptor.webp`,
+  equipment: `${X}/icons/magnusequipment.webp`,
+  focus: `${X}/icons/magnusfocus.webp`,
+  genre: `${X}/icons/magnusgenre.webp`,
+  shield: `${X}/icons/magnusshield.webp`,
+  skill: `${X}/icons/magnusskill.webp`,
+  species: `${X}/icons/magnusspecies.webp`,
+  characterType: `${X}/icons/magnustype.webp`,
+  weapon: `${X}/icons/magnusweapons.webp`
+}, Xi = {
+  gamePaused: `${X}/ui/magnusgamepaused.webp`,
+  horrorBlood: `${X}/ui/horror-blood.webp`,
+  lobby: `${X}/magnuslobby.webp`,
+  turnMarker: `${X}/ui/magnusturnmarker.webp`
 };
-function gc(n) {
-  return n in Fa ? Fa[n] : null;
+function $c(n) {
+  return n in Oa ? Oa[n] : null;
 }
-function hc(n) {
-  return n in Ta ? Ta[n] : null;
+function Vc(n) {
+  return n in xa ? xa[n] : null;
 }
-function yc(n) {
+function Dc(n) {
   if ("prototypeToken.actorLink" in n) return !0;
   const e = n.prototypeToken;
   return !!(e && typeof e == "object" && "actorLink" in e);
 }
-function Sc(n, e) {
-  return n === "character" && !yc(e);
+function Fc(n, e) {
+  return n === "character" && !Dc(e);
 }
-class Ac extends Actor {
+class Tc extends Actor {
   static getDefaultArtwork(e) {
-    const t = gc(String(e.type ?? ""));
+    const t = $c(String(e.type ?? ""));
     return t ? { img: t, texture: { src: t } } : super.getDefaultArtwork(e);
   }
   async _preCreate(e, t, i) {
     const a = await super._preCreate(e, t, i);
-    return a === !1 ? !1 : (Sc(this.type, e) && this.prototypeToken.updateSource({ actorLink: !0 }), a);
+    return a === !1 ? !1 : (Fc(this.type, e) && this.prototypeToken.updateSource({ actorLink: !0 }), a);
   }
   /**
    * Rule actions will be delegated to services in later phases.
    * The document shell intentionally contains no roll or wound logic.
    */
 }
-function bc(n) {
+function zc(n) {
   return Object.keys(n).some(
     (e) => e === "system.poolBonuses" || e.startsWith("system.poolBonuses.") || e === "system.poolBonusChoiceGroups" || e.startsWith("system.poolBonusChoiceGroups.") || e === "system.instance.selections.poolChoices" || e.startsWith("system.instance.selections.poolChoices.") || e === "system.instance.selections.superheroicsPool" || e === "system.superhero.superheroics.poolBonus" || e === "system" && typeof n.system == "object" && n.system !== null && ("poolBonuses" in n.system || "poolBonusChoiceGroups" in n.system || "superhero" in n.system || "instance" in n.system && typeof n.system.instance == "object" && n.system.instance !== null && "selections" in n.system.instance && typeof n.system.instance.selections == "object" && n.system.instance.selections !== null && ("poolChoices" in n.system.instance.selections || "superheroicsPool" in n.system.instance.selections))
   );
 }
-function wc(n) {
+function Pc(n) {
   if (n["system.equipped"] === !0) return !0;
   const e = n.system;
   return !!(e && typeof e == "object" && e.equipped === !0);
 }
-class vc extends Item {
+class Oc extends Item {
   static getDefaultArtwork(e) {
-    const t = hc(String(e.type ?? ""));
+    const t = Vc(String(e.type ?? ""));
     return t ? { img: t } : super.getDefaultArtwork(e);
   }
   async update(e, t = {}) {
-    const i = this.actor?.type === "character" ? this.actor : null, a = i && (this.type === "characterType" || this.type === "descriptor" || this.type === "species") && bc(e), s = a ? Object.fromEntries(
+    const i = this.actor?.type === "character" ? this.actor : null, a = i && (this.type === "characterType" || this.type === "descriptor" || this.type === "species") && zc(e), s = a ? Object.fromEntries(
       k.map((l) => [l, Number(i.system.derived.pools[l].max)])
     ) : null, o = a ? Object.fromEntries(
       k.map((l) => [l, Number(i.system.stats[l].value)])
     ) : null, r = await super.update(e, t);
-    if (i && (this.type === "shield" || this.type === "armor") && wc(e) && t.magnusarchivesCombatEquipmentSync !== !0 && t.magnusarchivesShieldEquipmentSync !== !0)
+    if (i && (this.type === "shield" || this.type === "armor") && Pc(e) && t.magnusarchivesCombatEquipmentSync !== !0 && t.magnusarchivesShieldEquipmentSync !== !0)
       for (const l of i.items)
         l.id === this.id || l.type !== this.type || l.system.equipped && await l.update({ "system.equipped": !1 }, { magnusarchivesCombatEquipmentSync: !0 });
     if (i && s && o) {
       const l = {};
-      for (const u of k) {
-        const d = Number(i.system.derived.pools[u].max);
-        l[`system.stats.${u}.value`] = co(o[u], s[u], d);
+      for (const d of k) {
+        const c = Number(i.system.derived.pools[d].max);
+        l[`system.stats.${d}.value`] = Co(o[d], s[d], c);
       }
       await i.update(l, { magnusarchivesPackagePoolSync: !0 });
     }
     return r;
   }
 }
-function Cc() {
-  CONFIG.Actor.documentClass = Ac, CONFIG.Item.documentClass = vc;
+function xc() {
+  CONFIG.Actor.documentClass = Tc, CONFIG.Item.documentClass = Oc;
 }
-const dt = 1, ni = 20, oa = 1;
-function $t(n) {
-  const e = Number(n);
-  return Number.isFinite(e) ? Math.min(ni, Math.max(dt, Math.trunc(e))) : oa;
-}
-function Ec(n) {
-  return Number.isInteger(n) && Number(n) >= dt && Number(n) <= ni;
-}
-function Ro(n) {
-  const e = $t(n);
-  return e === 1 ? "neutral" : e <= 3 ? "low" : e <= 5 ? "elevated" : e <= 8 ? "severe" : e <= 12 ? "extreme" : e <= 16 ? "catastrophic" : "maximum";
-}
-function No(n) {
-  return ($t(n) - dt) / (ni - dt) * 100;
-}
-const B = {
-  difficultyVisibility: "difficultyVisibility",
-  showGmRollAudit: "showGmRollAudit",
-  defaultDifficultyCeiling: "defaultDifficultyCeiling",
-  enabledRuleModules: "enabledRuleModules",
-  interfaceHiddenDifficulty: "interfaceHiddenDifficulty",
-  debugRules: "debugRules",
-  worldSchemaVersion: "worldSchemaVersion",
-  theme: "theme",
-  horrorIntrusionRange: "horrorIntrusionRange",
-  pendingIntrusionXP: "gmIntrusions"
-};
-function Ic(n) {
-  game.settings.register(U, B.difficultyVisibility, {
-    name: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Name",
-    hint: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Hint",
-    scope: "world",
-    // Legacy compatibility only. Roll cards now have fixed, unambiguous disclosure rules.
-    config: !1,
-    type: String,
-    choices: {
-      full: "MAGNUSARCHIVES.Settings.DifficultyVisibility.Full",
-      resultOnly: "MAGNUSARCHIVES.Settings.DifficultyVisibility.ResultOnly",
-      rollOnly: "MAGNUSARCHIVES.Settings.DifficultyVisibility.RollOnly"
-    },
-    default: "full"
-  }), game.settings.register(U, B.showGmRollAudit, {
-    name: "MAGNUSARCHIVES.Settings.ShowGmRollAudit.Name",
-    hint: "MAGNUSARCHIVES.Settings.ShowGmRollAudit.Hint",
-    scope: "world",
-    config: !0,
-    type: Boolean,
-    default: !1
-  }), game.settings.register(U, B.defaultDifficultyCeiling, {
-    name: "MAGNUSARCHIVES.Settings.DifficultyCeiling.Name",
-    hint: "MAGNUSARCHIVES.Settings.DifficultyCeiling.Hint",
-    scope: "world",
-    config: !0,
-    type: Number,
-    default: 10,
-    range: { min: 0, max: 15, step: 1 }
-  }), game.settings.register(U, B.interfaceHiddenDifficulty, {
-    name: "MAGNUSARCHIVES.Settings.HiddenDifficulty.Name",
-    hint: "MAGNUSARCHIVES.Settings.HiddenDifficulty.Hint",
-    scope: "world",
-    config: !0,
-    type: Boolean,
-    default: !0
-  }), game.settings.register(U, B.enabledRuleModules, {
-    scope: "world",
-    config: !1,
-    type: Array,
-    default: []
-  }), game.settings.register(U, B.debugRules, {
-    name: "MAGNUSARCHIVES.Settings.DebugRules.Name",
-    hint: "MAGNUSARCHIVES.Settings.DebugRules.Hint",
-    scope: "world",
-    config: !0,
-    type: Boolean,
-    default: !1
-  }), game.settings.register(U, B.worldSchemaVersion, {
-    scope: "world",
-    config: !1,
-    type: Number,
-    default: 1
-  }), game.settings.register(U, B.theme, {
-    name: "MAGNUSARCHIVES.Settings.Theme.Name",
-    hint: "MAGNUSARCHIVES.Settings.Theme.Hint",
-    scope: "world",
-    config: !0,
-    type: String,
-    choices: n.choices(),
-    default: "core",
-    onChange: (e) => n.apply(e)
-  }), game.settings.register(U, B.horrorIntrusionRange, {
-    name: "MAGNUSARCHIVES.Horror.SettingName",
-    hint: "MAGNUSARCHIVES.Horror.SettingHint",
-    scope: "world",
-    config: !1,
-    type: Number,
-    default: oa,
-    range: {
-      min: dt,
-      max: ni,
-      step: 1
-    },
-    onChange: (e) => Hooks.callAll("magnusarchivesHorrorIntrusionRangeChanged", $t(e))
-  }), game.settings.register(U, B.pendingIntrusionXP, {
-    scope: "world",
-    config: !1,
-    type: Array,
-    default: [],
-    onChange: (e) => Hooks.callAll("magnusarchivesIntrusionPendingChanged", e)
-  });
-}
-function Oe() {
-  const n = rt();
-  return {
-    base: {
-      difficultyCeiling: Number(game.settings.get(U, B.defaultDifficultyCeiling)),
-      assetLimit: 0
-    },
-    enabledRuleModuleIds: n
-  };
-}
-function rt() {
-  const n = game.settings.get(U, B.enabledRuleModules);
-  return Array.isArray(n) ? n.filter((e) => typeof e == "string") : [];
-}
-function Li() {
-  const n = game.settings.get(U, B.difficultyVisibility);
-  return n === "resultOnly" || n === "rollOnly" ? n : "full";
-}
-function Mo() {
-  return game.settings.get(U, B.interfaceHiddenDifficulty) === !0;
-}
-function ji() {
-  return game.settings.get(U, B.showGmRollAudit) === !0;
-}
-function $n() {
-  return typeof game > "u" ? oa : $t(game.settings.get(U, B.horrorIntrusionRange));
-}
-async function Rc(n) {
-  if (!game.user.isGM) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Horror.Errors.GMOnly"));
-  if (!Ec(n))
-    throw new Error(game.i18n.localize("MAGNUSARCHIVES.Horror.Errors.InvalidRange"));
-  return await game.settings.set(U, B.horrorIntrusionRange, n), n;
-}
-const ra = {
+const da = {
   tag: "form",
   form: {
     closeOnSubmit: !1,
     submitOnChange: !0
   }
 };
-function la(n) {
+function ma(n) {
   return n.system.schema.fields;
 }
-function ca(n, e) {
+function pa(n, e) {
   return Object.fromEntries(
     Object.entries(n).map(([t, i]) => [
       t,
@@ -2682,7 +2758,7 @@ function ca(n, e) {
     ])
   );
 }
-function da(n, e, t) {
+function fa(n, e, t) {
   if (!e) {
     for (const i of n.querySelectorAll(
       "input[name], select[name], textarea[name]"
@@ -2694,14 +2770,14 @@ function da(n, e, t) {
       t.has(i.dataset.action ?? "") && (i.setAttribute("aria-disabled", "true"), i instanceof HTMLButtonElement ? i.disabled = !0 : (i.removeAttribute("tabindex"), i.setAttribute("inert", "")));
   }
 }
-const Nc = Object.freeze({ minor: 2, moderate: 5 }), Go = 10;
-class Mc {
+const qc = Object.freeze({ minor: 2, moderate: 5 }), zo = 10;
+class Bc {
   #e;
   constructor(e) {
     this.#e = e;
   }
   costFor(e) {
-    return Nc[e];
+    return qc[e];
   }
   canApply(e) {
     try {
@@ -2740,7 +2816,7 @@ class Mc {
         failure: "major-not-rallyable"
       };
     const o = s ?? this.costFor(i);
-    if (!Number.isInteger(o) || o < 0 || o > Go)
+    if (!Number.isInteger(o) || o < 0 || o > zo)
       return {
         success: !1,
         severity: i,
@@ -2786,21 +2862,21 @@ class Mc {
     }), s;
   }
 }
-function Uo(n) {
+function Po(n) {
   return n === "one-action" ? ["normal", "lastAction", "nonRest"] : ["normal", "nonRest"];
 }
-function Gc(n, e) {
-  if (!Uo(n).includes(e))
+function Lc(n, e) {
+  if (!Po(n).includes(e))
     throw new Error(`Recovery mode '${e}' is not available for '${n}'.`);
   return e === "nonRest" ? { kind: "nonRest", lastAction: !1 } : { kind: "normal", lastAction: e === "lastAction" };
 }
-function jt(n, e) {
+function Wt(n, e) {
   return Number(n[e] ?? 0);
 }
 function Be(n, e) {
   return String(n[e] ?? "");
 }
-function za(n, e) {
+function qa(n, e) {
   const t = n[e];
   return t === !0 || t === "true" || t === "on";
 }
@@ -2808,7 +2884,7 @@ function Je(n) {
   const e = n instanceof Error ? n.message : String(n);
   ui.notifications.error(e);
 }
-async function ua(n, e, t = game.i18n.localize("MAGNUSARCHIVES.Actions.Apply")) {
+async function ga(n, e, t = game.i18n.localize("MAGNUSARCHIVES.Actions.Apply")) {
   return foundry.applications.api.DialogV2.input({
     window: { title: n },
     content: e,
@@ -2816,7 +2892,7 @@ async function ua(n, e, t = game.i18n.localize("MAGNUSARCHIVES.Actions.Apply")) 
     ok: { label: t }
   });
 }
-function $i(n) {
+function Fi(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -2828,7 +2904,7 @@ function $i(n) {
     })[e]
   );
 }
-async function Uc(n, e, t) {
+async function jc(n, e, t) {
   const i = n.system.wounds[e].find((s) => s.id === t);
   if (!i) {
     Je(new Error(`Wound '${t}' was not found in ${e} Wounds.`));
@@ -2838,10 +2914,10 @@ async function Uc(n, e, t) {
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Wounds.EditTitle") },
     content: `<div class="magnusarchives-dialog-fields">
       <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Label")}
-        <input name="label" type="text" value="${$i(i.label)}">
+        <input name="label" type="text" value="${Fi(i.label)}">
       </label>
       <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Description")}
-        <textarea name="description">${$i(i.description)}</textarea>
+        <textarea name="description">${Fi(i.description)}</textarea>
       </label>
     </div>`,
     rejectClose: !1,
@@ -2857,7 +2933,7 @@ async function Uc(n, e, t) {
       Je(s);
     }
 }
-async function kc(n, e, t) {
+async function _c(n, e, t) {
   if (await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Wounds.DeleteTitle") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.localize("MAGNUSARCHIVES.Wounds.DeleteConfirm")}</p></div>`,
@@ -2872,8 +2948,8 @@ async function kc(n, e, t) {
       Je(a);
     }
 }
-async function Hc(n) {
-  const e = await ua(
+async function Wc(n) {
+  const e = await ga(
     game.i18n.localize("MAGNUSARCHIVES.Actions.ApplyWound"),
     `<div class="magnusarchives-dialog-fields">
       <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.SeverityLabel")}
@@ -2898,8 +2974,8 @@ async function Hc(n) {
       Je(t);
     }
 }
-async function $c(n) {
-  const e = await ua(
+async function Kc(n) {
+  const e = await ga(
     game.i18n.localize("MAGNUSARCHIVES.Actions.PoolDamage"),
     `<div class="magnusarchives-dialog-fields">
       <label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}
@@ -2919,7 +2995,7 @@ async function $c(n) {
       const t = await game.magnusarchives.services.wounds.damagePool(
         n,
         Be(e, "pool"),
-        jt(e, "damage")
+        Wt(e, "damage")
       );
       ui.notifications.info(
         t.overflowSeverity ? `${t.pool}: ${t.value}; ${t.overflowSeverity} Wound` : `${t.pool}: ${t.value}`
@@ -2928,38 +3004,38 @@ async function $c(n) {
       Je(t);
     }
 }
-async function Pa(n, e, t) {
-  const i = n.system.recovery.slots?.length ? n.system.recovery.slots : lt(n.system.recovery.used), a = Lt(i);
+async function Ba(n, e, t) {
+  const i = n.system.recovery.slots?.length ? n.system.recovery.slots : ct(n.system.recovery.used), a = _t(i);
   if (a.length === 0) {
     ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Recovery.NoneAvailable"));
     return;
   }
-  if (t && !a.some((u) => u.id === t && u.type === e)) {
+  if (t && !a.some((d) => d.id === t && d.type === e)) {
     ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Recovery.AlreadyUsed"));
     return;
   }
   let s = e, o = t;
   if (!s || !o) {
-    const u = await foundry.applications.api.DialogV2.input({
+    const d = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Recovery.Choose") },
       content: `<div class="magnusarchives magnusarchives-dialog magnusarchives-recovery-dialog">
         <section class="magnusarchives-dialog-section">
           <span class="magnusarchives-dialog-section-heading">${game.i18n.localize("MAGNUSARCHIVES.Recovery.Available")}</span>
           <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Recovery.Choose")}
-            <select name="slotId">${a.map((d) => `<option value="${d.id}">${game.i18n.localize(`MAGNUSARCHIVES.Recovery.${d.type}`)}</option>`).join("")}</select>
+            <select name="slotId">${a.map((c) => `<option value="${c.id}">${game.i18n.localize(`MAGNUSARCHIVES.Recovery.${c.type}`)}</option>`).join("")}</select>
           </label>
         </section>
       </div>`,
       rejectClose: !1,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Next") }
     });
-    if (!u) return;
-    if (o = Be(u, "slotId"), s = a.find((d) => d.id === o)?.type, !s || !o) {
+    if (!d) return;
+    if (o = Be(d, "slotId"), s = a.find((c) => c.id === o)?.type, !s || !o) {
       ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Recovery.AlreadyUsed"));
       return;
     }
   }
-  const r = Uo(s), l = await foundry.applications.api.DialogV2.input({
+  const r = Po(s), l = await foundry.applications.api.DialogV2.input({
     window: {
       title: `${game.i18n.localize("MAGNUSARCHIVES.Actions.Recovery")} — ${game.i18n.localize(`MAGNUSARCHIVES.Recovery.${s}`)}`
     },
@@ -2970,12 +3046,12 @@ async function Pa(n, e, t) {
       </header>
       <section class="magnusarchives-dialog-section magnusarchives-recovery-formula">
         <span class="magnusarchives-dialog-section-heading">${game.i18n.localize("MAGNUSARCHIVES.Recovery.Roll")}</span>
-        <strong class="magnusarchives-dialog-value">${$i(n.system.derived.recovery.formula)}</strong>
+        <strong class="magnusarchives-dialog-value">${Fi(n.system.derived.recovery.formula)}</strong>
       </section>
       <section class="magnusarchives-dialog-section">
         <span class="magnusarchives-dialog-section-heading">${game.i18n.localize("MAGNUSARCHIVES.Recovery.KindLabel")}</span>
         <div class="magnusarchives-dialog-button-group recovery-mode-buttons" role="radiogroup" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Recovery.KindLabel")}">
-          ${r.map((u) => `<label class="magnusarchives-dialog-toggle"><input name="mode" type="radio" value="${u}"${u === "normal" ? " checked" : ""}><span>${game.i18n.localize(`MAGNUSARCHIVES.Recovery.Kind.${u}`)}</span></label>`).join("")}
+          ${r.map((d) => `<label class="magnusarchives-dialog-toggle"><input name="mode" type="radio" value="${d}"${d === "normal" ? " checked" : ""}><span>${game.i18n.localize(`MAGNUSARCHIVES.Recovery.Kind.${d}`)}</span></label>`).join("")}
         </div>
       </section>
     </div>`,
@@ -2984,29 +3060,29 @@ async function Pa(n, e, t) {
   });
   if (l)
     try {
-      const u = Gc(s, Be(l, "mode"));
-      if (u.kind === "nonRest") {
+      const d = Lc(s, Be(l, "mode"));
+      if (d.kind === "nonRest") {
         await game.magnusarchives.services.recovery.completeNonRest(n, s, o), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Recovery.NonRestCompleted"));
         return;
       }
-      const d = await game.magnusarchives.services.recovery.rollNormal(n, s, u.lastAction, o), p = s === "1-hour" ? `<label>${game.i18n.localize("MAGNUSARCHIVES.Rest.OneHourChoice")}
+      const c = await game.magnusarchives.services.recovery.rollNormal(n, s, d.lastAction, o), p = s === "1-hour" ? `<label>${game.i18n.localize("MAGNUSARCHIVES.Rest.OneHourChoice")}
           <select name="oneHourChoice">
             <option value="remove-moderate">${game.i18n.localize("MAGNUSARCHIVES.Rest.RemoveModerate")}</option>
             <option value="remove-minors">${game.i18n.localize("MAGNUSARCHIVES.Rest.RemoveMinors")}</option>
           </select>
         </label>` : s === "10-hours" ? `<label><input name="exchange" type="checkbox"> ${game.i18n.localize("MAGNUSARCHIVES.Rest.ExchangeMinor")}</label>
-          <label><input name="majorSuccess" type="checkbox"> ${game.i18n.localize("MAGNUSARCHIVES.Rest.MajorTaskSuccess")}</label>` : s === "10-minutes" ? `<p>${game.i18n.localize("MAGNUSARCHIVES.Recovery.TenMinuteBenefit")}</p>` : "", y = await ua(
-        `${game.i18n.localize("MAGNUSARCHIVES.Actions.Recovery")} — ${d.total}`,
+          <label><input name="majorSuccess" type="checkbox"> ${game.i18n.localize("MAGNUSARCHIVES.Rest.MajorTaskSuccess")}</label>` : s === "10-minutes" ? `<p>${game.i18n.localize("MAGNUSARCHIVES.Recovery.TenMinuteBenefit")}</p>` : "", y = await ga(
+        `${game.i18n.localize("MAGNUSARCHIVES.Actions.Recovery")} — ${c.total}`,
         `<div class="magnusarchives magnusarchives-dialog magnusarchives-recovery-dialog magnusarchives-recovery-allocation-dialog">
         <section class="magnusarchives-dialog-section">
           <span class="magnusarchives-dialog-section-heading">${game.i18n.localize("MAGNUSARCHIVES.Recovery.Result")}</span>
-          <div class="magnusarchives-dialog-summary-row"><span>${$i(n.system.derived.recovery.formula)}</span><strong>${d.total}</strong></div>
-          ${d.lastAction ? `<div class="magnusarchives-dialog-summary-row"><span>${game.i18n.localize("MAGNUSARCHIVES.Recovery.Kind.lastAction")}</span><strong>+2</strong></div>` : ""}
+          <div class="magnusarchives-dialog-summary-row"><span>${Fi(n.system.derived.recovery.formula)}</span><strong>${c.total}</strong></div>
+          ${c.lastAction ? `<div class="magnusarchives-dialog-summary-row"><span>${game.i18n.localize("MAGNUSARCHIVES.Recovery.Kind.lastAction")}</span><strong>+2</strong></div>` : ""}
         </section>
         <section class="magnusarchives-dialog-section magnusarchives-dialog-field-grid">
-          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Might")} <input name="might" type="number" value="0" min="0" max="${d.total}" step="1"></label>
-          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Speed")} <input name="speed" type="number" value="0" min="0" max="${d.total}" step="1"></label>
-          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Intellect")} <input name="intellect" type="number" value="0" min="0" max="${d.total}" step="1"></label>
+          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Might")} <input name="might" type="number" value="0" min="0" max="${c.total}" step="1"></label>
+          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Speed")} <input name="speed" type="number" value="0" min="0" max="${c.total}" step="1"></label>
+          <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Pools.Intellect")} <input name="intellect" type="number" value="0" min="0" max="${c.total}" step="1"></label>
         </section>
         ${p ? `<section class="magnusarchives-dialog-section magnusarchives-dialog-fields">${p}</section>` : ""}
       </div>`,
@@ -3015,29 +3091,29 @@ async function Pa(n, e, t) {
       if (!y) return;
       const m = await game.magnusarchives.services.recovery.completeNormal(
         n,
-        d,
+        c,
         {
-          might: jt(y, "might"),
-          speed: jt(y, "speed"),
-          intellect: jt(y, "intellect")
+          might: Wt(y, "might"),
+          speed: Wt(y, "speed"),
+          intellect: Wt(y, "intellect")
         },
         {
           oneHourChoice: Be(y, "oneHourChoice"),
-          removeMinorsInsteadOfOneModerate: za(y, "exchange"),
-          majorTaskSucceeded: za(y, "majorSuccess")
+          removeMinorsInsteadOfOneModerate: qa(y, "exchange"),
+          majorTaskSucceeded: qa(y, "majorSuccess")
         }
-      ), h = d.total - m.recovery.unspent, f = m.rest?.result.removed.length ?? 0;
+      ), h = c.total - m.recovery.unspent, f = m.rest?.result.removed.length ?? 0;
       ui.notifications.info(
         `${game.i18n.localize("MAGNUSARCHIVES.Recovery.Restored")}: ${h}; ${game.i18n.localize("MAGNUSARCHIVES.Rest.Removed")}: ${f}`
       );
-    } catch (u) {
-      Je(u);
+    } catch (d) {
+      Je(d);
     }
 }
-async function Vc(n) {
+async function Xc(n) {
   const e = game.magnusarchives.services.rally, t = n.system.stats.might.value, i = n.system.derived.pools.might.max, a = e.costFor("minor"), s = e.costFor("moderate"), o = e.preview(n, "minor", a), r = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Actions.Rally") },
-    content: Dc(
+    content: Yc(
       t,
       i,
       a,
@@ -3046,7 +3122,7 @@ async function Vc(n) {
     ),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Rally") },
-    render: (l, u) => Fc(u.element, n)
+    render: (l, d) => Jc(d.element, n)
   });
   if (r)
     try {
@@ -3054,7 +3130,7 @@ async function Vc(n) {
         n,
         Be(r, "severity"),
         void 0,
-        jt(r, "cost")
+        Wt(r, "cost")
       );
       if (!l.success) throw new Error(l.failure ?? "Rally failed.");
       ui.notifications.info(`${game.i18n.localize("MAGNUSARCHIVES.Actions.Rally")}: -${l.cost} Might`);
@@ -3062,7 +3138,7 @@ async function Vc(n) {
       Je(l);
     }
 }
-function Dc(n, e, t = 2, i = 5, a = null) {
+function Yc(n, e, t = 2, i = 5, a = null) {
   const s = game.i18n.localize("MAGNUSARCHIVES.Wounds.Severity.minor"), o = game.i18n.localize("MAGNUSARCHIVES.Wounds.Severity.moderate");
   return `<div class="magnusarchives magnusarchives-dialog magnusarchives-rally-dialog" data-current-might="${n}" data-max-might="${e}">
     <header class="magnusarchives-dialog-heading"><span>${game.i18n.localize("MAGNUSARCHIVES.Actions.Rally")}</span><strong data-rally-heading>${s}</strong></header>
@@ -3072,7 +3148,7 @@ function Dc(n, e, t = 2, i = 5, a = null) {
         <label class="magnusarchives-dialog-toggle"><input type="radio" name="severity" value="moderate" data-default-cost="${i}"><span>${o}</span></label>
       </div>
       <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Rally.Cost")}
-        <input name="cost" type="number" min="0" max="${Go}" step="1" value="${t}">
+        <input name="cost" type="number" min="0" max="${zo}" step="1" value="${t}">
       </label>
     </section>
     <section class="magnusarchives-dialog-section" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Roll.Summary")}">
@@ -3083,23 +3159,23 @@ function Dc(n, e, t = 2, i = 5, a = null) {
     </section>
   </div>`;
 }
-function Fc(n, e) {
+function Jc(n, e) {
   const t = n.querySelector('input[name="cost"]'), i = [...n.querySelectorAll('input[name="severity"]')], a = n.querySelector("[data-rally-cost]"), s = n.querySelector("[data-rally-after]"), o = n.querySelector("[data-rally-heading]"), r = n.querySelector("[data-rally-error]"), l = n.querySelector('button[data-action="ok"]');
   if (!t) return;
-  const u = () => {
-    const d = Number(t.value), p = i.find((m) => m.checked)?.value, y = p ? game.magnusarchives.services.rally.preview(e, p, d) : null;
-    a && (a.textContent = Number.isInteger(d) ? String(d) : "—"), s && (s.textContent = y?.success ? String(y.mightValue) : "—"), r && (r.hidden = y?.success === !0, r.textContent = game.i18n.localize(
+  const d = () => {
+    const c = Number(t.value), p = i.find((m) => m.checked)?.value, y = p ? game.magnusarchives.services.rally.preview(e, p, c) : null;
+    a && (a.textContent = Number.isInteger(c) ? String(c) : "—"), s && (s.textContent = y?.success ? String(y.mightValue) : "—"), r && (r.hidden = y?.success === !0, r.textContent = game.i18n.localize(
       y?.failure === "insufficient-might" ? "MAGNUSARCHIVES.Rally.InsufficientMight" : y?.failure === "invalid-cost" ? "MAGNUSARCHIVES.Rally.InvalidCost" : "MAGNUSARCHIVES.Rally.NoWound"
     )), l && (l.disabled = y?.success !== !0);
   };
-  for (const d of i)
-    d.addEventListener("change", () => {
-      d.checked && (t.value = String(Number(d.dataset.defaultCost ?? 0)), o && (o.textContent = d.nextElementSibling?.textContent ?? d.value), u());
+  for (const c of i)
+    c.addEventListener("change", () => {
+      c.checked && (t.value = String(Number(c.dataset.defaultCost ?? 0)), o && (o.textContent = c.nextElementSibling?.textContent ?? c.value), d());
     });
-  t.addEventListener("input", u), u();
+  t.addEventListener("input", d), d();
 }
-async function Tc(n, e) {
-  const t = kn(n.system, e), i = await foundry.applications.api.DialogV2.input({
+async function Qc(n, e) {
+  const t = Tn(n.system, e), i = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Overrides.Edit") },
     content: `<div class="magnusarchives magnusarchives-dialog magnusarchives-override-dialog">
       <section class="magnusarchives-dialog-section">
@@ -3121,7 +3197,7 @@ async function Tc(n, e) {
   }
   await n.update({ [t.path]: a });
 }
-function xa(n) {
+function La(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -3133,15 +3209,15 @@ function xa(n) {
     })[e]
   );
 }
-function Ri(n, e) {
+function Gi(n, e) {
   const t = Number(n);
   if (!Number.isInteger(t)) throw new Error(`${e} must be a whole number.`);
   return t;
 }
-function ko(n) {
+function Oo(n) {
   ui.notifications.error(n instanceof Error ? n.message : String(n));
 }
-function zc(n, e) {
+function Zc(n, e) {
   for (const t of ge) {
     if (!Number.isInteger(e[t])) throw new Error(`${t} modifier must be a whole number.`);
     if (n[t] + e[t] < 1)
@@ -3149,7 +3225,7 @@ function zc(n, e) {
   }
   return { ...e };
 }
-async function Pc(n) {
+async function eu(n) {
   const e = n.system.derived.wounds.calculatedCapacities, t = n.system.overrides.wounds ?? { minor: 0, moderate: 0, major: 0 }, i = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Overrides.WoundsEdit") },
     content: `<div class="magnusarchives magnusarchives-dialog magnusarchives-wound-override-dialog">
@@ -3170,25 +3246,25 @@ async function Pc(n) {
   });
   if (i)
     try {
-      const a = zc(e, {
-        minor: Ri(i.minor, "Minor"),
-        moderate: Ri(i.moderate, "Moderate"),
-        major: Ri(i.major, "Major")
+      const a = Zc(e, {
+        minor: Gi(i.minor, "Minor"),
+        moderate: Gi(i.moderate, "Moderate"),
+        major: Gi(i.major, "Major")
       });
       await n.update({ "system.overrides.wounds": a });
     } catch (a) {
-      ko(a);
+      Oo(a);
     }
 }
-function xc(n) {
+function tu(n) {
   return ke.map(
     (e) => `<option value="${e}"${e === n ? " selected" : ""}>${game.i18n.localize(`MAGNUSARCHIVES.Recovery.${e}`)}</option>`
   ).join("");
 }
-function Ho(n) {
-  return `<div class="recovery-override-slot" data-recovery-slot-id="${xa(n.id)}">
+function xo(n) {
+  return `<div class="recovery-override-slot" data-recovery-slot-id="${La(n.id)}">
     <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
-    <select name="slotType__${xa(n.id)}" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Overrides.RecoverySlotType")}">${xc(n.type)}</select>
+    <select name="slotType__${La(n.id)}" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Overrides.RecoverySlotType")}">${tu(n.type)}</select>
     <span class="recovery-slot-state">${n.used ? game.i18n.localize("MAGNUSARCHIVES.Overrides.Used") : game.i18n.localize("MAGNUSARCHIVES.Overrides.Available")}</span>
     <span class="character-settings-row-actions">
       <button type="button" class="magnusarchives-icon-action" data-recovery-slot-move="up" title="${game.i18n.localize("MAGNUSARCHIVES.Actions.MoveUp")}"><i class="fa-solid fa-arrow-up"></i></button>
@@ -3197,12 +3273,12 @@ function Ho(n) {
     </span>
   </div>`;
 }
-function qc(n, e) {
+function iu(n, e) {
   return `<div class="magnusarchives magnusarchives-dialog magnusarchives-recovery-override-dialog">
     <section class="magnusarchives-dialog-section">
       <span class="magnusarchives-dialog-section-heading">${game.i18n.localize("MAGNUSARCHIVES.Overrides.RecoveryTrack")}</span>
       <input type="hidden" name="slotOrder" value="${n.map((t) => t.id).join(",")}">
-      <div class="recovery-override-slots">${n.map(Ho).join("")}</div>
+      <div class="recovery-override-slots">${n.map(xo).join("")}</div>
       <button type="button" class="compact-inline-action recovery-slot-add" data-recovery-slot-add><i class="fa-solid fa-plus"></i> ${game.i18n.localize("MAGNUSARCHIVES.Overrides.AddRecoverySlot")}</button>
     </section>
     <section class="magnusarchives-dialog-section">
@@ -3212,7 +3288,7 @@ function qc(n, e) {
     </section>
   </div>`;
 }
-function on(n) {
+function un(n) {
   const e = [...n.querySelectorAll("[data-recovery-slot-id]")], t = n.querySelector('input[name="slotOrder"]');
   t && (t.value = e.map((i) => i.dataset.recoverySlotId ?? "").filter(Boolean).join(","));
   for (const [i, a] of e.entries()) {
@@ -3220,20 +3296,20 @@ function on(n) {
     s && (s.disabled = i === 0), o && (o.disabled = i === e.length - 1), r && (r.disabled = e.length <= 1);
   }
 }
-function Oc(n) {
-  on(n), n.addEventListener("click", (e) => {
+function nu(n) {
+  un(n), n.addEventListener("click", (e) => {
     const t = e.target instanceof Element ? e.target.closest("button") : null;
     if (!t) return;
     const i = t.closest("[data-recovery-slot-id]"), a = n.querySelector(".recovery-override-slots");
     if (t.hasAttribute("data-recovery-slot-add") && a) {
-      const s = { id: _e(), type: "one-action", used: !1 };
-      a.insertAdjacentHTML("beforeend", Ho(s)), on(n);
+      const s = { id: We(), type: "one-action", used: !1 };
+      a.insertAdjacentHTML("beforeend", xo(s)), un(n);
       return;
     }
-    !i || !a || (t.hasAttribute("data-recovery-slot-remove") && i.remove(), t.dataset.recoverySlotMove === "up" && i.previousElementSibling && a.insertBefore(i, i.previousElementSibling), t.dataset.recoverySlotMove === "down" && i.nextElementSibling && a.insertBefore(i.nextElementSibling, i), on(n));
+    !i || !a || (t.hasAttribute("data-recovery-slot-remove") && i.remove(), t.dataset.recoverySlotMove === "up" && i.previousElementSibling && a.insertBefore(i, i.previousElementSibling), t.dataset.recoverySlotMove === "down" && i.nextElementSibling && a.insertBefore(i.nextElementSibling, i), un(n));
   });
 }
-function Bc(n, e) {
+function au(n, e) {
   const t = String(n.slotOrder ?? "").split(",").filter(Boolean);
   if (t.length === 0 || new Set(t).size !== t.length)
     throw new Error("Recovery track must contain unique slots.");
@@ -3241,21 +3317,21 @@ function Bc(n, e) {
     const r = String(n[`slotType__${o}`] ?? "");
     if (!ke.includes(r)) throw new Error(`Invalid Recovery type '${r}'.`);
     return { id: o, type: r, used: i.get(o)?.used ?? !1 };
-  }), s = Ri(n.rollModifier, "Recovery roll modifier");
+  }), s = Gi(n.rollModifier, "Recovery roll modifier");
   if (s < -20 || s > 20) throw new Error("Recovery roll modifier must be between -20 and 20.");
   return { slots: a, rollModifier: s };
 }
-async function Lc(n) {
+async function su(n) {
   const e = n.system.recovery.slots, t = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Overrides.RecoveryEdit") },
-    content: qc(e, n.system.recovery.rollModifier),
+    content: iu(e, n.system.recovery.rollModifier),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Save") },
-    render: (i, a) => Oc(a.element)
+    render: (i, a) => nu(a.element)
   });
   if (t)
     try {
-      const i = Bc(t, e);
+      const i = au(t, e);
       await n.update({
         "system.recovery.slots": i.slots,
         "system.recovery.used": Rt(i.slots),
@@ -3263,14 +3339,14 @@ async function Lc(n) {
         "system.recovery.rollModifier": i.rollModifier
       });
     } catch (i) {
-      ko(i);
+      Oo(i);
     }
 }
-async function jc(n) {
+async function ou(n) {
   await n.update({ "system.overrides.wounds": { minor: 0, moderate: 0, major: 0 } });
 }
-async function Wc(n) {
-  const e = Zr(n.system.recovery.slots);
+async function ru(n) {
+  const e = yl(n.system.recovery.slots);
   await n.update({
     "system.recovery.slots": e,
     "system.recovery.used": Rt(e),
@@ -3278,14 +3354,14 @@ async function Wc(n) {
     "system.recovery.rollModifier": 0
   });
 }
-function _c(n) {
+function lu(n) {
   const e = n?.token?.texture?.src;
   if (typeof e == "string" && e.trim()) return e;
   const t = n?.img;
   return typeof t == "string" ? t.trim() : "";
 }
 function Ue(n) {
-  const e = _c(n), t = n?.system && typeof n.system == "object" ? n.system : null, i = t?.appearance && typeof t.appearance == "object" ? t.appearance : null, a = typeof i?.color == "string" ? i.color : "", s = yo(a), o = ho(a), r = [
+  const e = lu(n), t = n?.system && typeof n.system == "object" ? n.system : null, i = t?.appearance && typeof t.appearance == "object" ? t.appearance : null, a = typeof i?.color == "string" ? i.color : "", s = Uo(a), o = Go(a), r = [
     ...s ? [`--magnusarchives-chat-accent: ${s}`] : [],
     ...o ? [`--magnusarchives-chat-tint: ${o}`] : []
   ].join("; ");
@@ -3294,7 +3370,7 @@ function Ue(n) {
     ...r ? { chatCardStyle: r } : {}
   };
 }
-function Kc(n, e = []) {
+function cu(n, e = []) {
   return {
     kind: "gm-intrusion",
     intrusionId: n.id,
@@ -3312,7 +3388,7 @@ function Kc(n, e = []) {
     }))
   };
 }
-function Xc(n) {
+function uu(n) {
   const e = n.affectedCharacters ?? [], t = e.find((i) => i.actorId === n.sourceActorId) ?? (n.sourceActorId ? {
     actorId: n.sourceActorId,
     actorName: n.sourceActorName,
@@ -3337,14 +3413,14 @@ function Xc(n) {
     ...n.resolvedRecipient ? { resolvedRecipient: n.resolvedRecipient } : {}
   };
 }
-function rn(n) {
+function dn(n) {
   if (!n || typeof n != "object") return !1;
   const e = n;
   return e.kind === "gm-intrusion" && typeof e.intrusionId == "string" && typeof e.sourceActorId == "string" && (e.mode === "targeted" || e.mode === "group" || e.mode === "free") && (e.status === "pending" || e.status === "resolving" || e.status === "resolved") && Array.isArray(e.recipients);
 }
-class Yc {
+class du {
   async publish(e, t, i = []) {
-    const a = Kc(e, i), s = await this.render(a, t);
+    const a = cu(e, i), s = await this.render(a, t);
     return await ChatMessage.create({
       speaker: ChatMessage.getSpeaker(t ? { actor: t } : void 0),
       content: s,
@@ -3359,58 +3435,58 @@ class Yc {
     return foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/gm-intrusion-card.hbs",
       {
-        ...Xc(e),
+        ...uu(e),
         ...Ue(t)
       }
     );
   }
 }
-const Ft = "system." + U;
-function Jt() {
+const Ft = "system." + G;
+function ei() {
   return [...game.users];
 }
-function $o() {
-  return Jt().filter((n) => n.active);
+function qo() {
+  return ei().filter((n) => n.active);
 }
-function hi() {
+function yi() {
   return [...game.actors].filter((n) => n.type === "character").map((n) => n);
 }
 function De(n) {
   const e = game.actors.get(n);
   return e?.type === "character" ? e : null;
 }
-function ln() {
-  return $o().filter((n) => n.isGM).sort((n, e) => n.id.localeCompare(e.id))[0] ?? null;
+function mn() {
+  return qo().filter((n) => n.isGM).sort((n, e) => n.id.localeCompare(e.id))[0] ?? null;
 }
 function Tt(n, e) {
-  return Jt().filter((t) => !t.isGM && (!e || t.active)).filter((t) => n.testUserPermission(t, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER)).sort((t, i) => t.id.localeCompare(i.id));
+  return ei().filter((t) => !t.isGM && (!e || t.active)).filter((t) => n.testUserPermission(t, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER)).sort((t, i) => t.id.localeCompare(i.id));
 }
-function cn(n) {
+function pn(n) {
   const e = n.filter((t) => !t.isGM).sort((t, i) => t.id.localeCompare(i.id));
   return e.find((t) => t.active) ?? e[0] ?? null;
 }
-function yi(n, e) {
+function Si(n, e) {
   const t = new Set(
-    Jt().filter((a) => !a.isGM).map((a) => a.character?.id).filter((a) => typeof a == "string" && a.length > 0)
+    ei().filter((a) => !a.isGM).map((a) => a.character?.id).filter((a) => typeof a == "string" && a.length > 0)
   );
   return [...new Map(
     n.filter((a) => a.type === "character").map((a) => [a.id, a])
   ).values()].filter((a) => a.id !== e).filter((a) => t.has(a.id)).map((a) => ({ actorId: a.id, actorName: a.name, actorImage: a.img ?? "" })).sort((a, s) => a.actorName.localeCompare(s.actorName));
 }
-function qa(n) {
+function ja(n) {
   if (!n || typeof n != "object") return !1;
   const e = n;
   return typeof e.intrusionId == "string" && e.intrusionId.length > 0 && typeof e.messageId == "string" && e.messageId.length > 0 && typeof e.sourceActorId == "string" && e.sourceActorId.length > 0 && Number.isInteger(e.amount) && Number(e.amount) > 0 && (e.responderUserId === void 0 || typeof e.responderUserId == "string");
 }
-function Jc(n) {
+function mu(n) {
   if (!n || typeof n != "object") return !1;
   const e = n;
   return typeof e.intrusionId == "string" && e.intrusionId.length > 0 && e.messageId === void 0 && typeof e.sourceActorId == "string" && e.sourceActorId.length > 0 && Number.isInteger(e.amount) && Number(e.amount) > 0 && (e.responderUserId === void 0 || typeof e.responderUserId == "string");
 }
-function Qc(n, e) {
+function pu(n, e) {
   return JSON.stringify(n) === JSON.stringify(e);
 }
-class Zc {
+class fu {
   #e;
   #t;
   #i = /* @__PURE__ */ new Set();
@@ -3421,8 +3497,8 @@ class Zc {
   }
   initialize() {
     game.socket.on(Ft, (e) => {
-      this.#d(e).catch((t) => {
-        console.error(U + " | GM Intrusion socket error", t), game.user.isGM && ui.notifications.error(t instanceof Error ? t.message : String(t));
+      this.#u(e).catch((t) => {
+        console.error(G + " | GM Intrusion socket error", t), game.user.isGM && ui.notifications.error(t instanceof Error ? t.message : String(t));
       });
     }), Hooks.on("renderChatMessageHTML", (e, t) => {
       this.#r(e, t);
@@ -3447,7 +3523,7 @@ class Zc {
     if (this.#a) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.AlreadyCreating"));
     this.#a = !0;
     try {
-      const t = e.actorIds.map(De).filter((o) => o !== null), i = Oe();
+      const t = e.actorIds.map(De).filter((o) => o !== null), i = xe();
       let a;
       if (e.mode === "group")
         a = await this.#e.createGroup(t, i.enabledRuleModuleIds ?? []);
@@ -3460,14 +3536,14 @@ class Zc {
       if (a.mode !== "targeted" || a.sharedXp <= 0 || !s)
         await this.#t.publish(a, s);
       else {
-        const o = cn(Tt(s, !1)), r = yi(hi(), s.id), l = await this.#t.publish(a, s, r), u = {
+        const o = pn(Tt(s, !1)), r = Si(yi(), s.id), l = await this.#t.publish(a, s, r), d = {
           intrusionId: a.id,
           messageId: l.id,
           sourceActorId: s.id,
           amount: a.sharedXp,
           ...o ? { responderUserId: o.id } : {}
         };
-        await this.#f(u), await this.#c(u, !0);
+        await this.#f(d), await this.#c(d, !0);
       }
       return Hooks.callAll("magnusarchivesGMIntrusionCreated", a), a;
     } finally {
@@ -3479,10 +3555,10 @@ class Zc {
       (a) => a.status === "applied" && a.triggersGMIntrusion === !0
     ) || t.naturalRoll === null)) {
       if (this.#m()) {
-        await this.#l(e.id, t.naturalRoll);
+        await this.#s(e.id, t.naturalRoll);
         return;
       }
-      if (!ln()) {
+      if (!mn()) {
         ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Intrusion.NoActiveGM"));
         return;
       }
@@ -3491,18 +3567,18 @@ class Zc {
   }
   async retryPendingDistributions() {
     if (this.#m())
-      for (const e of this.#u()) await this.#c(e);
+      for (const e of this.#d()) await this.#c(e);
   }
   async requestDistribution(e, t) {
     const i = this.#A(e), a = De(i.sourceActorId);
-    if (!a || !this.#s(a, i))
+    if (!a || !this.#l(a, i))
       throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.NotAuthorized"));
     if (this.#m()) {
       await this.#o(e, t, game.user.id);
       return;
     }
-    if (!ln()) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.NoActiveGM"));
-    const s = _e();
+    if (!mn()) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.NoActiveGM"));
+    const s = We();
     await new Promise((o, r) => {
       const l = setTimeout(() => {
         this.#n.delete(s), r(new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.RequestTimeout")));
@@ -3516,16 +3592,16 @@ class Zc {
       });
     });
   }
-  async #l(e, t) {
+  async #s(e, t) {
     const i = De(e);
     if (!i) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.CharacterMissing"));
-    const a = Oe(), s = await this.#e.createFree(i, t, a.enabledRuleModuleIds ?? []);
+    const a = xe(), s = await this.#e.createFree(i, t, a.enabledRuleModuleIds ?? []);
     Hooks.callAll("magnusarchivesGMIntrusionCreated", s);
   }
   #r(e, t) {
-    const i = e.getFlag(U, "gmIntrusion");
-    if (!rn(i)) return;
-    const a = this.#u().find((r) => r.intrusionId === i.intrusionId), s = a ? De(a.sourceActorId) : null, o = i.status === "pending" && (game.user.isGM || !!(a && s && this.#s(s, a)));
+    const i = e.getFlag(G, "gmIntrusion");
+    if (!dn(i)) return;
+    const a = this.#d().find((r) => r.intrusionId === i.intrusionId), s = a ? De(a.sourceActorId) : null, o = i.status === "pending" && (game.user.isGM || !!(a && s && this.#l(s, a)));
     for (const r of t.querySelectorAll("[data-action='assignSharedIntrusionXp']")) {
       if (!o) {
         r.remove();
@@ -3533,14 +3609,14 @@ class Zc {
       }
       r.dataset.magnusarchivesIntrusionBound !== "true" && (r.dataset.magnusarchivesIntrusionBound = "true", r.addEventListener("click", (l) => {
         l.preventDefault(), l.stopPropagation();
-        const u = r.dataset.recipientActorId;
-        !u || r.disabled || (r.disabled = !0, this.requestDistribution(i.intrusionId, u).catch((d) => {
-          r.disabled = !1, ui.notifications.error(d instanceof Error ? d.message : String(d));
+        const d = r.dataset.recipientActorId;
+        !d || r.disabled || (r.disabled = !0, this.requestDistribution(i.intrusionId, d).catch((c) => {
+          r.disabled = !1, ui.notifications.error(c instanceof Error ? c.message : String(c));
         }));
       }));
     }
   }
-  #s(e, t) {
+  #l(e, t) {
     return game.user.isGM ? !0 : game.user.id === t.responderUserId && e.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER);
   }
   async #c(e, t = !1) {
@@ -3549,12 +3625,12 @@ class Zc {
       await this.#p(e.intrusionId);
       return;
     }
-    let s = e.responderUserId ? Jt().find((l) => l.id === e.responderUserId) ?? null : null;
-    (!s || !Tt(i, !1).some((l) => l.id === s?.id)) && (s = cn(Tt(i, !1)), s && (e = { ...e, responderUserId: s.id }, await this.#f(e)));
-    const o = a.getFlag(U, "gmIntrusion");
-    if (!rn(o) || o.status !== "pending") return;
-    const r = yi(hi(), i.id);
-    (t || !Qc(o.recipients, r)) && await this.#t.update(a, { ...o, recipients: r }, i);
+    let s = e.responderUserId ? ei().find((l) => l.id === e.responderUserId) ?? null : null;
+    (!s || !Tt(i, !1).some((l) => l.id === s?.id)) && (s = pn(Tt(i, !1)), s && (e = { ...e, responderUserId: s.id }, await this.#f(e)));
+    const o = a.getFlag(G, "gmIntrusion");
+    if (!dn(o) || o.status !== "pending") return;
+    const r = Si(yi(), i.id);
+    (t || !pu(o.recipients, r)) && await this.#t.update(a, { ...o, recipients: r }, i);
   }
   async #o(e, t, i) {
     if (this.#i.has(e))
@@ -3564,34 +3640,34 @@ class Zc {
     try {
       const l = this.#A(e);
       r = De(l.sourceActorId);
-      const u = De(t);
-      if (o = game.messages.get(l.messageId) ?? null, !r || !u || !o)
+      const d = De(t);
+      if (o = game.messages.get(l.messageId) ?? null, !r || !d || !o)
         throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.CharacterMissing"));
-      const d = o.getFlag(U, "gmIntrusion");
-      if (!rn(d) || d.intrusionId !== e || d.status !== "pending")
+      const c = o.getFlag(G, "gmIntrusion");
+      if (!dn(c) || c.intrusionId !== e || c.status !== "pending")
         throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.AlreadyResolved"));
-      s = d;
-      const p = $o().find((f) => f.id === i);
+      s = c;
+      const p = qo().find((f) => f.id === i);
       if (!(p?.isGM === !0 || !!(p && p.id === l.responderUserId && Tt(r, !0).some((f) => f.id === p.id)))) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.NotAuthorized"));
-      const h = yi(hi(), r.id).find((f) => f.actorId === u.id);
+      const h = Si(yi(), r.id).find((f) => f.actorId === d.id);
       if (!h) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.RecipientUnavailable"));
-      await this.#t.update(o, { ...d, status: "resolving" }, r), await this.#e.distributeSecondXp(r, u, l.amount), a = !0, await this.#p(e), await this.#t.update(
+      await this.#t.update(o, { ...c, status: "resolving" }, r), await this.#e.distributeSecondXp(r, d, l.amount), a = !0, await this.#p(e), await this.#t.update(
         o,
         {
-          ...d,
+          ...c,
           status: "resolved",
           recipients: [],
           resolvedRecipient: h
         },
         r
-      ), Hooks.callAll("magnusarchivesGMIntrusionXPDistributed", e, r, u);
+      ), Hooks.callAll("magnusarchivesGMIntrusionXPDistributed", e, r, d);
     } catch (l) {
       throw !a && s && o && r && await this.#t.update(o, s, r), l;
     } finally {
       this.#i.delete(e);
     }
   }
-  async #d(e) {
+  async #u(e) {
     if (e.type === "distribution-result") {
       if (e.recipientUserId !== game.user.id) return;
       const t = this.#n.get(e.requestId);
@@ -3602,7 +3678,7 @@ class Zc {
       return;
     }
     if (this.#m()) {
-      if (e.type === "create-free") await this.#l(e.actorId, e.naturalRoll);
+      if (e.type === "create-free") await this.#s(e.actorId, e.naturalRoll);
       else if (e.type === "distribution-choice")
         try {
           await this.#o(e.intrusionId, e.recipientActorId, e.requesterUserId), game.socket.emit(Ft, {
@@ -3622,9 +3698,9 @@ class Zc {
         }
     }
   }
-  #u() {
-    const e = game.settings.get(U, B.pendingIntrusionXP);
-    return Array.isArray(e) ? e.filter(qa).map((t) => ({
+  #d() {
+    const e = game.settings.get(G, q.pendingIntrusionXP);
+    return Array.isArray(e) ? e.filter(ja).map((t) => ({
       intrusionId: t.intrusionId,
       messageId: t.messageId,
       sourceActorId: t.sourceActorId,
@@ -3633,25 +3709,25 @@ class Zc {
     })) : [];
   }
   #A(e) {
-    const t = this.#u().find((i) => i.intrusionId === e);
+    const t = this.#d().find((i) => i.intrusionId === e);
     if (!t) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Errors.AlreadyResolved"));
     return t;
   }
   async #f(e) {
-    const t = this.#u(), i = t.findIndex((a) => a.intrusionId === e.intrusionId);
-    i < 0 ? t.push(e) : t[i] = e, await game.settings.set(U, B.pendingIntrusionXP, t);
+    const t = this.#d(), i = t.findIndex((a) => a.intrusionId === e.intrusionId);
+    i < 0 ? t.push(e) : t[i] = e, await game.settings.set(G, q.pendingIntrusionXP, t);
   }
   async #p(e) {
     await game.settings.set(
-      U,
-      B.pendingIntrusionXP,
-      this.#u().filter((t) => t.intrusionId !== e)
+      G,
+      q.pendingIntrusionXP,
+      this.#d().filter((t) => t.intrusionId !== e)
     );
   }
   async #h() {
-    const e = game.settings.get(U, B.pendingIntrusionXP), t = [];
+    const e = game.settings.get(G, q.pendingIntrusionXP), t = [];
     for (const i of Array.isArray(e) ? e : []) {
-      if (qa(i)) {
+      if (ja(i)) {
         De(i.sourceActorId) && game.messages.get(i.messageId) && t.push({
           intrusionId: i.intrusionId,
           messageId: i.messageId,
@@ -3661,12 +3737,12 @@ class Zc {
         });
         continue;
       }
-      if (!Jc(i)) continue;
+      if (!mu(i)) continue;
       const a = De(i.sourceActorId), s = [...game.messages].find(
-        (u) => u.getFlag(U, "gmIntrusionId") === i.intrusionId
+        (d) => d.getFlag(G, "gmIntrusionId") === i.intrusionId
       );
       if (!a || !s) continue;
-      const o = i.responderUserId ? Jt().find((u) => u.id === i.responderUserId) : cn(Tt(a, !1)), r = this.#e.policy(Oe().enabledRuleModuleIds ?? []), l = {
+      const o = i.responderUserId ? ei().find((d) => d.id === i.responderUserId) : pn(Tt(a, !1)), r = this.#e.policy(xe().enabledRuleModuleIds ?? []), l = {
         kind: "gm-intrusion",
         intrusionId: i.intrusionId,
         mode: "targeted",
@@ -3675,7 +3751,7 @@ class Zc {
         targetXp: r.targetedXpToTarget,
         sharedXp: i.amount,
         status: "pending",
-        recipients: yi(hi(), a.id)
+        recipients: Si(yi(), a.id)
       };
       await this.#t.update(s, l, a), t.push({
         intrusionId: i.intrusionId,
@@ -3685,35 +3761,35 @@ class Zc {
         ...o ? { responderUserId: o.id } : {}
       });
     }
-    (!Array.isArray(e) || JSON.stringify(e) !== JSON.stringify(t)) && await game.settings.set(U, B.pendingIntrusionXP, t);
+    (!Array.isArray(e) || JSON.stringify(e) !== JSON.stringify(t)) && await game.settings.set(G, q.pendingIntrusionXP, t);
   }
   #m() {
-    return game.user.isGM && ln()?.id === game.user.id;
+    return game.user.isGM && mn()?.id === game.user.id;
   }
 }
-let Wt = null;
-function ed(n, e) {
-  return Wt = new Zc(n, e), Wt.initialize(), Wt;
+let Kt = null;
+function gu(n, e) {
+  return Kt = new fu(n, e), Kt.initialize(), Kt;
 }
-function ai() {
-  if (!Wt) throw new Error("GM Intrusion controller is not ready.");
-  return Wt;
+function oi() {
+  if (!Kt) throw new Error("GM Intrusion controller is not ready.");
+  return Kt;
 }
-async function ma(n, e) {
+async function ha(n, e) {
   await game.magnusarchives.services.rollChat.publish(n, e, Li(), {
     showGmAudit: ji()
-  }), await ai().requestFreeFromNaturalResult(n, e.result);
+  }), await oi().requestFreeFromNaturalResult(n, e.result);
 }
 function Ee(n, e) {
   if (!Number.isFinite(e)) throw new Error("Step modifier amount must be finite.");
   const t = Math.abs(Math.trunc(e));
   return t === 0 ? "0" : `${n === "ease" ? "+" : "-"}${t}`;
 }
-function td(n) {
+function hu(n) {
   if (!Number.isFinite(n)) throw new Error("Net step modifier must be finite.");
   return n === 0 ? "0" : Ee(n > 0 ? "ease" : "hinder", n);
 }
-const Oa = /* @__PURE__ */ new Set([
+const _a = /* @__PURE__ */ new Set([
   "manual.skill",
   "manual.other-ease",
   "manual.other-hindrance",
@@ -3721,19 +3797,19 @@ const Oa = /* @__PURE__ */ new Set([
   "core.effort.paid",
   "core.effort.free"
 ]);
-function ut(n) {
+function dt(n) {
   return String(n).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
-function pa(n) {
+function ya(n) {
   return game.i18n.localize(n);
 }
-function fa(n, e) {
+function Sa(n, e) {
   return e(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`);
 }
-function Ba(n, e) {
+function Wa(n, e) {
   return e.context.difficulty.mode === "hidden" && n.id.startsWith("npc-modification.");
 }
-function La(n, e) {
+function Ka(n, e) {
   return {
     id: n.id,
     label: e(n.label),
@@ -3741,17 +3817,17 @@ function La(n, e) {
     direction: n.direction
   };
 }
-function id(n, e, t) {
-  const i = n.breakdown.filter((d) => Ba(d, n)), a = n.breakdown.filter((d) => !Ba(d, n)), s = a.filter((d) => Oa.has(d.id)).map((d) => La(d, t)), o = a.filter((d) => !Oa.has(d.id)).map((d) => La(d, t)), r = n.context.difficulty.mode === "known", l = n.context.pool;
+function yu(n, e, t) {
+  const i = n.breakdown.filter((c) => Wa(c, n)), a = n.breakdown.filter((c) => !Wa(c, n)), s = a.filter((c) => _a.has(c.id)).map((c) => Ka(c, t)), o = a.filter((c) => !_a.has(c.id)).map((c) => Ka(c, t)), r = n.context.difficulty.mode === "known", l = n.context.pool;
   if (l === null) throw new Error("Configured rolls require a Pool.");
-  const u = e.system.stats[l].value;
+  const d = e.system.stats[l].value;
   return {
     rollLabel: t(n.context.label),
     pool: l,
-    poolLabel: fa(l, t),
+    poolLabel: Sa(l, t),
     modifiers: s,
     automaticModifiers: o,
-    netModifier: i.length === 0 ? td(n.netSteps) : null,
+    netModifier: i.length === 0 ? hu(n.netSteps) : null,
     hiddenModifierCount: i.length,
     difficultyMode: n.context.difficulty.mode,
     baseDifficulty: r ? n.context.difficulty.value : null,
@@ -3762,8 +3838,8 @@ function id(n, e, t) {
     effortCost: n.effortCostBeforeEdge,
     edgeApplied: n.edgeApplied,
     totalCost: n.poolCost,
-    poolValue: u,
-    poolAfter: Math.max(0, u - n.poolCost),
+    poolValue: d,
+    poolAfter: Math.max(0, d - n.poolCost),
     effortUsed: n.paidEffortApplied,
     effortMaximum: n.context.limits.paidEffortMaximum,
     totalEffortApplied: n.totalEffortApplied,
@@ -3772,7 +3848,7 @@ function id(n, e, t) {
     freeEffortApplied: n.freeEffortApplied
   };
 }
-function ja(n) {
+function Xa(n) {
   const e = {};
   for (const t of n.querySelectorAll("[name]"))
     e[t.name] = t instanceof HTMLInputElement && t.type === "checkbox" ? t.checked : t.value;
@@ -3781,22 +3857,22 @@ function ja(n) {
 function re(n, e) {
   return String(n[e] ?? "");
 }
-function W(n, e) {
+function _(n, e) {
   return Number(n[e] ?? 0);
 }
-function nd(n, e) {
+function Su(n, e) {
   const t = n[e];
   return t === !0 || t === "true" || t === "on";
 }
-function si(n, e) {
+function ri(n, e) {
   const t = re(n, "difficulty").trim();
   return t ? {
-    mode: nd(n, "hidden") ? "hidden" : "known",
+    mode: Su(n, "hidden") ? "hidden" : "known",
     value: Number(t)
   } : { mode: "unknown" };
 }
-function oi(n) {
-  const e = W(n, "situationalSteps");
+function li(n) {
+  const e = _(n, "situationalSteps");
   return re(n, "situationalDirection") === "hinder" ? { otherEase: 0, otherHindrance: e } : { otherEase: e, otherHindrance: 0 };
 }
 function ye(n, e = 0) {
@@ -3805,12 +3881,12 @@ function ye(n, e = 0) {
     (t, i) => `<option value="${i}"${i === e ? " selected" : ""}>${i}</option>`
   ).join("");
 }
-function Vo(n) {
+function Bo(n) {
   return ["might", "speed", "intellect"].map(
-    (e) => `<option value="${e}"${e === n ? " selected" : ""}>${ut(fa(e, pa))}</option>`
+    (e) => `<option value="${e}"${e === n ? " selected" : ""}>${dt(Sa(e, ya))}</option>`
   ).join("");
 }
-const ad = Object.freeze({
+const Au = Object.freeze({
   inability: -1,
   untrained: 0,
   trained: 1,
@@ -3818,15 +3894,15 @@ const ad = Object.freeze({
   expert: 3
 });
 function bt(n) {
-  return ad[n];
+  return Au[n];
 }
-function ga(n = 0, e = "") {
+function Aa(n = 0, e = "") {
   return ie.map((t) => {
     const i = bt(t), a = game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${t}`), s = i === 0 ? game.i18n.localize("MAGNUSARCHIVES.Roll.Unmodified") : Ee(i > 0 ? "ease" : "hinder", i);
-    return `<option value="${e}${i}"${n !== null && i === n ? " selected" : ""}>${ut(a)} · ${s}</option>`;
+    return `<option value="${e}${i}"${n !== null && i === n ? " selected" : ""}>${dt(a)} · ${s}</option>`;
   }).join("");
 }
-function ri() {
+function ci() {
   return `<div class="roll-dialog-inline-field roll-dialog-situational">
     <span class="roll-dialog-field-label">${game.i18n.localize("MAGNUSARCHIVES.Roll.SituationalModifier")}</span>
     <select name="situationalDirection" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ModifierDirection")}">
@@ -3836,7 +3912,7 @@ function ri() {
     <input name="situationalSteps" type="number" value="0" min="0" max="10" step="1" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ModifierSteps")}">
   </div>`;
 }
-function li(n, e) {
+function di(n, e) {
   return `<div class="roll-dialog-inline-field roll-dialog-difficulty-field">
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.BaseDifficulty")}
       <input name="difficulty" type="number" min="0" max="${n}" step="1" placeholder="${game.i18n.localize("MAGNUSARCHIVES.Roll.Optional")}">
@@ -3844,20 +3920,20 @@ function li(n, e) {
     ${e ? `<label class="roll-dialog-checkbox"><input name="hidden" type="checkbox"> ${game.i18n.localize("MAGNUSARCHIVES.Roll.HiddenDifficulty")}</label>` : ""}
   </div>`;
 }
-function ci(n) {
+function mi(n) {
   return `<div class="magnusarchives magnusarchives-dialog magnusarchives-dialog-fields magnusarchives-roll-dialog">
     <div class="roll-dialog-layout">
       <section class="roll-dialog-settings" aria-labelledby="magnusarchives-roll-settings-heading">
         <header class="roll-dialog-panel-header">
           <span class="roll-dialog-kicker" id="magnusarchives-roll-settings-heading">${game.i18n.localize("MAGNUSARCHIVES.Roll.Settings")}</span>
-          <strong>${ut(n.identity)}</strong>
+          <strong>${dt(n.identity)}</strong>
         </header>
         <div class="roll-dialog-settings-grid">${n.settings}</div>
       </section>
       <aside class="roll-dialog-summary" aria-labelledby="magnusarchives-roll-summary-heading" aria-live="polite">
         <header class="roll-dialog-panel-header">
           <span class="roll-dialog-kicker" id="magnusarchives-roll-summary-heading">${game.i18n.localize("MAGNUSARCHIVES.Roll.Summary")}</span>
-          <strong data-roll-summary="label">${ut(n.identity)}</strong>
+          <strong data-roll-summary="label">${dt(n.identity)}</strong>
           <span data-roll-summary="pool"></span>
         </header>
         <section class="roll-summary-section" data-roll-summary-section="automatic" hidden>
@@ -3895,25 +3971,25 @@ function ci(n) {
   </div>`;
 }
 function oe(n, e, t = "") {
-  return `<div class="roll-summary-row ${t}"><span>${ut(n)}</span><strong>${ut(e)}</strong></div>`;
+  return `<div class="roll-summary-row ${t}"><span>${dt(n)}</span><strong>${dt(e)}</strong></div>`;
 }
-function Wa(n) {
+function Ya(n) {
   return n.length === 0 ? `<p class="roll-summary-empty">${game.i18n.localize("MAGNUSARCHIVES.Common.None")}</p>` : n.map((e) => oe(e.label, e.modifier, e.direction === "ease" ? "is-ease" : "is-hindrance")).join("");
 }
-function Qe(n, e, t) {
+function Ze(n, e, t) {
   const i = n.querySelector(`[data-roll-summary="${e}"]`);
   i && (i.innerHTML = t);
 }
-function Pt(n, e, t) {
+function Ot(n, e, t) {
   const i = n.querySelector(`[data-roll-summary="${e}"]`);
   i && (i.textContent = t);
 }
-function sd(n, e, t) {
-  Pt(n, "label", e.rollLabel), Pt(n, "pool", e.poolLabel), Qe(n, "modifiers", Wa(e.modifiers)), Pt(n, "net", e.netModifier ?? game.i18n.localize("MAGNUSARCHIVES.Roll.HiddenValue"));
+function bu(n, e, t) {
+  Ot(n, "label", e.rollLabel), Ot(n, "pool", e.poolLabel), Ze(n, "modifiers", Ya(e.modifiers)), Ot(n, "net", e.netModifier ?? game.i18n.localize("MAGNUSARCHIVES.Roll.HiddenValue"));
   const i = n.querySelector('[data-roll-summary-section="automatic"]');
-  i && (i.hidden = e.automaticModifiers.length === 0), Qe(n, "automatic", Wa(e.automaticModifiers));
+  i && (i.hidden = e.automaticModifiers.length === 0), Ze(n, "automatic", Ya(e.automaticModifiers));
   const a = n.querySelector('[data-roll-summary-section="effort"]');
-  a && (a.hidden = e.totalEffortApplied === 0), Qe(
+  a && (a.hidden = e.totalEffortApplied === 0), Ze(
     n,
     "effort",
     [
@@ -3943,9 +4019,9 @@ function sd(n, e, t) {
     ),
     oe(game.i18n.localize("MAGNUSARCHIVES.Roll.TargetNumber"), String(e.targetNumber))
   ].join("");
-  Qe(n, "difficulty", s);
+  Ze(n, "difficulty", s);
   const o = n.querySelector('[data-roll-summary-section="attack"]');
-  o && t !== void 0 && (o.hidden = !t, Qe(n, "attack", t));
+  o && t !== void 0 && (o.hidden = !t, Ze(n, "attack", t));
   const r = [
     ...e.actionCost > 0 ? [oe(game.i18n.localize("MAGNUSARCHIVES.Roll.ActionCost"), String(e.actionCost))] : [],
     ...e.effortCost > 0 ? [oe(game.i18n.localize("MAGNUSARCHIVES.Roll.EffortCost"), String(e.effortCost))] : [],
@@ -3953,71 +4029,71 @@ function sd(n, e, t) {
     oe(game.i18n.localize("MAGNUSARCHIVES.Roll.TotalCost"), `${e.totalCost} ${e.poolLabel}`, "is-total"),
     oe(game.i18n.localize("MAGNUSARCHIVES.Roll.PoolAfterRoll"), `${e.poolValue} → ${e.poolAfter}`)
   ];
-  Qe(n, "cost", r.join(""));
-  const l = ["might", "speed", "intellect"].map((u) => {
-    const d = e.pool === u ? e.poolAfter : null, p = e.pool === u ? e.poolValue : null, y = n.dataset[`pool${u[0].toUpperCase()}${u.slice(1)}`], m = n.dataset[`pool${u[0].toUpperCase()}${u.slice(1)}Max`], h = n.dataset[`pool${u[0].toUpperCase()}${u.slice(1)}Edge`];
-    return `<div class="roll-summary-pool${e.pool === u ? " is-selected" : ""}">
-      <span>${ut(fa(u, pa))}</span>
-      <strong>${p === null ? y : `${p} → ${d}`} / ${m}</strong>
+  Ze(n, "cost", r.join(""));
+  const l = ["might", "speed", "intellect"].map((d) => {
+    const c = e.pool === d ? e.poolAfter : null, p = e.pool === d ? e.poolValue : null, y = n.dataset[`pool${d[0].toUpperCase()}${d.slice(1)}`], m = n.dataset[`pool${d[0].toUpperCase()}${d.slice(1)}Max`], h = n.dataset[`pool${d[0].toUpperCase()}${d.slice(1)}Edge`];
+    return `<div class="roll-summary-pool${e.pool === d ? " is-selected" : ""}">
+      <span>${dt(Sa(d, ya))}</span>
+      <strong>${p === null ? y : `${p} → ${c}`} / ${m}</strong>
       <small>${game.i18n.localize("MAGNUSARCHIVES.Pools.Edge")} ${h}</small>
     </div>`;
   }).join("");
-  Qe(
+  Ze(
     n,
     "character",
     `${l}<div class="roll-summary-effort"><span>${game.i18n.localize("MAGNUSARCHIVES.Character.Effort")}</span><strong>${e.effortUsed} / ${e.effortMaximum}</strong></div>`
-  ), Pt(
+  ), Ot(
     n,
     "error",
     e.poolValue < e.totalCost ? game.i18n.localize("MAGNUSARCHIVES.Roll.InsufficientPool") : ""
   );
 }
-function di(n, e) {
+function pi(n, e) {
   for (const i of ["might", "speed", "intellect"]) {
     const a = `pool${i[0].toUpperCase()}${i.slice(1)}`;
     n.dataset[a] = String(e.actor.system.stats[i].value), n.dataset[`${a}Max`] = String(e.actor.system.derived.pools[i].max), n.dataset[`${a}Edge`] = String(e.actor.system.derived.pools[i].edge);
   }
   const t = () => {
     try {
-      const i = e.buildRequest(ja(n)), a = game.magnusarchives.services.rolls.preview(e.actor, i, e.policyRequest);
-      sd(
+      const i = e.buildRequest(Xa(n)), a = game.magnusarchives.services.rolls.preview(e.actor, i, e.policyRequest);
+      bu(
         n,
-        id(a, e.actor, pa),
-        e.attackSummary?.(ja(n), a)
+        yu(a, e.actor, ya),
+        e.attackSummary?.(Xa(n), a)
       );
     } catch (i) {
-      Pt(n, "error", i instanceof Error ? i.message : String(i));
+      Ot(n, "error", i instanceof Error ? i.message : String(i));
     }
   };
   return n.addEventListener("input", t), n.addEventListener("change", t), t(), t;
 }
-function _a(n) {
+function Ja(n) {
   return {
     label: "MAGNUSARCHIVES.Roll.TaskRoll",
     pool: re(n, "pool"),
-    difficulty: si(n),
-    skillSteps: W(n, "skillSteps"),
-    assets: W(n, "assets"),
-    paidEffort: W(n, "paidEffort"),
-    freeEffort: W(n, "freeEffort"),
-    ...oi(n),
+    difficulty: ri(n),
+    skillSteps: _(n, "skillSteps"),
+    assets: _(n, "assets"),
+    paidEffort: _(n, "paidEffort"),
+    freeEffort: _(n, "freeEffort"),
+    ...li(n),
     purpose: "task"
   };
 }
-function od(n) {
+function wu(n) {
   ui.notifications.error(n instanceof Error ? n.message : String(n));
 }
-async function rd(n, e = "might") {
-  const t = Oe(), i = game.magnusarchives.rules.resolveDifficultyPolicy(
+async function vu(n, e = "might") {
+  const t = xe(), i = game.magnusarchives.rules.resolveDifficultyPolicy(
     t.base,
     t.enabledRuleModuleIds ?? []
   ), a = `
-    ${li(i.difficultyCeiling, Mo())}
+    ${di(i.difficultyCeiling, ao())}
     <label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}
-      <select name="pool">${Vo(e)}</select>
+      <select name="pool">${Bo(e)}</select>
     </label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}
-      <select name="skillSteps">${ga()}</select>
+      <select name="skillSteps">${Aa()}</select>
     </label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.Assets")}
       <select name="assets">${ye(i.assetLimit)}</select>
@@ -4028,88 +4104,88 @@ async function rd(n, e = "might") {
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeEffort")}
       <input name="freeEffort" type="number" value="0" min="0" step="1">
     </label>
-    ${ri()}`, s = await foundry.applications.api.DialogV2.input({
+    ${ci()}`, s = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Roll.TaskRoll"), resizable: !0 },
     position: { width: 800 },
-    content: ci({
+    content: mi({
       identity: `${n.name} · ${game.i18n.localize("MAGNUSARCHIVES.Roll.Task")}`,
       settings: a
     }),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Roll.Roll") },
     render: (o, r) => {
-      di(r.element, {
+      pi(r.element, {
         actor: n,
         policyRequest: t,
-        buildRequest: _a
+        buildRequest: Ja
       });
     }
   });
   if (s)
     try {
-      const o = await game.magnusarchives.services.rolls.execute(n, _a(s), t);
-      await ma(n, o);
+      const o = await game.magnusarchives.services.rolls.execute(n, Ja(s), t);
+      await ha(n, o);
     } catch (o) {
-      od(o);
+      wu(o);
     }
 }
-function dn(n, e) {
+function fn(n, e) {
   return n === e ? " selected" : "";
 }
-function ld(n, e) {
+function Cu(n, e) {
   const t = re(n, "skillRank");
   return ie.includes(t) ? t : e;
 }
-function Ka(n, e, t) {
+function Qa(n, e, t) {
   const i = re(e, "pool");
   return game.magnusarchives.services.skills.buildRollRequest(n, {
     ...i === "might" || i === "speed" || i === "intellect" ? { pool: i } : {},
-    rankOverride: ld(e, n.system.rank),
-    difficulty: si(e),
-    assets: W(e, "assets"),
-    paidEffort: W(e, "paidEffort"),
-    freeEffort: W(e, "freeEffort"),
-    ...oi(e),
+    rankOverride: Cu(e, n.system.rank),
+    difficulty: ri(e),
+    assets: _(e, "assets"),
+    paidEffort: _(e, "paidEffort"),
+    freeEffort: _(e, "freeEffort"),
+    ...li(e),
     enabledRuleModuleIds: t
   });
 }
-async function cd(n, e) {
-  const t = Oe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = game.magnusarchives.services.skills.configuredPool(e) ?? "choose", o = `
+async function Eu(n, e) {
+  const t = xe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = game.magnusarchives.services.skills.configuredPool(e) ?? "choose", o = `
     ${s === "choose" ? `<option value="" selected disabled>${game.i18n.localize("MAGNUSARCHIVES.Skill.ChoosePool")}</option>` : ""}
-    <option value="might"${dn(s, "might")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Might")}</option>
-    <option value="speed"${dn(s, "speed")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Speed")}</option>
-    <option value="intellect"${dn(s, "intellect")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Intellect")}</option>`, r = ie.map(
-    (d) => `<option value="${d}"${d === e.system.rank ? " selected" : ""}>${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${d}`)} · ${bt(d) === 0 ? game.i18n.localize("MAGNUSARCHIVES.Roll.Unmodified") : bt(d) > 0 ? `+${bt(d)}` : bt(d)}</option>`
+    <option value="might"${fn(s, "might")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Might")}</option>
+    <option value="speed"${fn(s, "speed")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Speed")}</option>
+    <option value="intellect"${fn(s, "intellect")}>${game.i18n.localize("MAGNUSARCHIVES.Pools.Intellect")}</option>`, r = ie.map(
+    (c) => `<option value="${c}"${c === e.system.rank ? " selected" : ""}>${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${c}`)} · ${bt(c) === 0 ? game.i18n.localize("MAGNUSARCHIVES.Roll.Unmodified") : bt(c) > 0 ? `+${bt(c)}` : bt(c)}</option>`
   ).join(""), l = `
-    ${li(a.difficultyCeiling, Mo())}
+    ${di(a.difficultyCeiling, ao())}
     <label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}<select name="pool">${o}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillRank">${r}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.Assets")}<select name="assets">${ye(a.assetLimit)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.EffortToEase")}<select name="paidEffort">${ye(n.system.derived.effort.max)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeEffort")}<input name="freeEffort" type="number" value="0" min="0" step="1"></label>
-    ${ri()}`, u = await foundry.applications.api.DialogV2.input({
+    ${ci()}`, d = await foundry.applications.api.DialogV2.input({
     window: { title: `${game.i18n.localize("MAGNUSARCHIVES.Skill.Roll")}: ${e.name}`, resizable: !0 },
     position: { width: 800 },
-    content: ci({ identity: e.name, settings: l }),
+    content: mi({ identity: e.name, settings: l }),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Roll.Roll") },
-    render: (d, p) => {
-      di(p.element, {
+    render: (c, p) => {
+      pi(p.element, {
         actor: n,
         policyRequest: t,
-        buildRequest: (y) => Ka(e, y, i)
+        buildRequest: (y) => Qa(e, y, i)
       });
     }
   });
-  if (u)
+  if (d)
     try {
-      const d = Ka(e, u, i), p = await game.magnusarchives.services.rolls.execute(n, d, t);
-      await ma(n, p);
-    } catch (d) {
-      ui.notifications.error(d instanceof Error ? d.message : String(d));
+      const c = Qa(e, d, i), p = await game.magnusarchives.services.rolls.execute(n, c, t);
+      await ha(n, p);
+    } catch (c) {
+      ui.notifications.error(c instanceof Error ? c.message : String(c));
     }
 }
-function Vi(n) {
+function Ti(n) {
   const e = n.token, t = n.tokenId ?? e?.id, i = n.tokenUuid ?? e?.uuid;
   return {
     actorId: n.id,
@@ -4118,7 +4194,7 @@ function Vi(n) {
     ...i ? { tokenUuid: i } : {}
   };
 }
-function Qt(n, e) {
+function ti(n, e) {
   return Object.assign(Object.create(n), {
     ...e.actorUuid ? { actorUuid: e.actorUuid } : {},
     ...e.tokenId ? { tokenId: e.tokenId } : {},
@@ -4127,32 +4203,32 @@ function Qt(n, e) {
     testUserPermission: n.testUserPermission.bind(n)
   });
 }
-function Do(n) {
+function Lo(n) {
   const e = n.document ?? n, t = n.actor ?? e.actor ?? null;
-  return !(t instanceof Actor) || t.type !== "npc" ? null : Qt(t, {
+  return !(t instanceof Actor) || t.type !== "npc" ? null : ti(t, {
     actorId: t.id,
     actorUuid: t.uuid,
     ...e.id ? { tokenId: e.id } : {},
     ...e.uuid ? { tokenUuid: e.uuid } : {}
   });
 }
-function Fo(n) {
+function jo(n) {
   const e = n.document ?? n, t = n.actor ?? e.actor ?? null;
-  return !(t instanceof Actor) || t.type !== "character" ? null : Qt(t, {
+  return !(t instanceof Actor) || t.type !== "character" ? null : ti(t, {
     actorId: t.id,
     actorUuid: t.uuid,
     ...e.id ? { tokenId: e.id } : {},
     ...e.uuid ? { tokenUuid: e.uuid } : {}
   });
 }
-function Vn(n) {
+function Pn(n) {
   if (n.tokenId) {
     const e = canvas.tokens?.get(n.tokenId)?.actor;
     return e instanceof Actor ? e : null;
   }
   return n.tokenUuid ? null : game.actors.get(n.actorId) ?? null;
 }
-async function Dn(n) {
+async function On(n) {
   if (n.tokenUuid)
     try {
       const e = await fromUuid(n.tokenUuid);
@@ -4163,33 +4239,33 @@ async function Dn(n) {
     const e = canvas.tokens?.get(n.tokenId)?.actor;
     if (e instanceof Actor) return e;
   }
-  return n.tokenId || n.tokenUuid ? null : Vn(n);
+  return n.tokenId || n.tokenUuid ? null : Pn(n);
 }
-function dd(n, e) {
+function Iu(n, e) {
   return String(n[e] ?? "");
 }
-function To(n) {
+function _o(n) {
   return [...n.items].filter((e) => e instanceof Item && e.type === "skill").map((e) => e).sort((e, t) => e.name.localeCompare(t.name));
 }
-function zo(n, e = "manual:0") {
+function Wo(n, e = "manual:0") {
   const t = e.startsWith("manual:") ? Number(e.slice(7)) : null;
   return [
-    `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ManualSkillLevel")}">${ga(t, "manual:")}</optgroup>`,
+    `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ManualSkillLevel")}">${Aa(t, "manual:")}</optgroup>`,
     `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Skill.Title")}">`,
-    ...To(n).map(
+    ..._o(n).map(
       (i) => `<option value="${i.id}"${i.id === e ? " selected" : ""}>${i.name} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${i.system.rank}`)}</option>`
     ),
     "</optgroup>"
   ].join("");
 }
-function Po(n, e) {
-  return To(n).find((t) => t.id === e);
+function Ko(n, e) {
+  return _o(n).find((t) => t.id === e);
 }
-function xo(n) {
+function Xo(n) {
   const e = re(n, "skillId");
   return e.startsWith("manual:") ? Number(e.slice(7)) : 0;
 }
-function ud(n, e) {
+function Ru(n, e) {
   const t = e === "dodge";
   return {
     pool: t ? "speed" : "might",
@@ -4197,7 +4273,7 @@ function ud(n, e) {
     armorSteps: t ? n.system.derived.combat.armor.dodgeHindrance : n.system.derived.combat.armor.blockEase
   };
 }
-async function qo(n) {
+async function Yo(n) {
   if (!n.flatMap((a) => a.execution.result.naturalEffects).find((a) => a.status === "available")) return null;
   const t = n[0]?.execution.result.naturalRoll ?? 19, i = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Combat.NaturalChoice.Title") },
@@ -4213,23 +4289,23 @@ async function qo(n) {
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Apply") }
   });
-  return i && dd(i, "choice") === "damage" ? "damage" : "effect";
+  return i && Iu(i, "choice") === "damage" ? "damage" : "effect";
 }
-async function md(n, e) {
-  const t = Oe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = game.magnusarchives.services.combat.policy(i), o = game.magnusarchives.services.targets.nativeNpcTargets(), l = o.length > 0 ? `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Combat.Targets")}</strong><span>${o.map((A) => A.name).join(", ")}</span><small>${game.i18n.localize("MAGNUSARCHIVES.Combat.HiddenTargetDifficulty")}</small></div>` : li(a.difficultyCeiling, !0), u = game.magnusarchives.services.combat.weaponAttackPool(e), d = `manual:${bt(e.system.skillLevel ?? "untrained")}`, p = (A) => {
-    const v = Po(n, re(A, "skillId"));
+async function Nu(n, e) {
+  const t = xe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = game.magnusarchives.services.combat.policy(i), o = game.magnusarchives.services.targets.nativeNpcTargets(), l = o.length > 0 ? `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Combat.Targets")}</strong><span>${o.map((A) => A.name).join(", ")}</span><small>${game.i18n.localize("MAGNUSARCHIVES.Combat.HiddenTargetDifficulty")}</small></div>` : di(a.difficultyCeiling, !0), d = game.magnusarchives.services.combat.weaponAttackPool(e), c = `manual:${bt(e.system.skillLevel ?? "untrained")}`, p = (A) => {
+    const v = Ko(n, re(A, "skillId"));
     return {
       pool: re(A, "pool"),
       targets: o,
-      difficulty: si(A),
+      difficulty: ri(A),
       ...v ? { skill: v } : {},
-      skillSteps: xo(A),
-      assets: W(A, "assets"),
-      paidEffort: W(A, "paidEffort"),
-      damageEffort: W(A, "damageEffort"),
-      freeDamageEffort: W(A, "freeDamageEffort"),
-      freeEffort: W(A, "freeEffort"),
-      ...oi(A),
+      skillSteps: Xo(A),
+      assets: _(A, "assets"),
+      paidEffort: _(A, "paidEffort"),
+      damageEffort: _(A, "damageEffort"),
+      freeDamageEffort: _(A, "freeDamageEffort"),
+      freeEffort: _(A, "freeEffort"),
+      ...li(A),
       extremeRange: re(A, "extremeRange") === "true" || A.extremeRange === !0 || A.extremeRange === "on",
       enabledRuleModuleIds: i
     };
@@ -4239,22 +4315,22 @@ async function md(n, e) {
     return v;
   }, m = game.magnusarchives.services.combat.weaponBaseDamage(e, s), h = `
     ${l}
-    <label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}<select name="pool">${Vo(u)}</select></label>
-    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${zo(n, d)}</select></label>
+    <label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}<select name="pool">${Bo(d)}</select></label>
+    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${Wo(n, c)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.Assets")}<select name="assets">${ye(a.assetLimit)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.EffortToEase")}<select name="paidEffort">${ye(n.system.derived.effort.max)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.DamageEffort")}<select name="damageEffort">${ye(n.system.derived.effort.max)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeDamageEffort")}<input name="freeDamageEffort" type="number" value="0" min="0" step="1"></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeEffort")}<input name="freeEffort" type="number" value="0" min="0" step="1"></label>
-    ${ri()}
+    ${ci()}
     ${e.system.attackType === "ranged" ? `<label class="roll-dialog-checkbox"><input name="extremeRange" type="checkbox"> ${game.i18n.localize("MAGNUSARCHIVES.Combat.Weapon.ExtremeRange")}</label>` : ""}`, f = await foundry.applications.api.DialogV2.input({
     window: { title: `${game.i18n.localize("MAGNUSARCHIVES.Combat.Attack")}: ${e.name}`, resizable: !0 },
     position: { width: 800 },
-    content: ci({ identity: e.name, settings: h, attackSummary: " " }),
+    content: mi({ identity: e.name, settings: h, attackSummary: " " }),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Combat.Attack") },
     render: (A, v) => {
-      di(v.element, {
+      pi(v.element, {
         actor: n,
         policyRequest: t,
         buildRequest: y,
@@ -4284,7 +4360,7 @@ async function md(n, e) {
         p(f),
         t
       );
-      const v = await qo(A);
+      const v = await Yo(A);
       v && (A = game.magnusarchives.services.combat.chooseAttackOutcomes(A, v, i));
       for (const H of A)
         await game.magnusarchives.services.combatChat.publishWeaponAttack(
@@ -4294,12 +4370,12 @@ async function md(n, e) {
           ji()
         );
       const E = A[0];
-      E && await ai().requestFreeFromNaturalResult(n, E.execution.result);
+      E && await oi().requestFreeFromNaturalResult(n, E.execution.result);
     } catch (A) {
       ui.notifications.error(A instanceof Error ? A.message : String(A));
     }
 }
-async function Fn(n, e, t) {
+async function xn(n, e, t) {
   if (e === "blockWithShield")
     try {
       const m = await game.magnusarchives.services.shields.normalizeEquipped(n);
@@ -4308,48 +4384,48 @@ async function Fn(n, e, t) {
     } catch (m) {
       return ui.notifications.error(m instanceof Error ? m.message : String(m)), !1;
     }
-  const i = Oe(), a = i.enabledRuleModuleIds ?? [], s = game.magnusarchives.rules.resolveDifficultyPolicy(i.base, a), o = t ? `<div class="roll-dialog-context"><strong>${t.source.name} → ${n.name}</strong><small>${game.i18n.localize("MAGNUSARCHIVES.Combat.HiddenTargetDifficulty")}</small></div>` : li(s.difficultyCeiling, !0), r = game.magnusarchives.services.combat.applicableDefenseSkills(n, e, a)[0], l = ud(n, e), u = (m) => {
-    const h = Po(n, re(m, "skillId"));
+  const i = xe(), a = i.enabledRuleModuleIds ?? [], s = game.magnusarchives.rules.resolveDifficultyPolicy(i.base, a), o = t ? `<div class="roll-dialog-context"><strong>${t.source.name} → ${n.name}</strong><small>${game.i18n.localize("MAGNUSARCHIVES.Combat.HiddenTargetDifficulty")}</small></div>` : di(s.difficultyCeiling, !0), r = game.magnusarchives.services.combat.applicableDefenseSkills(n, e, a)[0], l = Ru(n, e), d = (m) => {
+    const h = Ko(n, re(m, "skillId"));
     return {
       ...h ? { skill: h } : {},
-      skillSteps: xo(m),
-      assets: W(m, "assets"),
-      paidEffort: W(m, "paidEffort"),
-      freeEffort: W(m, "freeEffort"),
-      ...oi(m),
+      skillSteps: Xo(m),
+      assets: _(m, "assets"),
+      paidEffort: _(m, "paidEffort"),
+      freeEffort: _(m, "freeEffort"),
+      ...li(m),
       enabledRuleModuleIds: a
     };
-  }, d = (m) => t ? game.magnusarchives.services.combat.buildDefenseAgainstNpcRequest(
+  }, c = (m) => t ? game.magnusarchives.services.combat.buildDefenseAgainstNpcRequest(
     n,
     t.source,
     e,
-    u(m)
+    d(m)
   ) : game.magnusarchives.services.combat.buildDefenseRequest(n, e, {
-    ...u(m),
-    difficulty: si(m)
+    ...d(m),
+    difficulty: ri(m)
   }), p = `
     ${o}
     <div class="roll-dialog-context roll-dialog-fixed-pool"><strong>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}</strong><span>${game.i18n.localize(`MAGNUSARCHIVES.Pools.${l.pool === "speed" ? "Speed" : "Might"}`)}</span></div>
-    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${zo(n, r?.id)}</select></label>
+    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${Wo(n, r?.id)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.Assets")}<select name="assets">${ye(s.assetLimit)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.EffortToEase")}<select name="paidEffort">${ye(n.system.derived.effort.max)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeEffort")}<input name="freeEffort" type="number" value="0" min="0" step="1"></label>
-    ${ri()}`, y = await foundry.applications.api.DialogV2.input({
+    ${ci()}`, y = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize(`MAGNUSARCHIVES.Combat.Defense.${e}`), resizable: !0 },
     position: { width: 800 },
-    content: ci({
+    content: mi({
       identity: game.i18n.localize(`MAGNUSARCHIVES.Combat.Defense.${e}`),
       settings: p
     }),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Roll.Roll") },
     render: (m, h) => {
-      di(h.element, { actor: n, policyRequest: i, buildRequest: d });
+      pi(h.element, { actor: n, policyRequest: i, buildRequest: c });
     }
   });
   if (!y) return !1;
   try {
-    const m = d(y), h = await game.magnusarchives.services.rolls.execute(n, m, i), A = (t ? await game.magnusarchives.services.combat.resolveDefenseDamage(
+    const m = c(y), h = await game.magnusarchives.services.rolls.execute(n, m, i), A = (t ? await game.magnusarchives.services.combat.resolveDefenseDamage(
       n,
       h.result,
       e,
@@ -4365,14 +4441,14 @@ async function Fn(n, e, t) {
       t?.source ?? null,
       Li(),
       ji()
-    ), await ai().requestFreeFromNaturalResult(n, h.result), !0;
+    ), await oi().requestFreeFromNaturalResult(n, h.result), !0;
   } catch (m) {
     return ui.notifications.error(m instanceof Error ? m.message : String(m)), !1;
   }
 }
-async function pd(n) {
+async function Mu(n) {
   if (!game.user.isGM) return;
-  const e = [...game.user.targets ?? []].map((i) => Fo(i)).filter(
+  const e = [...game.user.targets ?? []].map((i) => jo(i)).filter(
     (i) => i !== null
   ).map((i) => i);
   if (e.length === 0) {
@@ -4393,7 +4469,7 @@ async function pd(n) {
       t
     );
 }
-async function Di(n) {
+async function zi(n) {
   try {
     const e = await game.magnusarchives.services.depletion.roll(n);
     await game.magnusarchives.services.depletionChat.publish(n, e);
@@ -4401,26 +4477,26 @@ async function Di(n) {
     ui.notifications.error(e instanceof Error ? e.message : String(e));
   }
 }
-const Xa = 2, Ya = 1e3;
-function Zt(n) {
+const Za = 2, es = 1e3;
+function ii(n) {
   const e = String(n.die).trim().match(/^d(\d+)$/i), t = Number(e?.[1]);
-  if (!Number.isInteger(t) || t < Xa || t > Ya)
-    throw new Error(`Depletion die must have ${Xa} to ${Ya} sides.`);
+  if (!Number.isInteger(t) || t < Za || t > es)
+    throw new Error(`Depletion die must have ${Za} to ${es} sides.`);
   return t;
 }
-function fd(n) {
-  return `1d${Zt(n)}`;
+function Gu(n) {
+  return `1d${ii(n)}`;
 }
-function un(n) {
-  const e = Zt(n), t = Number(n.threshold);
+function gn(n) {
+  const e = ii(n), t = Number(n.threshold);
   if (!Number.isInteger(t) || t < 1 || t > e)
     throw new Error(`Depletion threshold must be between 1 and ${e}.`);
-  return `${Oo(t)} in 1d${e}`;
+  return `${Jo(t)} in 1d${e}`;
 }
-function Oo(n) {
+function Jo(n) {
   return n === 1 ? "1" : `1-${n}`;
 }
-function gd(n) {
+function Uu(n) {
   const e = [
     ...n.querySelectorAll(".magnusarchives-sheet.magnusarchives-character > .tab[data-tab]")
   ], t = e.find((a) => a.classList.contains("active")), i = [...n.querySelectorAll("details[data-persistent-disclosure]")];
@@ -4432,7 +4508,7 @@ function gd(n) {
     )
   };
 }
-function hd(n, e) {
+function ku(n, e) {
   for (const t of n.querySelectorAll(
     ".magnusarchives-sheet.magnusarchives-character > .tab[data-tab]"
   ))
@@ -4442,7 +4518,7 @@ function hd(n, e) {
     Object.hasOwn(e.disclosures, i) && (t.open = e.disclosures[i] ?? !1);
   }
 }
-function yd(n) {
+function Hu(n) {
   return n.replace(
     /[&<>'"]/g,
     (e) => ({
@@ -4454,7 +4530,7 @@ function yd(n) {
     })[e]
   );
 }
-async function Bo(n, e) {
+async function Qo(n, e) {
   const t = n.system.graph.nodes.find((o) => o.id === e);
   if (!t) throw new Error(`Focus node '${e}' was not found.`);
   if (t.abilityUuid)
@@ -4466,7 +4542,7 @@ async function Bo(n, e) {
       }
     } catch {
     }
-  const i = t.abilitySnapshot.name || t.id, a = yd(i), s = t.abilitySnapshot.description || game.i18n.localize("MAGNUSARCHIVES.Focus.MissingAbility");
+  const i = t.abilitySnapshot.name || t.id, a = Hu(i), s = t.abilitySnapshot.description || game.i18n.localize("MAGNUSARCHIVES.Focus.MissingAbility");
   await foundry.applications.api.DialogV2.input({
     window: { title: i },
     content: `<div class="magnusarchives magnusarchives-dialog magnusarchives-focus-snapshot"><h3>${a}</h3><div>${s}</div></div>`,
@@ -4474,7 +4550,7 @@ async function Bo(n, e) {
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Close") }
   });
 }
-function Ja(n, e) {
+function ts(n, e) {
   return {
     left: n.left - e.left,
     top: n.top - e.top,
@@ -4482,7 +4558,7 @@ function Ja(n, e) {
     height: n.height
   };
 }
-function Sd(n, e) {
+function $u(n, e) {
   const t = {
     x: n.left + n.width / 2,
     y: n.top + n.height / 2
@@ -4497,9 +4573,9 @@ function Sd(n, e) {
       x2: i.x,
       y2: i.y
     };
-  const o = (u) => Math.min(
-    a === 0 ? Number.POSITIVE_INFINITY : u.width / 2 / Math.abs(a),
-    s === 0 ? Number.POSITIVE_INFINITY : u.height / 2 / Math.abs(s)
+  const o = (d) => Math.min(
+    a === 0 ? Number.POSITIVE_INFINITY : d.width / 2 / Math.abs(a),
+    s === 0 ? Number.POSITIVE_INFINITY : d.height / 2 / Math.abs(s)
   ), r = o(n), l = o(e);
   return {
     x1: t.x + a * r,
@@ -4508,7 +4584,7 @@ function Sd(n, e) {
     y2: i.y - s * l
   };
 }
-function Ad(n) {
+function Vu(n) {
   const e = n.querySelector(".focus-tree-canvas"), t = e?.querySelector(".focus-tree-connections");
   if (!e || !t) return;
   const i = e.getBoundingClientRect(), a = i.width, s = i.height;
@@ -4520,16 +4596,16 @@ function Ad(n) {
     l && o.set(l, r);
   }
   for (const r of t.querySelectorAll("line[data-from][data-to]")) {
-    const l = o.get(r.dataset.from ?? ""), u = o.get(r.dataset.to ?? "");
-    if (!l || !u) continue;
-    const d = Sd(
-      Ja(l.getBoundingClientRect(), i),
-      Ja(u.getBoundingClientRect(), i)
+    const l = o.get(r.dataset.from ?? ""), d = o.get(r.dataset.to ?? "");
+    if (!l || !d) continue;
+    const c = $u(
+      ts(l.getBoundingClientRect(), i),
+      ts(d.getBoundingClientRect(), i)
     );
-    r.setAttribute("x1", String(d.x1)), r.setAttribute("y1", String(d.y1)), r.setAttribute("x2", String(d.x2)), r.setAttribute("y2", String(d.y2));
+    r.setAttribute("x1", String(c.x1)), r.setAttribute("y1", String(c.y1)), r.setAttribute("x2", String(c.x2)), r.setAttribute("y2", String(c.y2));
   }
 }
-class Lo {
+class Zo {
   #e = null;
   #t = null;
   #i = [];
@@ -4548,7 +4624,7 @@ class Lo {
   }
   /** Public refresh point for future node movement and editor interactions. */
   refresh() {
-    for (const e of this.#i) Ad(e);
+    for (const e of this.#i) Vu(e);
   }
   scheduleRefresh() {
     this.#t === null && (this.#t = requestAnimationFrame(() => {
@@ -4559,14 +4635,14 @@ class Lo {
     this.#e?.disconnect(), this.#e = null, this.#t !== null && cancelAnimationFrame(this.#t), this.#t = null, this.#i = [];
   }
 }
-function bd(n, e, t, i = 8) {
+function Du(n, e, t, i = 8) {
   const a = n.right + i, s = a + e.width <= t.width - i ? a : n.left - e.width - i;
   return {
     left: Math.max(i, Math.min(s, t.width - e.width - i)),
     top: Math.max(i, Math.min(n.top, t.height - e.height - i))
   };
 }
-class jo {
+class er {
   #e = null;
   #t = null;
   #i = null;
@@ -4605,7 +4681,7 @@ class jo {
     if (!t) return;
     const i = e.ownerDocument.createElement("div");
     i.className = "magnusarchives-system-tooltip", i.id = e.getAttribute("aria-describedby") ?? `magnusarchives-tooltip-${crypto.randomUUID()}`, i.role = "tooltip", i.append(t.content.cloneNode(!0)), e.ownerDocument.body.append(i);
-    const a = e.getBoundingClientRect(), s = i.getBoundingClientRect(), o = e.ownerDocument.defaultView, r = bd(a, s, {
+    const a = e.getBoundingClientRect(), s = i.getBoundingClientRect(), o = e.ownerDocument.defaultView, r = Du(a, s, {
       width: o?.innerWidth ?? e.ownerDocument.documentElement.clientWidth,
       height: o?.innerHeight ?? e.ownerDocument.documentElement.clientHeight
     });
@@ -4618,7 +4694,7 @@ class Mt extends Error {
     super(e.map((t) => t.message).join("; ")), this.name = "FocusGraphValidationError", this.diagnostics = e;
   }
 }
-function wd(n, e) {
+function Fu(n, e) {
   const t = /* @__PURE__ */ new Map();
   for (const r of e) t.set(r, []);
   for (const r of n.connections)
@@ -4628,12 +4704,12 @@ function wd(n, e) {
     if (l !== void 0) return a.length - l > 2;
     if (s.has(r)) return !1;
     i.set(r, a.length), a.push(r);
-    for (const u of t.get(r) ?? []) if (o(u)) return !0;
+    for (const d of t.get(r) ?? []) if (o(d)) return !0;
     return a.pop(), i.delete(r), s.add(r), !1;
   };
   return [...e].some((r) => o(r));
 }
-function Tn(n) {
+function qn(n) {
   const e = [];
   (!Number.isInteger(n.version) || n.version < 1) && e.push({ severity: "error", code: "invalid-version", message: "Focus graph version must be at least 1." });
   const t = /* @__PURE__ */ new Set();
@@ -4687,89 +4763,89 @@ function Tn(n) {
       message: `Focus connection '${s.id}' cannot target itself.`
     });
   }
-  return !e.some((s) => s.severity === "error") && wd(n, t) && e.push({
+  return !e.some((s) => s.severity === "error") && Fu(n, t) && e.push({
     severity: "warning",
     code: "directed-cycle",
     message: "Focus graph contains a directed cycle; evaluation remains direct and deterministic."
   }), e;
 }
-function vd(n) {
-  const e = Tn(n), t = e.filter((i) => i.severity === "error");
+function Tu(n) {
+  const e = qn(n), t = e.filter((i) => i.severity === "error");
   if (t.length > 0) throw new Mt(t);
   return e;
 }
-class ha {
+class ba {
   evaluate(e, t) {
     if (!Number.isInteger(t.tier) || t.tier < 1)
       throw new Error("Character Tier must be an integer of at least 1.");
-    const i = [...vd(e)], a = new Set(e.nodes.map((d) => d.id)), s = new Set(t.ownedNodeIds);
-    for (const d of s)
-      a.has(d) || i.push({
+    const i = [...Tu(e)], a = new Set(e.nodes.map((c) => c.id)), s = new Set(t.ownedNodeIds);
+    for (const c of s)
+      a.has(c) || i.push({
         severity: "warning",
         code: "unknown-owned-node",
-        nodeId: d,
-        message: `Focus progression references unknown node '${d}'.`
+        nodeId: c,
+        message: `Focus progression references unknown node '${c}'.`
       });
     const o = /* @__PURE__ */ new Map();
-    for (const d of e.nodes) o.set(d.id, []);
-    for (const d of e.connections)
-      o.get(d.to).push(d.from);
+    for (const c of e.nodes) o.set(c.id, []);
+    for (const c of e.connections)
+      o.get(c.to).push(c.from);
     const r = new Set(
-      e.nodes.filter((d) => d.tier === 1 && s.has(d.id)).map((d) => d.id)
+      e.nodes.filter((c) => c.tier === 1 && s.has(c.id)).map((c) => c.id)
     );
     let l = !0;
     for (; l; ) {
       l = !1;
-      for (const d of e.connections)
-        r.has(d.from) && s.has(d.to) && !r.has(d.to) && (r.add(d.to), l = !0);
+      for (const c of e.connections)
+        r.has(c.from) && s.has(c.to) && !r.has(c.to) && (r.add(c.to), l = !0);
     }
-    for (const d of e.nodes)
-      d.tier > 1 && s.has(d.id) && !r.has(d.id) && i.push({
+    for (const c of e.nodes)
+      c.tier > 1 && s.has(c.id) && !r.has(c.id) && i.push({
         severity: "warning",
         code: "invalid-owned-progression",
-        nodeId: d.id,
-        message: `Owned node '${d.abilitySnapshot.name || d.id}' is no longer connected to an owned Tier 1 path.`
+        nodeId: c.id,
+        message: `Owned node '${c.abilitySnapshot.name || c.id}' is no longer connected to an owned Tier 1 path.`
       });
-    const u = e.nodes.map((d) => {
-      const p = [...new Set((o.get(d.id) ?? []).filter((y) => r.has(y)))].sort(
+    const d = e.nodes.map((c) => {
+      const p = [...new Set((o.get(c.id) ?? []).filter((y) => r.has(y)))].sort(
         (y, m) => y.localeCompare(m)
       );
-      return s.has(d.id) ? {
-        node: d,
+      return s.has(c.id) ? {
+        node: c,
         state: "owned",
         reason: "owned",
-        requiredTier: d.tier,
+        requiredTier: c.tier,
         reachableFrom: p
-      } : d.tier === 1 ? {
-        node: d,
+      } : c.tier === 1 ? {
+        node: c,
         state: "available",
         reason: "tier-one-choice",
-        requiredTier: d.tier,
+        requiredTier: c.tier,
         reachableFrom: []
-      } : p.length > 0 && d.tier > t.tier ? {
-        node: d,
+      } : p.length > 0 && c.tier > t.tier ? {
+        node: c,
         state: "future",
         reason: "tier-too-low",
-        requiredTier: d.tier,
+        requiredTier: c.tier,
         reachableFrom: p
       } : p.length > 0 ? {
-        node: d,
+        node: c,
         state: "available",
         reason: "connected-from-owned",
-        requiredTier: d.tier,
+        requiredTier: c.tier,
         reachableFrom: p
       } : {
-        node: d,
+        node: c,
         state: "locked",
         reason: "no-owned-prerequisite",
-        requiredTier: d.tier,
+        requiredTier: c.tier,
         reachableFrom: []
       };
-    }).sort((d, p) => d.node.tier - p.node.tier || d.node.id.localeCompare(p.node.id));
+    }).sort((c, p) => c.node.tier - p.node.tier || c.node.id.localeCompare(p.node.id));
     return {
       characterTier: t.tier,
-      ownedNodeIds: [...s].sort((d, p) => d.localeCompare(p)),
-      nodes: u,
+      ownedNodeIds: [...s].sort((c, p) => c.localeCompare(p)),
+      nodes: d,
       diagnostics: i
     };
   }
@@ -4787,46 +4863,46 @@ class ha {
     return this.evaluate(e, { tier: t, ownedNodeIds: i }).diagnostics.filter((a) => a.code === "invalid-owned-progression" && a.nodeId).map((a) => a.nodeId);
   }
 }
-class We extends Error {
+class _e extends Error {
   constructor() {
     super("Grant conflict resolution was cancelled."), this.name = "GrantConflictCancelledError";
   }
 }
-function Wo(n, e) {
+function tr(n, e) {
   return `${n}:${String(e ?? "").trim().toLocaleLowerCase().replace(/\s+/g, " ")}`;
 }
 function Ge(n, e, t = "") {
-  return { type: n, contentUuid: t, contentKey: Wo(n, e) };
+  return { type: n, contentUuid: t, contentKey: tr(n, e) };
 }
-function Cd(n) {
+function zu(n) {
   if (n.type !== "ability" && n.type !== "skill") return null;
   const e = n.system.grantedBy ?? {};
   return {
     type: n.type,
     contentUuid: String(e.contentUuid ?? ""),
-    contentKey: String(e.contentKey || Wo(n.type, n.name))
+    contentKey: String(e.contentKey || tr(n.type, n.name))
   };
 }
-function Ed(n, e) {
+function Pu(n, e) {
   return n.type !== e.type ? !1 : n.contentUuid && e.contentUuid ? n.contentUuid === e.contentUuid : n.contentKey === e.contentKey;
 }
-function _o(n, e) {
-  return !!Wi(n, e);
+function ir(n, e) {
+  return !!Yi(n, e);
 }
-function Wi(n, e) {
+function Yi(n, e) {
   return [...n].find((t) => {
-    const i = Cd(t);
-    return i ? Ed(i, e) : !1;
+    const i = zu(t);
+    return i ? Pu(i, e) : !1;
   }) ?? null;
 }
-class ue extends Error {
+class de extends Error {
   code;
   dependentNodeIds;
   constructor(e, t, i = []) {
     super(t), this.name = "FocusAcquisitionError", this.code = e, this.dependentNodeIds = i;
   }
 }
-const Id = async (n) => {
+const Ou = async (n) => {
   if (!n) return null;
   try {
     const e = await fromUuid(n);
@@ -4837,13 +4913,13 @@ const Id = async (n) => {
     return null;
   }
 };
-function Si(n, e) {
+function Ai(n, e) {
   return n.focusUuid === e.uuid || n.focusUuid === e.id;
 }
-function Qa(n, e, t) {
+function is(n, e, t) {
   return n.type === "ability" && n.system.sourceFocusUuid === e && n.system.sourceNodeId === t;
 }
-function mn(n, e) {
+function hn(n, e) {
   const t = `${n}\0${e}`;
   let i = 2166136261, a = 2654435769;
   for (let s = 0; s < t.length; s += 1) {
@@ -4852,19 +4928,19 @@ function mn(n, e) {
   }
   return `${i.toString(16).padStart(8, "0")}${a.toString(16).padStart(8, "0")}`;
 }
-class Rd {
+class xu {
   #e;
   #t;
   #i;
   #n = /* @__PURE__ */ new Map();
-  constructor(e = new ha(), t = Id, i = Date.now) {
+  constructor(e = new ba(), t = Ou, i = Date.now) {
     this.#e = e, this.#t = t, this.#i = i;
   }
   missingOwnedNodeIds(e, t, i) {
     const a = [...e.items];
     return new Set(
       i.ownedNodeIds.filter(
-        (s) => !a.some((o) => Qa(o, t.uuid, s))
+        (s) => !a.some((o) => is(o, t.uuid, s))
       )
     );
   }
@@ -4887,13 +4963,13 @@ class Rd {
   }
   /** GM repair/import action. It intentionally bypasses both eligibility and choices. */
   async markOwnedWithGmOverride(e, t, i) {
-    return this.#w(this.#S(e), () => this.#l(e, t, i));
+    return this.#w(this.#S(e), () => this.#s(e, t, i));
   }
   async undo(e, t, i, a = {}) {
     return this.#w(this.#S(e), () => this.#r(e, t, i, a));
   }
   hasEmbeddedAbility(e, t, i) {
-    return !!this.#d(e, t, i);
+    return !!this.#u(e, t, i);
   }
   async restoreAbility(e, t, i) {
     return this.#w(this.#S(e), () => this.#c(e, t, i));
@@ -4903,30 +4979,30 @@ class Rd {
     const r = this.#h(t, i), l = this.#p(e, t);
     if (l.ownedNodeIds.includes(i))
       return { status: "already-owned", abilityCreated: !1 };
-    let u;
+    let d;
     try {
-      u = this.#e.evaluateProgress(t.system.graph, L(e.system), l).nodes.find((A) => A.node.id === i);
+      d = this.#e.evaluateProgress(t.system.graph, L(e.system), l).nodes.find((A) => A.node.id === i);
     } catch (A) {
       if (!(A instanceof Mt)) throw A;
     }
-    const d = e.system.advancement.pendingFocusChoices.find(
+    const c = e.system.advancement.pendingFocusChoices.find(
       (A) => A.focusUuid === "" || A.focusUuid === t.uuid || A.focusUuid === t.id
-    ), p = s && !a && u?.state === "available" && !!d;
+    ), p = s && !a && d?.state === "available" && !!c;
     let y = !1, m = !1, h = null;
-    if (!this.#d(e, t.uuid, i)) {
+    if (!this.#u(e, t.uuid, i)) {
       const A = await this.#o(t, r);
-      if (!this.#d(e, t.uuid, i)) {
+      if (!this.#u(e, t.uuid, i)) {
         const v = this.#A(e, t, r, A);
         if (v) {
           if (!o)
-            throw new ue(
+            throw new de(
               "duplicate-grant",
               `Focus node '${i}' grants an Ability already present on this Character; choose a replacement with the GM.`
             );
           const E = await o(v);
-          if (E.action === "cancel") throw new We();
+          if (E.action === "cancel") throw new _e();
           if (E.action !== "gmOverride")
-            throw new ue(
+            throw new de(
               "duplicate-grant",
               "A Focus node cannot be replaced by an arbitrary Ability. Choose another valid node or use an explicit GM Override."
             );
@@ -4937,15 +5013,15 @@ class Rd {
     }
     if (!this.#p(e, t).ownedNodeIds.includes(i)) {
       const A = e.system.focusProgress.map(
-        (v) => Si(v, t) ? {
+        (v) => Ai(v, t) ? {
           ...v,
           ownedNodeIds: [...v.ownedNodeIds, i],
           acquisitions: [
             ...v.acquisitions ?? [],
-            this.#u(
+            this.#d(
               i,
               a || m ? "gmOverride" : p ? "choice" : "manualOverride",
-              p ? d : null
+              p ? c : null
             )
           ]
         } : { ...v, ownedNodeIds: [...v.ownedNodeIds], acquisitions: [...v.acquisitions ?? []] }
@@ -4953,9 +5029,9 @@ class Rd {
       try {
         await e.update({
           "system.focusProgress": A,
-          ...p && !m && d ? {
+          ...p && !m && c ? {
             "system.advancement.pendingFocusChoices": e.system.advancement.pendingFocusChoices.filter(
-              (v) => v.id !== d.id
+              (v) => v.id !== c.id
             )
           } : {}
         });
@@ -4965,21 +5041,21 @@ class Rd {
     }
     return { status: "acquired", abilityCreated: y };
   }
-  async #l(e, t, i) {
+  async #s(e, t, i) {
     this.#m(e);
     const a = this.#h(t, i);
     if (this.#p(e, t).ownedNodeIds.includes(i))
       return { status: "already-owned", abilityCreated: !1 };
     let o = null;
-    if (!this.#d(e, t.uuid, i)) {
+    if (!this.#u(e, t.uuid, i)) {
       const l = await this.#o(t, a);
-      this.#d(e, t.uuid, i) || (o = await this.#f(e, t, i, l));
+      this.#u(e, t.uuid, i) || (o = await this.#f(e, t, i, l));
     }
     const r = e.system.focusProgress.map(
-      (l) => Si(l, t) ? {
+      (l) => Ai(l, t) ? {
         ...l,
         ownedNodeIds: [...l.ownedNodeIds, i],
-        acquisitions: [...l.acquisitions ?? [], this.#u(i, "gmManual", null)]
+        acquisitions: [...l.acquisitions ?? [], this.#d(i, "gmManual", null)]
       } : { ...l, ownedNodeIds: [...l.ownedNodeIds], acquisitions: [...l.acquisitions ?? []] }
     );
     try {
@@ -4993,21 +5069,21 @@ class Rd {
     this.#m(e), this.#h(t, i);
     const s = this.#p(e, t);
     if (!s.ownedNodeIds.includes(i))
-      throw new ue("undo-not-owned", `Focus node '${i}' is not owned.`);
-    const o = s.ownedNodeIds.filter((f) => f !== i), r = new Set(this.#s(t, L(e.system), s.ownedNodeIds)), l = this.#s(t, L(e.system), o), u = l.filter((f) => !r.has(f));
-    if (u.length > 0 && !a.force)
-      throw new ue(
+      throw new de("undo-not-owned", `Focus node '${i}' is not owned.`);
+    const o = s.ownedNodeIds.filter((f) => f !== i), r = new Set(this.#l(t, L(e.system), s.ownedNodeIds)), l = this.#l(t, L(e.system), o), d = l.filter((f) => !r.has(f));
+    if (d.length > 0 && !a.force)
+      throw new de(
         "undo-dependent-nodes",
-        `Undo would invalidate acquired descendant nodes: ${u.join(", ")}.`,
-        u
+        `Undo would invalidate acquired descendant nodes: ${d.join(", ")}.`,
+        d
       );
-    const d = (s.acquisitions ?? []).find((f) => f.nodeId === i), p = d && d.choiceSource !== "none" && d.choiceId ? {
-      id: d.choiceId,
-      source: d.choiceSource,
-      grantTier: d.choiceGrantTier,
-      focusUuid: d.choiceFocusUuid
+    const c = (s.acquisitions ?? []).find((f) => f.nodeId === i), p = c && c.choiceSource !== "none" && c.choiceId ? {
+      id: c.choiceId,
+      source: c.choiceSource,
+      grantTier: c.choiceGrantTier,
+      focusUuid: c.choiceFocusUuid
     } : null, y = e.system.focusProgress.map(
-      (f) => Si(f, t) ? {
+      (f) => Ai(f, t) ? {
         ...f,
         ownedNodeIds: o,
         acquisitions: (f.acquisitions ?? []).filter((A) => A.nodeId !== i)
@@ -5019,12 +5095,12 @@ class Rd {
     });
     let h = !1;
     if (a.deleteAbility) {
-      const f = this.#d(e, t.uuid, i);
+      const f = this.#u(e, t.uuid, i);
       f?.delete && (await f.delete(), h = !0);
     }
     return { choiceRestored: p, abilityDeleted: h, invalidOwnedNodeIds: l };
   }
-  #s(e, t, i) {
+  #l(e, t, i) {
     try {
       return this.#e.invalidOwnedNodeIds(e.system.graph, t, i);
     } catch (a) {
@@ -5036,14 +5112,14 @@ class Rd {
     this.#m(e);
     const a = this.#h(t, i);
     if (!this.#p(e, t).ownedNodeIds.includes(i))
-      throw new ue(
+      throw new de(
         "restore-not-owned",
         `Focus node '${i}' is not owned and cannot be restored.`
       );
-    if (this.#d(e, t.uuid, i))
+    if (this.#u(e, t.uuid, i))
       return { status: "already-present", abilityCreated: !1 };
     const o = await this.#o(t, a);
-    if (this.#d(e, t.uuid, i))
+    if (this.#u(e, t.uuid, i))
       return { status: "already-present", abilityCreated: !1 };
     const r = !!await this.#f(e, t, i, o);
     return {
@@ -5056,7 +5132,7 @@ class Rd {
     if (i?.type === "ability" && i.name.trim()) {
       const s = i.toObject?.() ?? {}, o = s.system && typeof s.system == "object" ? s.system : i.system;
       return {
-        _id: mn(e.uuid, t.id),
+        _id: hn(e.uuid, t.id),
         name: i.name,
         type: "ability",
         ...typeof i.img == "string" ? { img: i.img } : {},
@@ -5078,12 +5154,12 @@ class Rd {
     }
     const a = t.abilitySnapshot.name.trim();
     if (!a)
-      throw new ue(
+      throw new de(
         "ability-data-unavailable",
         `Focus node '${t.id}' has neither a valid source Ability nor a usable snapshot.`
       );
     return {
-      _id: mn(e.uuid, t.id),
+      _id: hn(e.uuid, t.id),
       name: a,
       type: "ability",
       system: {
@@ -5103,10 +5179,10 @@ class Rd {
       }
     };
   }
-  #d(e, t, i) {
-    return [...e.items].find((a) => Qa(a, t, i)) ?? null;
-  }
   #u(e, t, i) {
+    return [...e.items].find((a) => is(a, t, i)) ?? null;
+  }
+  #d(e, t, i) {
     return {
       nodeId: e,
       mode: t,
@@ -5122,12 +5198,12 @@ class Rd {
       "ability",
       String(a.name ?? i.abilitySnapshot.name),
       String(o.contentUuid ?? i.abilityUuid)
-    ), l = Wi(e.items, r);
+    ), l = Yi(e.items, r);
     if (!l) return null;
-    const d = (l.system ?? {}).grantedBy ?? {}, p = Ge(
+    const c = (l.system ?? {}).grantedBy ?? {}, p = Ge(
       "ability",
       l.name ?? "",
-      String(d.contentUuid ?? "")
+      String(c.contentUuid ?? "")
     );
     return {
       id: `${t.uuid}:${i.id}`,
@@ -5140,11 +5216,11 @@ class Rd {
         name: String(l.name ?? ""),
         type: "ability",
         rank: "",
-        contentUuid: String(d.contentUuid ?? p.contentUuid),
-        contentKey: String(d.contentKey ?? p.contentKey)
+        contentUuid: String(c.contentUuid ?? p.contentUuid),
+        contentKey: String(c.contentKey ?? p.contentKey)
       },
       proposed: {
-        id: mn(t.uuid, i.id),
+        id: hn(t.uuid, i.id),
         name: String(a.name ?? i.abilitySnapshot.name),
         type: "ability",
         rank: "",
@@ -5160,33 +5236,33 @@ class Rd {
   }
   async #f(e, t, i, a) {
     const o = (a.system ?? {}).grantedBy ?? {};
-    if (_o(e.items, {
+    if (ir(e.items, {
       type: "ability",
       contentUuid: String(o.contentUuid ?? ""),
       contentKey: String(
         o.contentKey ?? `ability:${String(a.name ?? "").trim().toLocaleLowerCase()}`
       )
     }))
-      throw new ue(
+      throw new de(
         "duplicate-grant",
         `Focus node '${i}' grants an Ability already present on this Character; choose a replacement with the GM.`
       );
     try {
       return (await e.createEmbeddedDocuments("Item", [a], { keepId: !0 }))[0] ?? null;
     } catch (r) {
-      if (this.#d(e, t.uuid, i)) return null;
+      if (this.#u(e, t.uuid, i)) return null;
       throw r;
     }
   }
   #p(e, t) {
-    const i = e.system.focusProgress.filter((a) => Si(a, t));
+    const i = e.system.focusProgress.filter((a) => Ai(a, t));
     if (i.length === 0)
-      throw new ue(
+      throw new de(
         "progress-missing",
         `Character has no progression entry for Focus '${t.uuid}'.`
       );
     if (i.length > 1)
-      throw new ue(
+      throw new de(
         "progress-duplicated",
         `Character has duplicate progression entries for Focus '${t.uuid}'.`
       );
@@ -5195,12 +5271,12 @@ class Rd {
   #h(e, t) {
     const i = e.system.graph.nodes.find((a) => a.id === t);
     if (!i)
-      throw new ue("node-not-found", `Focus node '${t}' was not found.`);
+      throw new de("node-not-found", `Focus node '${t}' was not found.`);
     return i;
   }
   #m(e) {
     if (e.type !== "character")
-      throw new ue("not-character", "Focus acquisition requires a Character.");
+      throw new de("not-character", "Focus acquisition requires a Character.");
   }
   #S(e) {
     return e.uuid;
@@ -5222,7 +5298,7 @@ class K extends Error {
   }
   code;
 }
-const Nd = async (n) => {
+const qu = async (n) => {
   try {
     const e = await fromUuid(n);
     if (!e || typeof e != "object" || !("type" in e)) return null;
@@ -5231,29 +5307,29 @@ const Nd = async (n) => {
   } catch {
     return null;
   }
-}, Md = () => globalThis.crypto?.randomUUID?.() ?? `adv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-function Gd(n) {
+}, Bu = () => globalThis.crypto?.randomUUID?.() ?? `adv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+function Lu(n) {
   return n.system.category === "attack" || n.system.category === "defense" || n.system.contexts.some(
     (e) => e === "attack" || e.startsWith("attack.") || e === "defense" || e.startsWith("defense.")
   );
 }
-function Ud(n) {
+function ju(n) {
   return n === "inability" ? "untrained" : n === "untrained" ? "trained" : n === "trained" ? "specialized" : null;
 }
-function Za(n) {
+function ns(n) {
   return [...new Set(n)];
 }
-class kd {
+class _u {
   #e;
   #t;
   #i;
   #n;
   #a = /* @__PURE__ */ new Map();
-  constructor(e, t = Md, i = Date.now, a = Nd) {
+  constructor(e, t = Bu, i = Date.now, a = qu) {
     this.#e = e, this.#t = t, this.#i = i, this.#n = a;
   }
   policy(e = []) {
-    return this.#e.resolveAdvancementPolicy(no, e);
+    return this.#e.resolveAdvancementPolicy(yo, e);
   }
   view(e, t = []) {
     const i = this.policy(t), a = e.system.advancement.purchases, s = a.length >= i.purchasesPerTier;
@@ -5262,8 +5338,8 @@ class kd {
       purchasedCount: a.length,
       remainingCount: Math.max(0, i.purchasesPerTier - a.length),
       canAdvanceTier: a.length === i.purchasesPerTier,
-      options: Qn.map((o) => {
-        const r = a.some((u) => u.kind === o), l = o === "extraEffort" ? this.#o(e) < i.effortMaximum : !0;
+      options: na.map((o) => {
+        const r = a.some((d) => d.kind === o), l = o === "extraEffort" ? this.#o(e) < i.effortMaximum : !0;
         return { kind: o, purchased: r, available: !s && !r && l };
       }),
       other: {
@@ -5282,7 +5358,7 @@ class kd {
     };
   }
   async completeProgressionGuidance(e) {
-    return this.#u(e, async () => {
+    return this.#d(e, async () => {
       this.#c(e);
       const t = new Set(e.system.advancement.guidanceCompletedTiers ?? []);
       t.add(L(e.system)), await e.update({
@@ -5291,7 +5367,7 @@ class kd {
     });
   }
   async resetProgressionGuidance(e) {
-    return this.#u(e, async () => {
+    return this.#d(e, async () => {
       this.#c(e), await e.update({
         "system.advancement.guidanceCompletedTiers": (e.system.advancement.guidanceCompletedTiers ?? []).filter(
           (t) => t !== L(e.system)
@@ -5302,7 +5378,7 @@ class kd {
   skillTrainingOptions(e, t = []) {
     const i = this.policy(t);
     return [...e.items].filter((a) => a.type === "skill" && ie.includes(a.system.rank)).map((a) => {
-      const s = Ud(a.system.rank), o = s === "trained" ? i.attackDefenseTrainingTier : s === "specialized" ? i.attackDefenseSpecializationTier : 0, r = !!(s && Gd(a) && L(e.system) < o);
+      const s = ju(a.system.rank), o = s === "trained" ? i.attackDefenseTrainingTier : s === "specialized" ? i.attackDefenseSpecializationTier : 0, r = !!(s && Lu(a) && L(e.system) < o);
       return {
         id: a.id,
         name: a.name,
@@ -5315,18 +5391,18 @@ class kd {
     }).sort((a, s) => a.name.localeCompare(s.name));
   }
   async purchase(e, t, i = []) {
-    return this.#u(e, () => this.#l(e, t, i, !1));
+    return this.#d(e, () => this.#s(e, t, i, !1));
   }
   /** Explicit integration point for GM tooling; Core slot and benefit validation still applies. */
   async purchaseWithGmOverride(e, t, i = []) {
-    return this.#u(e, () => this.#l(e, t, i, !0));
+    return this.#d(e, () => this.#s(e, t, i, !0));
   }
   /**
    * Reopens an Advancement slot without attempting to reverse any benefit or payment.
    * Only the exact, uniquely identified current-cycle purchase record is removed.
    */
   async undoPurchase(e, t) {
-    return this.#u(e, async () => {
+    return this.#d(e, async () => {
       this.#c(e);
       const i = typeof t == "string" ? t.trim() : "", a = e.system.advancement.purchases, s = i ? a.filter((r) => r.id === i) : [];
       if (s.length !== 1)
@@ -5343,12 +5419,12 @@ class kd {
     });
   }
   async advanceTier(e, t = []) {
-    return this.#u(e, async () => {
+    return this.#d(e, async () => {
       this.#c(e);
       const i = this.policy(t);
       if (e.system.advancement.purchases.length !== i.purchasesPerTier)
         throw new K("tier-not-ready", "Four Advancements are required before advancing Tier.");
-      const a = fi(e.system, "tier", 1), s = a.value, o = {
+      const a = gi(e.system, "tier", 1), s = a.value, o = {
         id: this.#t(),
         source: "newTier",
         grantTier: s,
@@ -5369,7 +5445,7 @@ class kd {
       }), { tier: s, focusChoice: o, genreChoice: r };
     });
   }
-  async #l(e, t, i, a) {
+  async #s(e, t, i, a) {
     this.#c(e);
     const s = this.policy(i), o = e.system.advancement.purchases;
     if (o.length >= s.purchasesPerTier)
@@ -5382,34 +5458,34 @@ class kd {
     const r = a ? 0 : s.xpCost;
     if (e.system.xp < r)
       throw new K("insufficient-xp", "This Character does not have enough XP.");
-    const l = L(e.system), u = {};
-    let d = null, p = null, y;
+    const l = L(e.system), d = {};
+    let c = null, p = null, y;
     if (t.kind === "increaseCapabilities") {
       const h = Object.values(t.allocation);
       if (h.some((f) => !Number.isInteger(f) || f < 0) || h.reduce((f, A) => f + A, 0) !== s.capabilityPoints)
         throw new K("invalid-allocation", "Pool allocation must distribute exactly four points.");
       for (const f of ["might", "speed", "intellect"]) {
-        const A = t.allocation[f], v = fi(
+        const A = t.allocation[f], v = gi(
           e.system,
           `${f}Max`,
           A
         );
-        u[v.path] = v.value;
+        d[v.path] = v.value;
         const E = v.overrideActive ? v.value : e.system.derived.pools[f].max + A;
-        u[`system.stats.${f}.value`] = Math.min(e.system.stats[f].value + A, E);
+        d[`system.stats.${f}.value`] = Math.min(e.system.stats[f].value + A, E);
       }
     } else if (t.kind === "moveTowardPerfection") {
-      const h = fi(
+      const h = gi(
         e.system,
         `${t.pool}Edge`,
         1
       );
-      u[h.path] = h.value;
+      d[h.path] = h.value;
     } else if (t.kind === "extraEffort") {
       if (this.#o(e) >= s.effortMaximum)
         throw new K("effort-maximum", "Core Effort is already at its maximum.");
-      const h = fi(e.system, "effort", 1);
-      u[h.path] = h.value;
+      const h = gi(e.system, "effort", 1);
+      d[h.path] = h.value;
     } else if (t.kind === "skillTraining")
       if (t.mode === "improve") {
         const h = this.skillTrainingOptions(e, i).find(
@@ -5420,14 +5496,14 @@ class kd {
           throw new K("skill-maximum", "This Skill cannot be improved by Core Advancement.");
         if (h.reason === "tier")
           throw new K("skill-tier", "Attack and defense training is not available at this Tier.");
-        d = { skill: f, rank: f.system.rank }, y = h.nextRank;
+        c = { skill: f, rank: f.system.rank }, y = h.nextRank;
       } else {
         const h = await this.#r(e, t, s);
         if (p = (await e.createEmbeddedDocuments("Item", [h]))[0] ?? null, !p) throw new Error("Foundry did not create the learned Skill Item.");
         y = "trained";
       }
     else
-      this.#s(e, t.otherKind, s, u);
+      this.#l(e, t.otherKind, s, d);
     const m = {
       id: this.#t(),
       kind: t.kind,
@@ -5436,14 +5512,14 @@ class kd {
       xpCost: r,
       timestamp: this.#i()
     };
-    Object.assign(u, {
+    Object.assign(d, {
       "system.xp": e.system.xp - r,
       "system.advancement.purchases": [...o, m]
-    }), d && y && await d.skill.update({ "system.rank": y });
+    }), c && y && await c.skill.update({ "system.rank": y });
     try {
-      await e.update(u);
+      await e.update(d);
     } catch (h) {
-      throw d && await d.skill.update({ "system.rank": d.rank }), p?.delete && await p.delete(), h;
+      throw c && await c.skill.update({ "system.rank": c.rank }), p?.delete && await p.delete(), h;
     }
     return { ...y ? { skillRank: y } : {}, record: m };
   }
@@ -5454,13 +5530,13 @@ class kd {
     const s = a?.name.trim() || t.customName?.trim() || "";
     if (!s) throw new K("skill-not-found", "A new custom Skill requires a name.");
     if ([...e.items].some(
-      (d) => d.type === "skill" && (d.name.trim().toLocaleLowerCase() === s.toLocaleLowerCase() || !!(a?.uuid && d.system.acquisition?.grantedByUuid === a.uuid))
+      (c) => c.type === "skill" && (c.name.trim().toLocaleLowerCase() === s.toLocaleLowerCase() || !!(a?.uuid && c.system.acquisition?.grantedByUuid === a.uuid))
     ))
       throw new K("duplicate-skill", "This Character already owns that Skill.");
-    const r = a?.system.category ?? t.customCategory ?? "general", l = a?.system.contexts ?? (r === "general" ? [] : [r]), u = r === "attack" || r === "defense" || l.some(
-      (d) => d === "attack" || d.startsWith("attack.") || d === "defense" || d.startsWith("defense.")
+    const r = a?.system.category ?? t.customCategory ?? "general", l = a?.system.contexts ?? (r === "general" ? [] : [r]), d = r === "attack" || r === "defense" || l.some(
+      (c) => c === "attack" || c.startsWith("attack.") || c === "defense" || c.startsWith("defense.")
     );
-    if (u && L(e.system) < i.attackDefenseTrainingTier)
+    if (d && L(e.system) < i.attackDefenseTrainingTier)
       throw new K("skill-tier", "Attack and defense training is not available at this Tier.");
     return {
       name: s,
@@ -5472,14 +5548,14 @@ class kd {
         contexts: l,
         acquisition: {
           ...a?.system.acquisition ?? {},
-          minimumTier: u ? i.attackDefenseTrainingTier : 1,
+          minimumTier: d ? i.attackDefenseTrainingTier : 1,
           grantedByUuid: a?.uuid ?? "",
           notes: ""
         }
       }
     };
   }
-  #s(e, t, i, a) {
+  #l(e, t, i, a) {
     if (t === "recovery")
       a["system.recovery.bonus"] = e.system.recovery.bonus + i.recoveryBonus;
     else if (t === "focus") {
@@ -5491,12 +5567,12 @@ class kd {
       };
       a["system.advancement.pendingFocusChoices"] = [...e.system.advancement.pendingFocusChoices, s];
     } else if (t === "armor")
-      a["system.proficiencies.armorCategories"] = Za([
+      a["system.proficiencies.armorCategories"] = ns([
         ...e.system.proficiencies.armorCategories,
         ...je
       ]);
     else if (t === "weapons")
-      a["system.proficiencies.weaponCategories"] = Za([
+      a["system.proficiencies.weaponCategories"] = ns([
         ...e.system.proficiencies.weaponCategories,
         ...Le
       ]);
@@ -5518,11 +5594,11 @@ class kd {
   #o(e) {
     return e.system.derived.effort?.max ?? St(e.system.stats.effortBase, e.system.overrides?.effort);
   }
-  #d(e) {
+  #u(e) {
     return e.uuid ?? e.id;
   }
-  async #u(e, t) {
-    const i = this.#d(e), s = (this.#a.get(i) ?? Promise.resolve()).catch(() => {
+  async #d(e, t) {
+    const i = this.#u(e), s = (this.#a.get(i) ?? Promise.resolve()).catch(() => {
     }).then(t);
     this.#a.set(i, s);
     try {
@@ -5532,7 +5608,7 @@ class kd {
     }
   }
 }
-function Ai(n) {
+function bi(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -5544,7 +5620,7 @@ function Ai(n) {
     })[e]
   );
 }
-const Hd = {
+const Wu = {
   "not-character": "MAGNUSARCHIVES.Advancement.Errors.NotCharacter",
   "cycle-complete": "MAGNUSARCHIVES.Advancement.Errors.CycleComplete",
   "already-purchased": "MAGNUSARCHIVES.Advancement.Errors.AlreadyPurchased",
@@ -5561,13 +5637,13 @@ const Hd = {
   "purchase-not-found": "MAGNUSARCHIVES.Advancement.Errors.PurchaseNotFound",
   "purchase-not-current": "MAGNUSARCHIVES.Advancement.Errors.PurchaseNotCurrent"
 };
-function Ze(n, e) {
+function et(n, e) {
   return String(n[e] ?? "");
 }
-function pn(n, e) {
+function yn(n, e) {
   return Number(n[e] ?? 0);
 }
-function $d() {
+function Ku() {
   return ["might", "speed", "intellect"].map(
     (n) => `<option value="${n}">${game.i18n.localize(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`)}</option>`
   ).join("");
@@ -5580,10 +5656,10 @@ async function ft(n, e) {
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Advancement.Purchase") }
   });
 }
-function ya(n) {
-  n instanceof K ? ui.notifications.error(game.i18n.localize(Hd[n.code])) : (console.error(n), ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Advancement.Errors.Unexpected")));
+function wa(n) {
+  n instanceof K ? ui.notifications.error(game.i18n.localize(Wu[n.code])) : (console.error(n), ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Advancement.Errors.Unexpected")));
 }
-async function Vd(n, e) {
+async function Xu(n, e) {
   const t = game.i18n.localize(`MAGNUSARCHIVES.Advancement.Option.${e}`);
   if (e === "increaseCapabilities") {
     const i = await ft(
@@ -5597,18 +5673,18 @@ async function Vd(n, e) {
     return i ? {
       kind: e,
       allocation: {
-        might: pn(i, "might"),
-        speed: pn(i, "speed"),
-        intellect: pn(i, "intellect")
+        might: yn(i, "might"),
+        speed: yn(i, "speed"),
+        intellect: yn(i, "intellect")
       }
     } : null;
   }
   if (e === "moveTowardPerfection") {
     const i = await ft(
       t,
-      `<label>${game.i18n.localize("MAGNUSARCHIVES.Advancement.ChoosePool")}<select name="pool">${$d()}</select></label>`
+      `<label>${game.i18n.localize("MAGNUSARCHIVES.Advancement.ChoosePool")}<select name="pool">${Ku()}</select></label>`
     );
-    return i ? { kind: e, pool: Ze(i, "pool") } : null;
+    return i ? { kind: e, pool: et(i, "pool") } : null;
   }
   if (e === "skillTraining") {
     const i = await ft(
@@ -5619,13 +5695,13 @@ async function Vd(n, e) {
     </select></label>`
     );
     if (!i) return null;
-    if (Ze(i, "mode") === "learn") {
-      const r = [...game.items].filter((d) => d.type === "skill").sort((d, p) => d.name.localeCompare(p.name)), l = await ft(
+    if (et(i, "mode") === "learn") {
+      const r = [...game.items].filter((c) => c.type === "skill").sort((c, p) => c.name.localeCompare(p.name)), l = await ft(
         t,
         `
         <label>${game.i18n.localize("MAGNUSARCHIVES.Advancement.SkillSource")}<select name="sourceUuid">
           <option value="custom">${game.i18n.localize("MAGNUSARCHIVES.Advancement.CustomSkill")}</option>
-          ${r.map((d) => `<option value="${Ai(d.uuid)}">${Ai(d.name)}</option>`).join("")}
+          ${r.map((c) => `<option value="${bi(c.uuid)}">${bi(c.name)}</option>`).join("")}
         </select></label>
         <label>${game.i18n.localize("MAGNUSARCHIVES.Advancement.CustomSkillName")}<input name="customName" type="text"></label>
         <label>${game.i18n.localize("MAGNUSARCHIVES.Skill.Category")}<select name="customCategory">
@@ -5635,13 +5711,13 @@ async function Vd(n, e) {
         </select></label>`
       );
       if (!l) return null;
-      const u = Ze(l, "sourceUuid");
-      return u === "custom" ? {
+      const d = et(l, "sourceUuid");
+      return d === "custom" ? {
         kind: e,
         mode: "learn",
-        customName: Ze(l, "customName"),
-        customCategory: Ze(l, "customCategory")
-      } : { kind: e, mode: "learn", sourceUuid: u };
+        customName: et(l, "customName"),
+        customCategory: et(l, "customCategory")
+      } : { kind: e, mode: "learn", sourceUuid: d };
     }
     const s = game.magnusarchives.services.advancement.skillTrainingOptions(n, rt()).filter((r) => r.eligible);
     if (s.length === 0)
@@ -5649,13 +5725,13 @@ async function Vd(n, e) {
     const o = await ft(
       t,
       `<label>${game.i18n.localize("MAGNUSARCHIVES.Advancement.ChooseSkill")}<select name="skillId">${s.map(
-        (r) => `<option value="${Ai(r.id)}">${Ai(r.name)} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${r.currentRank}`)} → ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${r.nextRank}`)}</option>`
+        (r) => `<option value="${bi(r.id)}">${bi(r.name)} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${r.currentRank}`)} → ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${r.nextRank}`)}</option>`
       ).join("")}</select></label>`
     );
-    return o ? { kind: e, mode: "improve", skillId: Ze(o, "skillId") } : null;
+    return o ? { kind: e, mode: "improve", skillId: et(o, "skillId") } : null;
   }
   if (e === "other") {
-    const i = to.filter(
+    const i = go.filter(
       (s) => s !== "genre" || L(n.system) >= 3
     ), a = await ft(
       t,
@@ -5663,20 +5739,20 @@ async function Vd(n, e) {
         (s) => `<option value="${s}">${game.i18n.localize(`MAGNUSARCHIVES.Advancement.Other.${s}`)}</option>`
       ).join("")}</select></label>`
     );
-    return a ? { kind: e, otherKind: Ze(a, "otherKind") } : null;
+    return a ? { kind: e, otherKind: et(a, "otherKind") } : null;
   }
   return { kind: e };
 }
-async function Dd(n, e) {
-  const t = await Vd(n, e);
+async function Yu(n, e) {
+  const t = await Xu(n, e);
   if (t)
     try {
       await game.magnusarchives.services.advancement.purchase(n, t, rt()), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Advancement.PurchasedNotice"));
     } catch (i) {
-      ya(i);
+      wa(i);
     }
 }
-async function Fd(n, e) {
+async function Ju(n, e) {
   if (!await foundry.applications.api.DialogV2.wait({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Advancement.Undo.Title") },
     content: `<div class="magnusarchives magnusarchives-dialog advancement-undo-dialog">
@@ -5706,15 +5782,15 @@ async function Fd(n, e) {
   try {
     return await game.magnusarchives.services.advancement.undoPurchase(n, e), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Advancement.Undo.Success")), !0;
   } catch (i) {
-    return ya(i), !1;
+    return wa(i), !1;
   }
 }
-async function Td(n) {
+async function Qu(n) {
   try {
     const e = await game.magnusarchives.services.advancement.advanceTier(n, rt());
     ui.notifications.info(game.i18n.format("MAGNUSARCHIVES.Advancement.TierAdvancedNotice", { tier: e.tier }));
   } catch (e) {
-    ya(e);
+    wa(e);
   }
 }
 class ve extends Error {
@@ -5723,12 +5799,12 @@ class ve extends Error {
   }
   code;
 }
-const zd = () => globalThis.crypto?.randomUUID?.() ?? `focus-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-class Pd {
+const Zu = () => globalThis.crypto?.randomUUID?.() ?? `focus-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+class ed {
   #e;
   #t;
   #i = /* @__PURE__ */ new Map();
-  constructor(e = zd, t = Date.now) {
+  constructor(e = Zu, t = Date.now) {
     this.#e = e, this.#t = t;
   }
   async attach(e, t, i) {
@@ -5785,11 +5861,11 @@ class Pd {
   #a(e, t) {
     return e.focusUuid === t.uuid || e.focusUuid === t.id;
   }
-  #l(e) {
+  #s(e) {
     return e.uuid ?? e.id;
   }
   async #r(e, t) {
-    const i = this.#l(e), s = (this.#i.get(i) ?? Promise.resolve()).catch(() => {
+    const i = this.#s(e), s = (this.#i.get(i) ?? Promise.resolve()).catch(() => {
     }).then(t);
     this.#i.set(i, s);
     try {
@@ -5799,7 +5875,7 @@ class Pd {
     }
   }
 }
-function fn(n) {
+function Sn(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -5811,11 +5887,11 @@ function fn(n) {
     })[e]
   );
 }
-function Ko(n) {
+function nr(n) {
   const e = n instanceof ve ? `MAGNUSARCHIVES.Focus.Association.Errors.${n.code}` : "MAGNUSARCHIVES.Focus.Errors.Unexpected";
   n instanceof ve || console.error(n), ui.notifications.error(game.i18n.localize(e));
 }
-async function es(n, e) {
+async function as(n, e) {
   let t = e;
   if (!t) {
     const s = [...game.items].filter((r) => r.type === "focus").sort((r, l) => r.name.localeCompare(l.name));
@@ -5826,7 +5902,7 @@ async function es(n, e) {
     const o = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Add") },
       content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Focus")}
-        <select name="focusUuid">${s.map((r) => `<option value="${fn(r.uuid)}">${fn(r.name)}</option>`).join("")}</select></label></div>`,
+        <select name="focusUuid">${s.map((r) => `<option value="${Sn(r.uuid)}">${Sn(r.name)}</option>`).join("")}</select></label></div>`,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Add") }
     });
     if (!o) return;
@@ -5836,7 +5912,7 @@ async function es(n, e) {
   const i = L(n.system) === 1 && !n.system.focusProgress.some((s) => s.provenance === "creation"), a = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Add") },
     content: `<div class="magnusarchives-dialog-fields">
-      <p><strong>${fn(t.name)}</strong></p>
+      <p><strong>${Sn(t.name)}</strong></p>
       <label>${game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Provenance")}
         <select name="provenance">
           ${i ? `<option value="creation">${game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Creation")}</option>` : ""}
@@ -5859,10 +5935,10 @@ async function es(n, e) {
         )
       );
     } catch (s) {
-      Ko(s);
+      nr(s);
     }
 }
-async function xd(n, e) {
+async function td(n, e) {
   const t = n.system.focusProgress.find((s) => s.focusUuid === e);
   if (!t) return;
   const i = t.ownedNodeIds.length > 0 ? game.i18n.format("MAGNUSARCHIVES.Focus.Association.RemoveOwnedWarning", { count: t.ownedNodeIds.length }) : game.i18n.localize("MAGNUSARCHIVES.Focus.Association.RemoveWarning");
@@ -5875,10 +5951,10 @@ async function xd(n, e) {
     try {
       await game.magnusarchives.services.focusAssociations.remove(n, e), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Focus.Association.Removed"));
     } catch (s) {
-      Ko(s);
+      nr(s);
     }
 }
-const V = (n, e, t, i, a, s, o) => ({ key: n, name: e, summary: t, beats: { opening: i, steps: a, climax: s, resolution: o } }), Xo = [
+const V = (n, e, t, i, a, s, o) => ({ key: n, name: e, summary: t, beats: { opening: i, steps: a, climax: s, resolution: o } }), ar = [
   V(
     "aid-a-friend",
     "Aid a Friend",
@@ -6213,8 +6289,8 @@ const V = (n, e, t, i, a, s, o) => ({ key: n, name: e, summary: t, beats: { open
     "Reflect on what you did"
   )
 ];
-function Yo(n) {
-  return Xo.find((e) => e.key === n);
+function sr(n) {
+  return ar.find((e) => e.key === n);
 }
 class Pe extends Error {
   constructor(e, t) {
@@ -6222,7 +6298,7 @@ class Pe extends Error {
   }
   code;
 }
-class qd {
+class id {
   #e;
   constructor(e = Date.now) {
     this.#e = e;
@@ -6300,10 +6376,10 @@ function Re(n) {
     })[e]
   );
 }
-function ts(n) {
+function ss(n) {
   return n ? game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${n}`) : "";
 }
-function Od(n) {
+function nd(n) {
   const e = n.toObject();
   return {
     name: n.name,
@@ -6311,7 +6387,7 @@ function Od(n) {
     system: structuredClone(e.system ?? {})
   };
 }
-async function is(n, e, t) {
+async function os(n, e, t) {
   const i = e ? await fromUuid(e) : null;
   return !(i instanceof Item) || i.type !== n.type ? (ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.GrantConflict.InvalidReplacement")), null) : {
     action: "replace",
@@ -6321,7 +6397,7 @@ async function is(n, e, t) {
       type: n.type,
       name: i.name,
       itemUuid: i.uuid,
-      snapshot: Od(i),
+      snapshot: nd(i),
       reason: game.i18n.localize(
         t === "compendium" ? "MAGNUSARCHIVES.GrantConflict.CompendiumItem" : "MAGNUSARCHIVES.GrantConflict.WorldItem"
       ),
@@ -6329,18 +6405,18 @@ async function is(n, e, t) {
     }
   };
 }
-async function Vt(n) {
-  const e = [...game.items].filter((u) => u.type === n.type).filter((u) => u.uuid !== n.existing.contentUuid && u.uuid !== n.proposed.contentUuid).sort((u, d) => u.name.localeCompare(d.name)), t = n.suggestions.length ? n.suggestions.map(
-    (u) => `
+async function $t(n) {
+  const e = [...game.items].filter((d) => d.type === n.type).filter((d) => d.uuid !== n.existing.contentUuid && d.uuid !== n.proposed.contentUuid).sort((d, c) => d.name.localeCompare(c.name)), t = n.suggestions.length ? n.suggestions.map(
+    (d) => `
       <label class="grant-conflict-option">
-        <input type="radio" name="resolution" value="suggestion:${Re(u.id)}">
-        <span><strong>${Re(u.name)}</strong><small>${Re(u.reason)}</small></span>
+        <input type="radio" name="resolution" value="suggestion:${Re(d.id)}">
+        <span><strong>${Re(d.name)}</strong><small>${Re(d.reason)}</small></span>
       </label>`
   ).join("") : `<p class="empty-list">${game.i18n.localize("MAGNUSARCHIVES.GrantConflict.NoSuggestions")}</p>`, i = game.i18n.localize(
     n.type === "skill" ? "MAGNUSARCHIVES.GrantConflict.Skill" : "MAGNUSARCHIVES.GrantConflict.Ability"
-  ), a = n.existing.rank ? ` — ${Re(ts(n.existing.rank))}` : "", s = n.proposed.rank ? ` — ${Re(ts(n.proposed.rank))}` : "", o = game.user.isGM ? `
+  ), a = n.existing.rank ? ` — ${Re(ss(n.existing.rank))}` : "", s = n.proposed.rank ? ` — ${Re(ss(n.proposed.rank))}` : "", o = game.user.isGM ? `
       <label class="grant-conflict-option"><input type="radio" name="resolution" value="world"><span>${game.i18n.localize("MAGNUSARCHIVES.GrantConflict.WorldItem")}</span></label>
-      <select name="worldUuid">${e.map((u) => `<option value="${Re(u.uuid)}">${Re(u.name)}</option>`).join("")}</select>
+      <select name="worldUuid">${e.map((d) => `<option value="${Re(d.uuid)}">${Re(d.name)}</option>`).join("")}</select>
       <label class="grant-conflict-option"><input type="radio" name="resolution" value="uuid"><span>${game.i18n.localize("MAGNUSARCHIVES.GrantConflict.CompendiumUuid")}</span></label>
       <input name="documentUuid" type="text" placeholder="Compendium.world.pack.Item.id">` : `<p class="hint">${game.i18n.localize("MAGNUSARCHIVES.GrantConflict.GmExternalOnly")}</p>`, r = n.context === "package" ? `<fieldset><legend>${game.i18n.format("MAGNUSARCHIVES.GrantConflict.ChooseAnother", { type: i })}</legend>
       ${o}
@@ -6356,33 +6432,33 @@ async function Vt(n) {
     ${n.allowGmOverride && game.user.isGM ? `<label class="grant-conflict-option"><input type="radio" name="resolution" value="gmOverride"><span>${game.i18n.localize("MAGNUSARCHIVES.GrantConflict.GmOverride")}</span></label>` : ""}
   </div>`;
   for (; ; ) {
-    const u = await foundry.applications.api.DialogV2.input({
+    const d = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.GrantConflict.Title") },
       content: l,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Confirm") }
     });
-    if (!u) return { action: "cancel" };
-    const d = String(u.resolution ?? "");
-    if (d === "suppress" && n.allowSuppress) return { action: "suppress" };
-    if (d === "gmOverride" && n.allowGmOverride && game.user.isGM) return { action: "gmOverride" };
-    if (d.startsWith("suggestion:")) {
-      const p = n.suggestions.find((y) => y.id === d.slice(11));
+    if (!d) return { action: "cancel" };
+    const c = String(d.resolution ?? "");
+    if (c === "suppress" && n.allowSuppress) return { action: "suppress" };
+    if (c === "gmOverride" && n.allowGmOverride && game.user.isGM) return { action: "gmOverride" };
+    if (c.startsWith("suggestion:")) {
+      const p = n.suggestions.find((y) => y.id === c.slice(11));
       if (p) return { action: "replace", replacement: p, selectionKind: "suggested" };
     }
-    if (d === "world") {
-      const p = await is(n, String(u.worldUuid ?? ""), "world");
+    if (c === "world") {
+      const p = await os(n, String(d.worldUuid ?? ""), "world");
       if (p) return p;
     }
-    if (d === "uuid") {
-      const p = String(u.documentUuid ?? "").trim(), y = await is(
+    if (c === "uuid") {
+      const p = String(d.documentUuid ?? "").trim(), y = await os(
         n,
         p,
         p.startsWith("Compendium.") ? "compendium" : "world"
       );
       if (y) return y;
     }
-    if (d === "custom" && n.type === "skill" && n.allowCustom) {
-      const p = String(u.customName ?? "").trim();
+    if (c === "custom" && n.type === "skill" && n.allowCustom) {
+      const p = String(d.customName ?? "").trim();
       if (p)
         return {
           action: "replace",
@@ -6405,18 +6481,18 @@ async function Vt(n) {
 function gt(n) {
   return n.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
 }
-function Bd(n, e) {
+function ad(n, e) {
   const t = n.genre === "custom" ? String(n.customGenreId ?? "") : String(n.genre ?? "");
   if (!t || t === "none") return null;
   const i = [...e].sort((a, s) => a.uuid.localeCompare(s.uuid));
   return i.find((a) => a.uuid === t) ?? i.find((a) => gt(a.system.legacyKey) === gt(t)) ?? i.find((a) => gt(String(a.system.slug ?? "")) === gt(t)) ?? i.find((a) => gt(a.name) === gt(t)) ?? null;
 }
-async function Jo(n, e, t) {
+async function or(n, e, t) {
   if (n.genre === "custom" && n.customGenreId) {
     const i = await t(n.customGenreId);
     if (i?.type === "genre") return i;
   }
-  return Bd(n, e);
+  return ad(n, e);
 }
 class xt extends Error {
   constructor(e, t) {
@@ -6424,13 +6500,13 @@ class xt extends Error {
   }
   code;
 }
-class q extends Error {
+class x extends Error {
   constructor(e, t) {
     super(t), this.code = e, this.name = "GenreChoiceError";
   }
   code;
 }
-function Ld() {
+function sd() {
   return {
     active: !1,
     originalName: "",
@@ -6442,10 +6518,10 @@ function Ld() {
     selectionKind: "none"
   };
 }
-function ns(n) {
+function rs(n) {
   return structuredClone(n);
 }
-class jd {
+class od {
   #e;
   #t;
   #i;
@@ -6472,7 +6548,7 @@ class jd {
   async remove(e) {
     return this.#o(e, async () => {
       this.#c(e);
-      const t = ns(e.system.genre);
+      const t = rs(e.system.genre);
       if (!t.sourceUuid) throw new xt("missing", "No Genre is attached.");
       return await e.update({
         "system.genre.sourceUuid": "",
@@ -6504,34 +6580,34 @@ class jd {
       this.#c(e);
       const a = e.system.genre;
       if (!a.sourceUuid)
-        throw new q("genre-required", "Attach a Genre before acquiring an Ability.");
+        throw new x("genre-required", "Attach a Genre before acquiring an Ability.");
       const s = await this.#e(a.sourceUuid);
       if (!s || s.type !== "genre")
-        throw new q("genre-unavailable", "The active Genre source is unavailable.");
+        throw new x("genre-unavailable", "The active Genre source is unavailable.");
       const o = s.system.abilityCatalog.find((m) => m.id === t);
       if (!o)
-        throw new q("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
+        throw new x("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
       if ((o.catalog ?? "progression") !== "progression")
-        throw new q("entry-ineligible", "Origin Abilities are not part of Genre progression.");
+        throw new x("entry-ineligible", "Origin Abilities are not part of Genre progression.");
       if (this.#r(e, s, a, o, "active")) return { entry: o, abilityCreated: !1, conflictOverridden: !1 };
       const l = this.#r(e, s, a, o, "retained");
       if (l?.update)
         return await l.update({ "system.grantedBy.status": "active" }), { entry: o, abilityCreated: !1, conflictOverridden: !1 };
-      const u = await this.#l(s, a, o), d = this.#s(e, s, o, u);
+      const d = await this.#s(s, a, o), c = this.#l(e, s, o, d);
       let p = !1;
-      if (d) {
+      if (c) {
         if (!i)
-          throw new q("duplicate-grant", "This Ability is already present on the Character.");
-        const m = await i(d);
-        if (m.action === "cancel") throw new We();
+          throw new x("duplicate-grant", "This Ability is already present on the Character.");
+        const m = await i(c);
+        if (m.action === "cancel") throw new _e();
         if (m.action !== "gmOverride")
-          throw new q(
+          throw new x(
             "duplicate-grant",
             "A Genre acquisition must use an Ability from its Genre catalog."
           );
         p = !0;
       }
-      const y = d ? void 0 : (await e.createEmbeddedDocuments("Item", [u]))[0];
+      const y = c ? void 0 : (await e.createEmbeddedDocuments("Item", [d]))[0];
       return { entry: o, abilityCreated: !!y, conflictOverridden: p };
     });
   }
@@ -6539,22 +6615,22 @@ class jd {
     return this.#o(e, async () => {
       this.#c(e);
       const a = e.system.genre;
-      if (!a.sourceUuid) throw new q("genre-required", "No active Genre is attached.");
+      if (!a.sourceUuid) throw new x("genre-required", "No active Genre is attached.");
       const s = await this.#e(a.sourceUuid);
       if (!s || s.type !== "genre")
-        throw new q("genre-unavailable", "The active Genre source is unavailable.");
+        throw new x("genre-unavailable", "The active Genre source is unavailable.");
       const o = s.system.abilityCatalog.find((l) => l.id === t);
       if (!o)
-        throw new q("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
+        throw new x("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
       const r = this.#r(e, s, a, o, "active");
-      if (!r) throw new q("entry-missing", "This Genre Ability is not currently owned.");
+      if (!r) throw new x("entry-missing", "This Genre Ability is not currently owned.");
       if (i) {
         if (!r.delete)
-          throw new q("ability-unavailable", "The embedded Genre Ability cannot be deleted.");
+          throw new x("ability-unavailable", "The embedded Genre Ability cannot be deleted.");
         return await r.delete(), { abilityDeleted: !0, abilityRetained: !1 };
       }
       if (!r.update)
-        throw new q("ability-unavailable", "The embedded Genre Ability cannot be retained.");
+        throw new x("ability-unavailable", "The embedded Genre Ability cannot be retained.");
       return await r.update({ "system.grantedBy.status": "retained" }), { abilityDeleted: !1, abilityRetained: !0 };
     });
   }
@@ -6563,30 +6639,30 @@ class jd {
       this.#c(e);
       const s = e.system.genre;
       if (!s.sourceUuid)
-        throw new q("genre-required", "Attach a Genre before spending this choice.");
+        throw new x("genre-required", "Attach a Genre before spending this choice.");
       const o = await this.#e(s.sourceUuid);
       if (!o || o.type !== "genre")
-        throw new q("genre-unavailable", "The active Genre source is unavailable.");
+        throw new x("genre-unavailable", "The active Genre source is unavailable.");
       const r = e.system.advancement.pendingGenreChoices.find((m) => m.id === t);
-      if (!r) throw new q("choice-missing", "The pending Genre Choice no longer exists.");
+      if (!r) throw new x("choice-missing", "The pending Genre Choice no longer exists.");
       const l = o.system.abilityCatalog.find((m) => m.id === i);
       if (!l)
-        throw new q("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
+        throw new x("entry-missing", "The Genre Ability is no longer in the active Genre catalog.");
       if (!this.eligibleEntries(e, o, r).some((m) => m.id === l.id))
-        throw new q("entry-ineligible", "This Genre Ability is not eligible for the selected choice.");
-      const u = await this.#l(o, s, l), d = this.#s(e, o, l, u);
+        throw new x("entry-ineligible", "This Genre Ability is not eligible for the selected choice.");
+      const d = await this.#s(o, s, l), c = this.#l(e, o, l, d);
       let p = !1;
-      if (d) {
+      if (c) {
         if (!a)
-          throw new q("duplicate-grant", "This Ability is already present on the Character.");
-        const m = await a(d);
-        if (m.action === "cancel") throw new We();
+          throw new x("duplicate-grant", "This Ability is already present on the Character.");
+        const m = await a(c);
+        if (m.action === "cancel") throw new _e();
         if (m.action !== "gmOverride")
-          throw new q("duplicate-grant", "A Genre choice must grant an Ability from its Genre catalog.");
+          throw new x("duplicate-grant", "A Genre choice must grant an Ability from its Genre catalog.");
         p = !0;
       }
       let y;
-      d || (y = (await e.createEmbeddedDocuments("Item", [u]))[0]);
+      c || (y = (await e.createEmbeddedDocuments("Item", [d]))[0]);
       try {
         await e.update({
           "system.advancement.pendingGenreChoices": e.system.advancement.pendingGenreChoices.filter(
@@ -6599,21 +6675,21 @@ class jd {
       return { entry: l, abilityCreated: !!y, conflictOverridden: p };
     });
   }
-  async #l(e, t, i) {
+  async #s(e, t, i) {
     const a = i.abilityUuid ? await this.#t(i.abilityUuid) : null, s = a?.type === "ability" ? a : null, o = i.snapshot;
     if (!s && (!o.name || !o.system))
-      throw new q("ability-unavailable", "The Genre Ability source and snapshot are unavailable.");
-    const r = s?.name ?? o.name, l = s?.img ?? o.img ?? "", u = s?.system ?? o.system, d = Ge("ability", r, i.abilityUuid || s?.uuid || ""), p = {
+      throw new x("ability-unavailable", "The Genre Ability source and snapshot are unavailable.");
+    const r = s?.name ?? o.name, l = s?.img ?? o.img ?? "", d = s?.system ?? o.system, c = Ge("ability", r, i.abilityUuid || s?.uuid || ""), p = {
       kind: "genre",
       sourceUuid: e.uuid,
       instanceId: t.instanceId,
       grantId: i.id,
       status: "active",
-      contentUuid: d.contentUuid,
-      contentKey: d.contentKey,
-      replacement: Ld()
+      contentUuid: c.contentUuid,
+      contentKey: c.contentKey,
+      replacement: sd()
     };
-    return { name: r, img: l, type: "ability", system: { ...ns(u), grantedBy: p } };
+    return { name: r, img: l, type: "ability", system: { ...rs(d), grantedBy: p } };
   }
   #r(e, t, i, a, s) {
     return [...e.items].find((o) => {
@@ -6622,10 +6698,10 @@ class jd {
       return r.kind === "genre" && r.sourceUuid === t.uuid && r.instanceId === i.instanceId && r.grantId === a.id && r.status === s;
     }) ?? null;
   }
-  #s(e, t, i, a) {
-    const o = a.system.grantedBy, r = Ge("ability", String(a.name), o.contentUuid), l = Wi(e.items, r);
+  #l(e, t, i, a) {
+    const o = a.system.grantedBy, r = Ge("ability", String(a.name), o.contentUuid), l = Yi(e.items, r);
     if (!l) return null;
-    const u = l.system.grantedBy ?? {}, d = Ge("ability", l.name, String(u.contentUuid ?? "")), p = (y, m, h) => ({
+    const d = l.system.grantedBy ?? {}, c = Ge("ability", l.name, String(d.contentUuid ?? "")), p = (y, m, h) => ({
       id: m,
       name: y.name,
       type: "ability",
@@ -6641,8 +6717,8 @@ class jd {
       grantId: i.id,
       existing: p(
         l,
-        String(l.id ?? d.contentKey),
-        d
+        String(l.id ?? c.contentKey),
+        c
       ),
       proposed: p({ name: String(a.name) }, i.id, r),
       suggestions: [],
@@ -6667,7 +6743,7 @@ class jd {
     }
   }
 }
-function xe(n) {
+function Oe(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -6679,13 +6755,13 @@ function xe(n) {
     })[e]
   );
 }
-function _i(n) {
-  if (n instanceof We) return;
+function Ji(n) {
+  if (n instanceof _e) return;
   console.error(n);
-  const e = n instanceof xt ? `MAGNUSARCHIVES.Genre.Errors.${n.code}` : n instanceof q ? `MAGNUSARCHIVES.Genre.Errors.${n.code}` : "MAGNUSARCHIVES.Genre.Errors.unexpected";
+  const e = n instanceof xt ? `MAGNUSARCHIVES.Genre.Errors.${n.code}` : n instanceof x ? `MAGNUSARCHIVES.Genre.Errors.${n.code}` : "MAGNUSARCHIVES.Genre.Errors.unexpected";
   ui.notifications.error(game.i18n.localize(e));
 }
-async function zn(n, e, t = "manual") {
+async function Bn(n, e, t = "manual") {
   let i = e;
   if (!i) {
     const a = [...game.items].filter((o) => o.type === "genre").sort((o, r) => o.name.localeCompare(r.name));
@@ -6695,7 +6771,7 @@ async function zn(n, e, t = "manual") {
     }
     const s = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Genre.Add") },
-      content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Genre.Label")}<select name="uuid">${a.map((o) => `<option value="${xe(o.uuid)}">${xe(o.name)}</option>`).join("")}</select></label></div>`,
+      content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Genre.Label")}<select name="uuid">${a.map((o) => `<option value="${Oe(o.uuid)}">${Oe(o.name)}</option>`).join("")}</select></label></div>`,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Add") }
     });
     if (!s) return;
@@ -6710,10 +6786,10 @@ async function zn(n, e, t = "manual") {
     try {
       await game.magnusarchives.services.genres.attach(n, i, t), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.Attached"));
     } catch (a) {
-      _i(a);
+      Ji(a);
     }
 }
-async function Wd(n) {
+async function rd(n) {
   if (await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Genre.Remove") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.localize("MAGNUSARCHIVES.Genre.RemoveConfirm")}</p></div>`,
@@ -6723,20 +6799,20 @@ async function Wd(n) {
     try {
       await game.magnusarchives.services.genres.remove(n), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.Removed"));
     } catch (t) {
-      _i(t);
+      Ji(t);
     }
 }
-async function _d(n, e) {
+async function ld(n, e) {
   try {
     const t = await game.magnusarchives.services.genres.active(n);
-    if (!t) throw new q("genre-required", "Attach a Genre first.");
+    if (!t) throw new x("genre-required", "Attach a Genre first.");
     const i = n.system.advancement.pendingGenreChoices.find((o) => o.id === e);
-    if (!i) throw new q("choice-missing", "Choice not found.");
+    if (!i) throw new x("choice-missing", "Choice not found.");
     const a = game.magnusarchives.services.genres.eligibleEntries(n, t, i);
-    if (!a.length) throw new q("entry-ineligible", "No eligible Genre Ability is available.");
+    if (!a.length) throw new x("entry-ineligible", "No eligible Genre Ability is available.");
     const s = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Genre.ChooseAbility") },
-      content: `<div class="magnusarchives-dialog-fields"><p><strong>${xe(t.name)}</strong></p><label>${game.i18n.localize("MAGNUSARCHIVES.Genre.Ability")}<select name="entryId">${a.map((o) => `<option value="${xe(o.id)}">${xe(o.snapshot.name)} (${game.i18n.localize("MAGNUSARCHIVES.Focus.Tier")} ${o.minimumTier})</option>`).join("")}</select></label></div>`,
+      content: `<div class="magnusarchives-dialog-fields"><p><strong>${Oe(t.name)}</strong></p><label>${game.i18n.localize("MAGNUSARCHIVES.Genre.Ability")}<select name="entryId">${a.map((o) => `<option value="${Oe(o.id)}">${Oe(o.snapshot.name)} (${game.i18n.localize("MAGNUSARCHIVES.Focus.Tier")} ${o.minimumTier})</option>`).join("")}</select></label></div>`,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Genre.Acquire") }
     });
     if (!s) return;
@@ -6744,30 +6820,30 @@ async function _d(n, e) {
       n,
       i.id,
       String(s.entryId ?? ""),
-      Vt
+      $t
     ), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.AbilityAcquired"));
   } catch (t) {
-    _i(t);
+    Ji(t);
   }
 }
-async function Kd(n) {
+async function cd(n) {
   try {
     const e = await game.magnusarchives.services.genres.active(n);
-    if (!e) throw new q("genre-required", "Attach a Genre first.");
+    if (!e) throw new x("genre-required", "Attach a Genre first.");
     const t = game.magnusarchives.services.genres.manualCatalog(n, e);
     if (!t.length) {
       ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Genre.NoCatalogAbilities"));
       return;
     }
     const i = `<div class="magnusarchives genre-ability-browser">
-      <p class="genre-browser-source"><strong>${xe(e.name)}</strong></p>
+      <p class="genre-browser-source"><strong>${Oe(e.name)}</strong></p>
       <div class="genre-browser-list">${t.map(
-      (u, d) => `
-        <label class="genre-browser-entry${u.owned ? " is-owned" : ""}${u.normallyAvailable ? "" : " is-future"}">
-          <input type="radio" name="entryId" value="${xe(u.id)}"${d === 0 ? " checked" : ""}>
-          <span><strong>${xe(u.name)}</strong><small>${game.i18n.localize("MAGNUSARCHIVES.Genre.MinimumTier")} ${u.minimumTier}</small></span>
+      (d, c) => `
+        <label class="genre-browser-entry${d.owned ? " is-owned" : ""}${d.normallyAvailable ? "" : " is-future"}">
+          <input type="radio" name="entryId" value="${Oe(d.id)}"${c === 0 ? " checked" : ""}>
+          <span><strong>${Oe(d.name)}</strong><small>${game.i18n.localize("MAGNUSARCHIVES.Genre.MinimumTier")} ${d.minimumTier}</small></span>
           <em>${game.i18n.localize(
-        u.owned ? "MAGNUSARCHIVES.Genre.Browser.Owned" : u.normallyAvailable ? "MAGNUSARCHIVES.Genre.Browser.Available" : "MAGNUSARCHIVES.Genre.Browser.HigherTier"
+        d.owned ? "MAGNUSARCHIVES.Genre.Browser.Owned" : d.normallyAvailable ? "MAGNUSARCHIVES.Genre.Browser.Available" : "MAGNUSARCHIVES.Genre.Browser.HigherTier"
       )}</em>
         </label>`
     ).join("")}</div>
@@ -6778,15 +6854,15 @@ async function Kd(n) {
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Confirm") }
     });
     if (!a) return;
-    const s = String(a.entryId ?? ""), o = t.find((u) => u.id === s);
+    const s = String(a.entryId ?? ""), o = t.find((d) => d.id === s);
     if (!o) return;
     if (!o.owned) {
-      await game.magnusarchives.services.genres.acquireManual(n, s, Vt), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.AbilityAcquired"));
+      await game.magnusarchives.services.genres.acquireManual(n, s, $t), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.AbilityAcquired"));
       return;
     }
     if (!await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Genre.Browser.Undo") },
-      content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Genre.Browser.UndoConfirm", { name: xe(o.name) })}</p></div>`,
+      content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Genre.Browser.UndoConfirm", { name: Oe(o.name) })}</p></div>`,
       yes: { label: game.i18n.localize("MAGNUSARCHIVES.Genre.Browser.Undo") },
       no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
     })) return;
@@ -6798,10 +6874,10 @@ async function Kd(n) {
     });
     await game.magnusarchives.services.genres.undoManual(n, s, l), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Genre.Browser.UndoCompleted"));
   } catch (e) {
-    _i(e);
+    Ji(e);
   }
 }
-function _t(n) {
+function Xt(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -6813,30 +6889,30 @@ function _t(n) {
     })[e]
   );
 }
-function Xd(n, e, t) {
+function ud(n, e, t) {
   return n.includes(e) ? n.filter((i) => i !== e) : n.length >= t ? [...n] : [...n, e];
 }
-function Yd() {
+function dd() {
   let n = !1;
   return () => n ? !1 : (n = !0, !0);
 }
-function Jd(n, e) {
-  return n.map((t, i) => `<button type="button" class="package-choice-option"${e ? ` data-action="package-choice-${i}"` : ""} data-package-choice-option data-option-id="${_t(t.id)}" aria-pressed="false"><i class="fa-solid fa-check package-choice-check" aria-hidden="true"></i><span>${_t(t.label)}</span></button>`).join("");
+function md(n, e) {
+  return n.map((t, i) => `<button type="button" class="package-choice-option"${e ? ` data-action="package-choice-${i}"` : ""} data-package-choice-option data-option-id="${Xt(t.id)}" aria-pressed="false"><i class="fa-solid fa-check package-choice-check" aria-hidden="true"></i><span>${Xt(t.label)}</span></button>`).join("");
 }
-async function Ki(n) {
+async function Qi(n) {
   const e = n.options.filter(
-    (l, u, d) => l.id && d.findIndex((p) => p.id === l.id) === u
+    (l, d, c) => l.id && c.findIndex((p) => p.id === l.id) === d
   );
   if (!Number.isInteger(n.choose) || n.choose < 1 || n.choose > e.length) return null;
-  const t = n.choose === 1, i = Yd();
+  const t = n.choose === 1, i = dd();
   let a = [];
   const s = `<div class="magnusarchives magnusarchives-dialog package-choice-dialog ${t ? "package-choice-single" : "package-choice-multiple"}" data-package-choice-required="${n.choose}">
-    <header class="magnusarchives-dialog-heading package-choice-heading"><strong>${_t(n.title)}</strong></header>
-    <p class="magnusarchives-dialog-help package-choice-prompt">${_t(n.prompt)}</p>
-    <div class="package-choice-options" role="group" aria-label="${_t(n.ariaLabel)}">${Jd(e, t)}</div>
+    <header class="magnusarchives-dialog-heading package-choice-heading"><strong>${Xt(n.title)}</strong></header>
+    <p class="magnusarchives-dialog-help package-choice-prompt">${Xt(n.prompt)}</p>
+    <div class="package-choice-options" role="group" aria-label="${Xt(n.ariaLabel)}">${md(e, t)}</div>
     ${t ? "" : `<div class="package-choice-selection-status" aria-live="polite"><span data-package-choice-count>0 / ${n.choose} ${game.i18n.localize("MAGNUSARCHIVES.Packages.Selected")}</span></div>`}
-  </div>`, o = t ? e.map((l, u) => ({
-    action: `package-choice-${u}`,
+  </div>`, o = t ? e.map((l, d) => ({
+    action: `package-choice-${d}`,
     label: l.label,
     callback: () => i() ? [l.id] : []
   })) : [
@@ -6853,11 +6929,11 @@ async function Ki(n) {
     content: s,
     buttons: o,
     close: () => null,
-    render: t ? void 0 : (l, u) => {
-      const d = [...u.element.querySelectorAll("button[data-package-choice-option]")], p = u.element.querySelector(
+    render: t ? void 0 : (l, d) => {
+      const c = [...d.element.querySelectorAll("button[data-package-choice-option]")], p = d.element.querySelector(
         'button[data-action="confirm-package-choice"]'
-      ), y = u.element.querySelector("[data-package-choice-count]"), m = () => {
-        for (const h of d) {
+      ), y = d.element.querySelector("[data-package-choice-count]"), m = () => {
+        for (const h of c) {
           const f = a.includes(h.dataset.optionId ?? "");
           h.classList.toggle("is-selected", f), h.setAttribute("aria-pressed", String(f));
         }
@@ -6866,51 +6942,51 @@ async function Ki(n) {
           required: n.choose
         }));
       };
-      for (const h of d)
+      for (const h of c)
         h.addEventListener("click", () => {
-          a = Xd(a, h.dataset.optionId ?? "", n.choose), m();
+          a = ud(a, h.dataset.optionId ?? "", n.choose), m();
         });
       m();
     }
   });
   return Array.isArray(r) && r.length === n.choose ? r : null;
 }
-const Qd = "magnusarchives.descriptors";
-function Zd(n) {
+const pd = "magnusarchives.descriptors";
+function fd(n) {
   return structuredClone(n);
 }
-function eu(n) {
+function gd(n) {
   const e = n.toObject?.() ?? {};
   return {
     name: String(e.name ?? n.name),
     ...String(e.img ?? n.img ?? "") ? { img: String(e.img ?? n.img) } : {},
-    system: Zd(e.system ?? n.system)
+    system: fd(e.system ?? n.system)
   };
 }
-function tu(n, e) {
+function hd(n, e) {
   const t = n.name.toLocaleLowerCase(), i = e.name.toLocaleLowerCase();
   return t < i ? -1 : t > i ? 1 : n.uuid < e.uuid ? -1 : n.uuid > e.uuid ? 1 : 0;
 }
-function iu(n, e) {
+function yd(n, e) {
   const t = /* @__PURE__ */ new Map();
   for (const a of e)
     a.type !== "descriptor" || !a.uuid || t.has(a.uuid) || t.set(a.uuid, a);
-  const i = [...t.values()].sort(tu).map((a) => ({
+  const i = [...t.values()].sort(hd).map((a) => ({
     id: a.uuid,
     descriptorUuid: a.uuid,
-    snapshot: eu(a)
+    snapshot: gd(a)
   }));
   return n.map((a) => (a.sourceMode ?? "fixed") !== "catalog" ? a : {
     ...a,
     options: a.catalogItemType === "descriptor" ? i : []
   });
 }
-async function nu() {
-  const n = game, e = n.packs?.get(Qd), t = e ? await e.getDocuments() : [], i = [...n.items].filter((a) => a.type === "descriptor");
+async function Sd() {
+  const n = game, e = n.packs?.get(pd), t = e ? await e.getDocuments() : [], i = [...n.items].filter((a) => a.type === "descriptor");
   return [...t, ...i];
 }
-async function au(n) {
-  return n.some((e) => (e.sourceMode ?? "fixed") === "catalog") ? iu(n, await nu()) : [...n];
+async function Ad(n) {
+  return n.some((e) => (e.sourceMode ?? "fixed") === "catalog") ? yd(n, await Sd()) : [...n];
 }
 function Gt(n) {
   return n.replace(
@@ -6924,12 +7000,12 @@ function Gt(n) {
     })[e]
   );
 }
-function Xi(n) {
+function Zi(n) {
   return [...n.items].filter(
     (e) => e.type === "characterType" || e.type === "descriptor" || e.type === "species"
   );
 }
-async function Sa(n) {
+async function va(n) {
   const e = [...game.items].filter((i) => i.type === n).sort((i, a) => i.name.localeCompare(a.name));
   if (!e.length)
     return ui.notifications.warn(
@@ -6950,7 +7026,7 @@ async function Sa(n) {
   });
   return t ? await fromUuid(String(t.uuid ?? "")) : null;
 }
-async function Aa(n) {
+async function Ca(n) {
   const e = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Packages.Remove") },
     content: `<div class="magnusarchives-dialog-fields"><p>${game.i18n.format("MAGNUSARCHIVES.Packages.RemoveConfirm", { name: Gt(n) })}</p>
@@ -6961,63 +7037,63 @@ async function Aa(n) {
   });
   return e && (e.mode === "delete" || e.mode === "keep") ? e.mode : null;
 }
-function Yi(n) {
+function en(n) {
   console.error(n), ui.notifications.error(n instanceof Error ? n.message : String(n));
 }
-function ba(n) {
+function Ea(n) {
   return n.map((e) => ({
     id: e,
     label: game.i18n.localize(`MAGNUSARCHIVES.Pools.${e[0].toUpperCase()}${e.slice(1)}`)
   }));
 }
-async function Qo(n) {
-  const t = (await Ki({
+async function rr(n) {
+  const t = (await Qi({
     title: n,
     prompt: game.i18n.format("MAGNUSARCHIVES.Packages.ChooseOne", {
       label: game.i18n.localize("MAGNUSARCHIVES.Packages.EdgeChoice")
     }),
     ariaLabel: game.i18n.localize("MAGNUSARCHIVES.Packages.EdgeChoice"),
     choose: 1,
-    options: ba(k)
+    options: Ea(k)
   }))?.[0];
   return k.includes(t) ? t : null;
 }
-async function su(n) {
-  const t = (await Ki({
+async function bd(n) {
+  const t = (await Qi({
     title: n,
     prompt: game.i18n.localize("MAGNUSARCHIVES.Packages.SuperheroicsPoolPrompt"),
     ariaLabel: game.i18n.localize("MAGNUSARCHIVES.Packages.SuperheroicsPool"),
     choose: 1,
-    options: ba(k)
+    options: Ea(k)
   }))?.[0];
   return k.includes(t) ? t : null;
 }
-async function Pn(n, e) {
-  const t = e ?? await Sa("characterType");
+async function Ln(n, e) {
+  const t = e ?? await va("characterType");
   if (!t) return !1;
-  const i = Xi(n).find((y) => y.type === "characterType");
+  const i = Zi(n).find((y) => y.type === "characterType");
   let a, s;
   if (i && (!await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Packages.ReplaceType") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Packages.ReplaceTypeConfirm", { name: Gt(i.name) })}</p></div>`,
     yes: { label: game.i18n.localize("MAGNUSARCHIVES.Packages.Replace") },
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
-  }) || (a = i.id, s = await Aa(i.name) ?? void 0, !s)))
+  }) || (a = i.id, s = await Ca(i.name) ?? void 0, !s)))
     return !1;
   const o = t.system;
   let r = !1, l;
-  if (o.edgeGrant.mode === "choice" && (l = await Qo(t.name) ?? void 0, !l))
+  if (o.edgeGrant.mode === "choice" && (l = await rr(t.name) ?? void 0, !l))
     return !1;
-  let u;
-  if (o.genre === "superhero" && o.superhero?.superheroics?.enabled && (u = await su(t.name) ?? void 0, !u))
+  let d;
+  if (o.genre === "superhero" && o.superhero?.superheroics?.enabled && (d = await bd(t.name) ?? void 0, !d))
     return !1;
-  const d = await at(
+  const c = await st(
     t.name,
     o.choiceGroups ?? [],
     game.i18n.localize("MAGNUSARCHIVES.Packages.SkillChoice")
   );
-  if (d === null) return !1;
-  const p = await at(
+  if (c === null) return !1;
+  const p = await st(
     t.name,
     o.abilityChoiceGroups ?? [],
     game.i18n.localize("MAGNUSARCHIVES.Species.AbilityChoice")
@@ -7025,17 +7101,17 @@ async function Pn(n, e) {
   if (p === null) return !1;
   try {
     await game.magnusarchives.services.characterPackages.attachType(n, t, {
-      conflictResolver: Vt,
-      skillChoices: d,
+      conflictResolver: $t,
+      skillChoices: c,
       abilityChoices: p,
       ...l ? { edgePool: l } : {},
-      ...u ? { superheroicsPool: u } : {},
+      ...d ? { superheroicsPool: d } : {},
       ...a ? { replaceItemId: a } : {},
       ...s ? { replaceGrantedItemsMode: s } : {}
     }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Packages.TypeAttached")), r = !0;
     const y = n;
     if (!y.system.genre.sourceUuid) {
-      const m = [...game.items].filter((f) => f.type === "genre"), h = await Jo(
+      const m = [...game.items].filter((f) => f.type === "genre"), h = await or(
         o,
         m,
         async (f) => await fromUuid(f)
@@ -7045,18 +7121,18 @@ async function Pn(n, e) {
         content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Genre.TypeSuggestionPrompt", { genre: Gt(h.name) })}</p></div>`,
         yes: { label: game.i18n.localize("MAGNUSARCHIVES.Genre.AttachSuggestion") },
         no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
-      }) && await zn(y, h, "typeSuggestion");
+      }) && await Bn(y, h, "typeSuggestion");
     }
   } catch (y) {
-    y instanceof We || Yi(y);
+    y instanceof _e || en(y);
   }
   return r;
 }
-async function xn(n, e, t) {
-  const i = e ?? await Sa("descriptor");
+async function jn(n, e, t) {
+  const i = e ?? await va("descriptor");
   if (!i) return !1;
-  const a = Xi(n).some(
-    (u) => u.type === "descriptor" && u.system.instance.role === "primary"
+  const a = Zi(n).some(
+    (d) => d.type === "descriptor" && d.system.instance.role === "primary"
   ), s = t ? { role: t } : await foundry.applications.api.DialogV2.input({
     window: { title: i.name },
     content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Packages.DescriptorRole")}
@@ -7065,9 +7141,9 @@ async function xn(n, e, t) {
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Next") }
   });
   if (!s) return !1;
-  const o = i.system, r = await Zo(i.name, o.poolBonusChoiceGroups ?? []);
+  const o = i.system, r = await lr(i.name, o.poolBonusChoiceGroups ?? []);
   if (r === null) return !1;
-  const l = await at(
+  const l = await st(
     i.name,
     o.choiceGroups ?? [],
     game.i18n.localize("MAGNUSARCHIVES.Packages.SkillChoice")
@@ -7078,32 +7154,32 @@ async function xn(n, e, t) {
       role: String(s.role),
       poolChoices: r,
       skillChoices: l,
-      conflictResolver: Vt
+      conflictResolver: $t
     }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Packages.DescriptorAttached")), !0;
-  } catch (u) {
-    u instanceof We || Yi(u);
+  } catch (d) {
+    d instanceof _e || en(d);
   }
   return !1;
 }
-async function Zo(n, e) {
+async function lr(n, e) {
   const t = {};
   for (const i of e) {
     const a = [...new Set(i.pools)].filter((o) => k.includes(o));
     if (i.choose < 1 || i.choose > a.length)
       return ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Packages.InvalidPoolBonusChoice")), null;
-    const s = await Ki({
+    const s = await Qi({
       title: n,
       prompt: i.choose === 1 ? game.i18n.localize("MAGNUSARCHIVES.Packages.ChooseOnePool") : game.i18n.format("MAGNUSARCHIVES.Packages.ChooseManyPools", { count: i.choose }),
       ariaLabel: game.i18n.localize("MAGNUSARCHIVES.Packages.AllowedPools"),
       choose: i.choose,
-      options: ba(a)
+      options: Ea(a)
     });
     if (!s) return null;
     t[i.id] = s.filter((o) => k.includes(o));
   }
   return t;
 }
-async function at(n, e, t) {
+async function st(n, e, t) {
   const i = {};
   for (const a of e) {
     const s = a.rank ? game.i18n.format("MAGNUSARCHIVES.Packages.ChooseSkills", {
@@ -7112,7 +7188,7 @@ async function at(n, e, t) {
     }) : game.i18n.format(
       a.choose === 1 ? "MAGNUSARCHIVES.Packages.ChooseOne" : "MAGNUSARCHIVES.Packages.ChooseMany",
       { count: a.choose, label: t }
-    ), o = await Ki({
+    ), o = await Qi({
       title: n,
       prompt: s,
       ariaLabel: t,
@@ -7127,50 +7203,50 @@ async function at(n, e, t) {
   }
   return i;
 }
-async function as(n, e) {
-  const t = e ?? await Sa("species");
+async function ls(n, e) {
+  const t = e ?? await va("species");
   if (!t) return;
-  const i = Xi(n).find((f) => f.type === "species");
+  const i = Zi(n).find((f) => f.type === "species");
   let a, s;
   if (i && (!await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Species.Replace") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Species.ReplaceConfirm", { name: Gt(i.name) })}</p></div>`,
     yes: { label: game.i18n.localize("MAGNUSARCHIVES.Packages.Replace") },
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
-  }) || (a = i.id, s = await Aa(i.name) ?? void 0, !s)))
+  }) || (a = i.id, s = await Ca(i.name) ?? void 0, !s)))
     return;
   const o = t.system;
   let r;
-  if (o.edgeGrant.mode === "choice" && (r = await Qo(t.name) ?? void 0, !r))
+  if (o.edgeGrant.mode === "choice" && (r = await rr(t.name) ?? void 0, !r))
     return;
-  const l = await at(
+  const l = await st(
     t.name,
     o.choiceGroups ?? [],
     game.i18n.localize("MAGNUSARCHIVES.Packages.SkillChoice")
   );
   if (l === null) return;
-  const u = await at(
+  const d = await st(
     t.name,
     o.abilityChoiceGroups ?? [],
     game.i18n.localize("MAGNUSARCHIVES.Species.AbilityChoice")
   );
-  if (u === null) return;
-  const d = await au(o.descriptorChoiceGroups ?? []), p = await at(
+  if (d === null) return;
+  const c = await Ad(o.descriptorChoiceGroups ?? []), p = await st(
     t.name,
-    d,
+    c,
     game.i18n.localize("MAGNUSARCHIVES.Species.DescriptorChoice")
   );
   if (p === null) return;
-  const y = d.flatMap(
+  const y = c.flatMap(
     (f) => f.options.filter((A) => p[f.id]?.includes(A.id)).map((A) => ({ ...A, id: `${f.id}:${A.id}` }))
   ), m = {}, h = {};
   for (const f of [...o.descriptorGrants ?? [], ...y]) {
-    const A = f.descriptorUuid ? await fromUuid(f.descriptorUuid) : null, v = A?.system ?? f.snapshot.system, E = await Zo(
+    const A = f.descriptorUuid ? await fromUuid(f.descriptorUuid) : null, v = A?.system ?? f.snapshot.system, E = await lr(
       f.snapshot.name || A?.name || t.name,
       v.poolBonusChoiceGroups ?? []
     );
     if (E === null) return;
-    const H = await at(
+    const H = await st(
       f.snapshot.name || A?.name || t.name,
       v.choiceGroups ?? [],
       game.i18n.localize("MAGNUSARCHIVES.Packages.SkillChoice")
@@ -7182,35 +7258,35 @@ async function as(n, e) {
     await game.magnusarchives.services.characterPackages.attachSpecies(n, t, {
       ...r ? { edgePool: r } : {},
       skillChoices: l,
-      abilityChoices: u,
+      abilityChoices: d,
       descriptorChoices: p,
-      resolvedDescriptorChoiceGroups: d,
+      resolvedDescriptorChoiceGroups: c,
       descriptorSkillChoices: m,
       descriptorPoolChoices: h,
-      conflictResolver: Vt,
+      conflictResolver: $t,
       ...a ? { replaceItemId: a } : {},
       ...s ? { replaceGrantedItemsMode: s } : {}
     }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Species.Attached"));
   } catch (f) {
-    f instanceof We || Yi(f);
+    f instanceof _e || en(f);
   }
 }
-async function ou(n, e) {
-  const t = Xi(n).find((a) => a.id === e);
+async function wd(n, e) {
+  const t = Zi(n).find((a) => a.id === e);
   if (!t) return;
-  const i = await Aa(t.name);
+  const i = await Ca(t.name);
   if (i)
     try {
       await game.magnusarchives.services.characterPackages.remove(n, e, i), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Packages.Removed"));
     } catch (a) {
-      Yi(a);
+      en(a);
     }
 }
-const er = ["might", "speed", "intellect"], ru = 8, Ni = "custom";
-function gn(n, e) {
+const cr = ["might", "speed", "intellect"], vd = 8, Ui = "custom";
+function An(n, e) {
   return Number(n[e] ?? 0);
 }
-function ei(n, e) {
+function ni(n, e) {
   return String(n[e] ?? "").trim();
 }
 function se(n) {
@@ -7225,10 +7301,10 @@ function se(n) {
     })[e]
   );
 }
-function tr(n) {
+function ur(n) {
   return game.i18n.localize(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`);
 }
-async function Ji(n, e, t, i = game.i18n.localize("MAGNUSARCHIVES.Actions.Next")) {
+async function tn(n, e, t, i = game.i18n.localize("MAGNUSARCHIVES.Actions.Next")) {
   return foundry.applications.api.DialogV2.input({
     window: { title: n },
     content: `<div class="magnusarchives-dialog-fields">${e}</div>`,
@@ -7237,8 +7313,8 @@ async function Ji(n, e, t, i = game.i18n.localize("MAGNUSARCHIVES.Actions.Next")
     ok: { label: i }
   });
 }
-async function lu(n, e) {
-  const t = `${U}.${n}`, i = [];
+async function Cd(n, e) {
+  const t = `${G}.${n}`, i = [];
   try {
     const a = await game.packs.get(t)?.getIndex({ fields: ["type"] });
     for (const s of a ?? [])
@@ -7251,44 +7327,44 @@ async function lu(n, e) {
       a.type === e && i.push({ uuid: a.uuid, name: a.name });
   return i.sort((a, s) => a.name.localeCompare(s.name));
 }
-function cu(n) {
+function Ed(n) {
   return n.map((e) => `<option value="${se(e.uuid)}">${se(e.name)}</option>`).join("");
 }
-async function wa(n, e, t, i, a = "") {
-  const s = await lu(t, i);
+async function Ia(n, e, t, i, a = "") {
+  const s = await Cd(t, i);
   if (!s.length)
     return ui.notifications.warn(game.i18n.format("MAGNUSARCHIVES.Creation.NoneAvailable", { label: e })), null;
-  const o = await Ji(n, `<label>${e}<select name="uuid">${cu(s)}</select></label>${a}`);
-  return o ? { uuid: ei(o, "uuid"), data: o } : null;
+  const o = await tn(n, `<label>${e}<select name="uuid">${Ed(s)}</select></label>${a}`);
+  return o ? { uuid: ni(o, "uuid"), data: o } : null;
 }
-function ir(n) {
+function dr(n) {
   return [...n.items].find(
     (e) => e.type === "descriptor" && e.system.instance?.role === "primary"
   )?.name ?? null;
 }
-function nr(n) {
+function mr(n) {
   return [...n.items].find((e) => e.type === "characterType")?.name ?? null;
 }
-function du(n) {
+function Id(n) {
   return n.system.focusProgress.some((e) => e.provenance === "creation");
 }
-async function uu(n) {
+async function Rd(n) {
   const e = n.system.focusProgress.find((i) => i.provenance === "creation");
   return e ? (await fromUuid(e.focusUuid))?.name ?? "" : "";
 }
-async function mu(n) {
+async function Nd(n) {
   const e = (o) => `<label>${game.i18n.localize("MAGNUSARCHIVES.Creation.DescriptorWord")}
       <input name="descriptorLabel" type="text" placeholder="${se(o)}" value="${se(n.system.identity?.descriptorLabel ?? "")}">
     </label>
-    <p class="hint">${game.i18n.localize("MAGNUSARCHIVES.Creation.DescriptorWordHint")}</p>`, t = ir(n);
+    <p class="hint">${game.i18n.localize("MAGNUSARCHIVES.Creation.DescriptorWordHint")}</p>`, t = dr(n);
   if (t) {
-    const o = await Ji(
+    const o = await tn(
       game.i18n.localize("MAGNUSARCHIVES.Creation.StepDescriptor"),
       `<p>${game.i18n.format("MAGNUSARCHIVES.Creation.AlreadyChosen", { name: se(t) })}</p>${e(t)}`
     );
-    return o ? ei(o, "descriptorLabel") : null;
+    return o ? ni(o, "descriptorLabel") : null;
   }
-  const i = await wa(
+  const i = await Ia(
     game.i18n.localize("MAGNUSARCHIVES.Creation.StepDescriptor"),
     game.i18n.localize("MAGNUSARCHIVES.Creation.Descriptor"),
     "descriptors",
@@ -7297,11 +7373,11 @@ async function mu(n) {
   );
   if (!i) return null;
   const a = await fromUuid(i.uuid);
-  return a && await xn(n, a, "primary") ? ei(i.data, "descriptorLabel") : null;
+  return a && await jn(n, a, "primary") ? ni(i.data, "descriptorLabel") : null;
 }
-async function pu(n) {
-  if (nr(n)) return !0;
-  const e = await wa(
+async function Md(n) {
+  if (mr(n)) return !0;
+  const e = await Ia(
     game.i18n.localize("MAGNUSARCHIVES.Creation.StepType"),
     game.i18n.localize("MAGNUSARCHIVES.Creation.Type"),
     "types",
@@ -7309,11 +7385,11 @@ async function pu(n) {
   );
   if (!e) return !1;
   const t = await fromUuid(e.uuid);
-  return t ? Pn(n, t) : !1;
+  return t ? Ln(n, t) : !1;
 }
-async function fu(n) {
-  if (du(n)) return !0;
-  const e = await wa(
+async function Gd(n) {
+  if (Id(n)) return !0;
+  const e = await Ia(
     game.i18n.localize("MAGNUSARCHIVES.Creation.StepFocus"),
     game.i18n.localize("MAGNUSARCHIVES.Creation.Focus"),
     "foci",
@@ -7333,34 +7409,34 @@ async function fu(n) {
     return i instanceof ve || console.error(i), ui.notifications.error(game.i18n.localize(a)), !1;
   }
 }
-function gu(n) {
+function Ud(n) {
   const e = [
     ...n.querySelectorAll('input[name="might"], input[name="speed"], input[name="intellect"]')
   ], t = n.querySelector("[data-core-points-remaining]"), i = n.querySelector('button[data-action="ok"]'), a = () => {
-    const s = e.map((l) => Number(l.value)), o = s.every((l) => Number.isInteger(l) && l >= 0 && l <= 6), r = 6 - s.reduce((l, u) => l + u, 0);
+    const s = e.map((l) => Number(l.value)), o = s.every((l) => Number.isInteger(l) && l >= 0 && l <= 6), r = 6 - s.reduce((l, d) => l + d, 0);
     t && (t.value = String(r)), i && (i.disabled = !o || r !== 0);
   };
   e.forEach((s) => s.addEventListener("input", a)), a();
 }
-function ar(n, e) {
+function pr(n, e) {
   const t = n.system.derived.pools[e].max - n.system.stats[e].baseMax;
-  return ru + t;
+  return vd + t;
 }
-async function hu(n) {
-  const e = er.map(
-    (a) => `<label>${tr(a)} ${ar(n, a)} + <input name="${a}" type="number" min="0" max="6" value="0"></label>`
-  ).join(""), t = await Ji(
+async function kd(n) {
+  const e = cr.map(
+    (a) => `<label>${ur(a)} ${pr(n, a)} + <input name="${a}" type="number" min="0" max="6" value="0"></label>`
+  ).join(""), t = await tn(
     game.i18n.localize("MAGNUSARCHIVES.Creation.StepPools"),
     `<p>${game.i18n.localize("MAGNUSARCHIVES.Creation.PoolsPrompt")}</p>${e}
      <p>${game.i18n.localize("MAGNUSARCHIVES.Creation.PointsRemaining")}: <output data-core-points-remaining>6</output> / 6</p>`,
-    gu
+    Ud
   );
   if (!t) return null;
-  const i = { might: gn(t, "might"), speed: gn(t, "speed"), intellect: gn(t, "intellect") };
-  return Object.values(i).reduce((a, s) => a + s, 0) !== 6 || Object.values(i).some((a) => !Number.isInteger(a) || a < 0) ? (va(new Pe("invalid-pools", "Invalid Pool allocation.")), null) : i;
+  const i = { might: An(t, "might"), speed: An(t, "speed"), intellect: An(t, "intellect") };
+  return Object.values(i).reduce((a, s) => a + s, 0) !== 6 || Object.values(i).some((a) => !Number.isInteger(a) || a < 0) ? (Ra(new Pe("invalid-pools", "Invalid Pool allocation.")), null) : i;
 }
-function sr(n) {
-  const e = Yo(n);
+function fr(n) {
+  const e = sr(n);
   if (!e) return "";
   const t = (i, a) => `<li><strong>${game.i18n.localize(`MAGNUSARCHIVES.Arc.Beat.${i}`)}:</strong> ${se(a)}</li>`;
   return `<p>${se(e.summary)}</p><ul>
@@ -7370,42 +7446,42 @@ function sr(n) {
     ${t("resolution", e.beats.resolution)}
   </ul>`;
 }
-function yu(n) {
+function Hd(n) {
   const e = n.querySelector('select[name="arcKey"]'), t = n.querySelector("[data-arc-details]"), i = n.querySelector("[data-arc-custom]");
   if (!e) return;
   const a = () => {
-    t && (t.innerHTML = sr(e.value)), i && (i.hidden = e.value !== Ni);
+    t && (t.innerHTML = fr(e.value)), i && (i.hidden = e.value !== Ui);
   };
   e.addEventListener("change", a), a();
 }
-async function or(n, e) {
-  const t = n?.key || (n?.name ? Ni : ""), i = (r, l) => `<option value="${se(r)}"${r === t ? " selected" : ""}>${se(l)}</option>`, a = await Ji(
+async function gr(n, e) {
+  const t = n?.key || (n?.name ? Ui : ""), i = (r, l) => `<option value="${se(r)}"${r === t ? " selected" : ""}>${se(l)}</option>`, a = await tn(
     game.i18n.localize("MAGNUSARCHIVES.Creation.StepArc"),
     `<p>${game.i18n.localize("MAGNUSARCHIVES.Creation.ArcPrompt")}</p>
      <label>${game.i18n.localize("MAGNUSARCHIVES.Arc.Label")}<select name="arcKey">
        ${i("", game.i18n.localize("MAGNUSARCHIVES.Creation.NoArc"))}
-       ${Xo.map((r) => i(r.key, r.name)).join("")}
-       ${i(Ni, game.i18n.localize("MAGNUSARCHIVES.Creation.CustomArc"))}
+       ${ar.map((r) => i(r.key, r.name)).join("")}
+       ${i(Ui, game.i18n.localize("MAGNUSARCHIVES.Creation.CustomArc"))}
      </select></label>
      <label data-arc-custom hidden>${game.i18n.localize("MAGNUSARCHIVES.Creation.CustomArcName")}
        <input name="arcName" type="text" value="${se(n?.key ? "" : n?.name ?? "")}">
      </label>
      <div data-arc-details></div>`,
-    yu,
+    Hd,
     e
   );
   if (!a) return null;
-  const s = ei(a, "arcKey");
+  const s = ni(a, "arcKey");
   if (!s) return;
-  if (s === Ni) {
-    const r = ei(a, "arcName");
+  if (s === Ui) {
+    const r = ni(a, "arcName");
     return r ? { key: "", name: r } : void 0;
   }
-  const o = Yo(s);
+  const o = sr(s);
   return o ? { key: o.key, name: o.name } : void 0;
 }
-async function Su(n) {
-  const e = n.system.arc, t = await or(e, game.i18n.localize("MAGNUSARCHIVES.Actions.Apply"));
+async function $d(n) {
+  const e = n.system.arc, t = await gr(e, game.i18n.localize("MAGNUSARCHIVES.Actions.Apply"));
   t === null || !((t?.key ?? "") !== (e?.key ?? "") || (t?.name ?? "") !== (e?.name ?? "")) || await n.update({
     "system.arc.key": t?.key ?? "",
     "system.arc.name": t?.name ?? "",
@@ -7413,55 +7489,55 @@ async function Su(n) {
     "system.arc.stepsCompleted": 0
   });
 }
-function va(n) {
+function Ra(n) {
   const e = n instanceof Pe ? `MAGNUSARCHIVES.Creation.Errors.${n.code}` : "MAGNUSARCHIVES.Creation.Errors.Unexpected";
   n instanceof Pe || console.error(n), ui.notifications.error(game.i18n.localize(e));
 }
-async function Au(n) {
-  const e = n, t = await mu(e);
-  if (t === null || !await pu(e) || !await fu(e)) return;
-  const i = await hu(e);
+async function Vd(n) {
+  const e = n, t = await Nd(e);
+  if (t === null || !await Md(e) || !await Gd(e)) return;
+  const i = await kd(e);
   if (!i) return;
-  const a = await or(e.system.arc);
+  const a = await gr(e.system.arc);
   if (a === null) return;
-  const s = t || ir(e) || "", o = game.i18n.format("MAGNUSARCHIVES.Creation.ReviewIdentity", {
+  const s = t || dr(e) || "", o = game.i18n.format("MAGNUSARCHIVES.Creation.ReviewIdentity", {
     descriptor: se(s),
-    type: se(nr(e) ?? ""),
-    focus: se(await uu(e))
-  }), r = [...e.items].filter((d) => d.type === "skill");
+    type: se(mr(e) ?? ""),
+    focus: se(await Rd(e))
+  }), r = [...e.items].filter((c) => c.type === "skill");
   if (!await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Creation.StepReview") },
     content: `<div class="magnusarchives-dialog-fields">
       <p><strong>${o}</strong></p>
-      <p>${er.map((d) => `${tr(d)} ${ar(e, d) + i[d]}`).join(" · ")}</p>
+      <p>${cr.map((c) => `${ur(c)} ${pr(e, c) + i[c]}`).join(" · ")}</p>
       ${r.length ? `<ul>${r.map(
-      (d) => `<li>${se(d.name)} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${String(d.system.rank)}`)}</li>`
+      (c) => `<li>${se(c.name)} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${String(c.system.rank)}`)}</li>`
     ).join("")}</ul>` : ""}
       <p>${game.i18n.localize("MAGNUSARCHIVES.Arc.Label")}: ${se(a?.name ?? game.i18n.localize("MAGNUSARCHIVES.Creation.NoArc"))}</p>
     </div>`,
     yes: { label: game.i18n.localize("MAGNUSARCHIVES.Creation.Finalize") },
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
   })) return;
-  const u = { pools: i, descriptorLabel: t, ...a ? { arc: a } : {} };
+  const d = { pools: i, descriptorLabel: t, ...a ? { arc: a } : {} };
   try {
-    await game.magnusarchives.services.characterInitialization.setup(n, u), await n.sheet?.render({ force: !0 }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Creation.Completed"));
-  } catch (d) {
-    va(d);
+    await game.magnusarchives.services.characterInitialization.setup(n, d), await n.sheet?.render({ force: !0 }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Creation.Completed"));
+  } catch (c) {
+    Ra(c);
   }
 }
-async function ss(n, e) {
+async function cs(n, e) {
   try {
     await game.magnusarchives.services.characterInitialization.markInitialized(n, e), await n.sheet?.render({ force: !0 }), ui.notifications.info(
       game.i18n.localize(e === "skipped" ? "MAGNUSARCHIVES.Creation.Skipped" : "MAGNUSARCHIVES.Creation.Marked")
     );
   } catch (t) {
-    va(t);
+    Ra(t);
   }
 }
-function bi(n, e) {
+function wi(n, e) {
   return e.map((t) => n.system.graph.nodes.find((i) => i.id === t)?.abilitySnapshot.name || t).join(", ");
 }
-async function bu(n, e, t) {
+async function Dd(n, e, t) {
   return game.magnusarchives.services.focusAcquisition.hasEmbeddedAbility(n, e.uuid, t) ? !!await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Focus.UndoDeleteTitle") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.localize("MAGNUSARCHIVES.Focus.UndoDeletePrompt")}</p></div>`,
@@ -7469,7 +7545,7 @@ async function bu(n, e, t) {
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Focus.UndoKeepAbility") }
   }) : !1;
 }
-async function os(n, e, t, i = !1) {
+async function us(n, e, t, i = !1) {
   const a = e.system.graph.nodes.find((r) => r.id === t);
   if (!a || !await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Focus.UndoAcquisition") },
@@ -7477,7 +7553,7 @@ async function os(n, e, t, i = !1) {
     yes: { label: game.i18n.localize("MAGNUSARCHIVES.Focus.UndoAcquisition") },
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
   })) return;
-  const o = await bu(n, e, t);
+  const o = await Dd(n, e, t);
   try {
     const r = await game.magnusarchives.services.focusAcquisition.undo(n, e, t, {
       deleteAbility: o,
@@ -7489,15 +7565,15 @@ async function os(n, e, t, i = !1) {
       )
     ), r.invalidOwnedNodeIds.length > 0 && ui.notifications.warn(
       game.i18n.format("MAGNUSARCHIVES.Focus.ProgressionEdit.InvalidWarning", {
-        nodes: bi(e, r.invalidOwnedNodeIds)
+        nodes: wi(e, r.invalidOwnedNodeIds)
       })
     );
   } catch (r) {
-    if (r instanceof ue && r.code === "undo-dependent-nodes") {
+    if (r instanceof de && r.code === "undo-dependent-nodes") {
       if (!game.user.isGM) {
         ui.notifications.error(
           game.i18n.format("MAGNUSARCHIVES.Focus.Errors.UndoDependencies", {
-            nodes: bi(e, r.dependentNodeIds)
+            nodes: wi(e, r.dependentNodeIds)
           })
         );
         return;
@@ -7507,19 +7583,19 @@ async function os(n, e, t, i = !1) {
         content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format(
           "MAGNUSARCHIVES.Focus.ProgressionEdit.ForceUndoWarning",
           {
-            nodes: bi(e, r.dependentNodeIds)
+            nodes: wi(e, r.dependentNodeIds)
           }
         )}</p></div>`,
         yes: { label: game.i18n.localize("MAGNUSARCHIVES.Focus.ProgressionEdit.ForceUndo") },
         no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
       })) {
-        const u = await game.magnusarchives.services.focusAcquisition.undo(n, e, t, {
+        const d = await game.magnusarchives.services.focusAcquisition.undo(n, e, t, {
           deleteAbility: o,
           force: !0
         });
         ui.notifications.warn(
           game.i18n.format("MAGNUSARCHIVES.Focus.ProgressionEdit.InvalidWarning", {
-            nodes: bi(e, u.invalidOwnedNodeIds)
+            nodes: wi(e, d.invalidOwnedNodeIds)
           })
         );
       }
@@ -7528,7 +7604,7 @@ async function os(n, e, t, i = !1) {
     console.error(r), ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Focus.Errors.Unexpected"));
   }
 }
-async function wu(n, e, t) {
+async function Fd(n, e, t) {
   if (!game.user.isGM) return;
   const i = e.system.graph.nodes.find((s) => s.id === t);
   !i || !await foundry.applications.api.DialogV2.confirm({
@@ -7538,62 +7614,62 @@ async function wu(n, e, t) {
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
   }) || (await game.magnusarchives.services.focusAcquisition.markOwnedWithGmOverride(n, e, t), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Focus.ProgressionEdit.MarkedOwned")));
 }
-function rr(n) {
+function hr(n) {
   return [...n.items].filter((e) => e instanceof Item && e.type === "skill").map((e) => e).sort((e, t) => e.name.localeCompare(t.name));
 }
-function vu() {
+function Td() {
   return [...game.user.targets ?? []].flatMap((n) => {
-    const e = Do(n);
+    const e = Lo(n);
     if (e) return [e];
-    const t = Fo(n);
+    const t = jo(n);
     return t ? [t] : [];
   });
 }
-function rs(n, e) {
+function ds(n, e) {
   const t = Ye(n);
   if (t.length === 1) {
     const a = t[0];
     return `<input type="hidden" name="pool" value="${a}"><div class="roll-dialog-context roll-dialog-fixed-pool"><strong>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}</strong><span>${game.i18n.localize(`MAGNUSARCHIVES.Pools.${a[0].toUpperCase()}${a.slice(1)}`)}</span></div>`;
   }
   if (!e && t.length === 0) return "";
-  const i = t.length > 1 ? t : _l;
+  const i = t.length > 1 ? t : dc;
   return `<label>${game.i18n.localize("MAGNUSARCHIVES.Pools.Pool")}<select name="pool">${i.map((a) => `<option value="${a}">${game.i18n.localize(`MAGNUSARCHIVES.Pools.${a[0].toUpperCase()}${a.slice(1)}`)}</option>`).join("")}</select></label>`;
 }
-function Cu(n) {
+function zd(n) {
   return [
-    `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ManualSkillLevel")}">${ga(0, "manual:")}</optgroup>`,
+    `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Roll.ManualSkillLevel")}">${Aa(0, "manual:")}</optgroup>`,
     `<optgroup label="${game.i18n.localize("MAGNUSARCHIVES.Skill.Title")}">`,
-    ...rr(n).map(
+    ...hr(n).map(
       (e) => `<option value="${e.id}">${e.name} — ${game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${e.system.rank}`)}</option>`
     ),
     "</optgroup>"
   ].join("");
 }
-function Eu(n, e) {
+function Pd(n, e) {
   const t = re(e, "skillId");
-  return rr(n).find((i) => i.id === t);
+  return hr(n).find((i) => i.id === t);
 }
-function Iu(n) {
+function Od(n) {
   const e = re(n, "skillId");
   return e.startsWith("manual:") ? Number(e.slice(7)) : 0;
 }
-function ls(n) {
+function ms(n) {
   const e = re(n, "pool");
   return e === "might" || e === "speed" || e === "intellect" ? e : void 0;
 }
-async function Ru(n, e) {
+async function xd(n, e) {
   if (!game.magnusarchives.services.abilities.canUse(e)) return;
-  const t = Oe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = e.system.targetMode === "none" ? [] : vu(), o = s.filter((f) => f.type === "npc"), r = e.system.roll !== "none", l = e.system.targetMode === "none" ? "" : `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Combat.Targets")}</strong><span>${s.length ? s.map((f) => f.name).join(", ") : game.i18n.localize("MAGNUSARCHIVES.Common.None")}</span></div>`;
+  const t = xe(), i = t.enabledRuleModuleIds ?? [], a = game.magnusarchives.rules.resolveDifficultyPolicy(t.base, i), s = e.system.targetMode === "none" ? [] : Td(), o = s.filter((f) => f.type === "npc"), r = e.system.roll !== "none", l = e.system.targetMode === "none" ? "" : `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Combat.Targets")}</strong><span>${s.length ? s.map((f) => f.name).join(", ") : game.i18n.localize("MAGNUSARCHIVES.Common.None")}</span></div>`;
   if (!r) {
     const f = await foundry.applications.api.DialogV2.input({
       window: { title: `${game.i18n.localize("MAGNUSARCHIVES.Ability.Use")}: ${e.name}` },
-      content: `<div class="magnusarchives magnusarchives-dialog-fields"><p><strong>${e.name}</strong></p>${l}${rs(e, !1)}</div>`,
+      content: `<div class="magnusarchives magnusarchives-dialog-fields"><p><strong>${e.name}</strong></p>${l}${ds(e, !1)}</div>`,
       rejectClose: !1,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Ability.Use") }
     });
     if (!f) return;
     try {
-      const A = ls(f), v = await game.magnusarchives.services.abilities.executeNoRoll(n, e, {
+      const A = ms(f), v = await game.magnusarchives.services.abilities.executeNoRoll(n, e, {
         ...A ? { pool: A } : {},
         targets: s,
         enabledRuleModuleIds: i
@@ -7604,40 +7680,40 @@ async function Ru(n, e) {
     }
     return;
   }
-  const u = o.length > 0 ? `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Roll.Difficulty")}</strong><span>${game.i18n.localize("MAGNUSARCHIVES.Roll.HiddenValue")}</span></div>` : li(a.difficultyCeiling, !0), d = (f) => {
-    const A = Eu(n, f), v = ls(f);
+  const d = o.length > 0 ? `<div class="roll-dialog-context"><strong>${game.i18n.localize("MAGNUSARCHIVES.Roll.Difficulty")}</strong><span>${game.i18n.localize("MAGNUSARCHIVES.Roll.HiddenValue")}</span></div>` : di(a.difficultyCeiling, !0), c = (f) => {
+    const A = Pd(n, f), v = ms(f);
     return {
       ...v ? { pool: v } : {},
       targets: s,
-      difficulty: si(f),
+      difficulty: ri(f),
       ...A ? { skill: A } : {},
-      skillSteps: Iu(f),
-      assets: W(f, "assets"),
-      paidEffort: W(f, "paidEffort"),
-      damageEffort: W(f, "damageEffort"),
-      freeDamageEffort: W(f, "freeDamageEffort"),
-      freeEffort: W(f, "freeEffort"),
-      ...oi(f),
+      skillSteps: Od(f),
+      assets: _(f, "assets"),
+      paidEffort: _(f, "paidEffort"),
+      damageEffort: _(f, "damageEffort"),
+      freeDamageEffort: _(f, "freeDamageEffort"),
+      freeEffort: _(f, "freeEffort"),
+      ...li(f),
       enabledRuleModuleIds: i
     };
   }, p = (f) => {
-    const A = game.magnusarchives.services.abilities.buildRollPlan(n, e, d(f)).requests[0];
+    const A = game.magnusarchives.services.abilities.buildRollPlan(n, e, c(f)).requests[0];
     if (!A) throw new Error("Ability preview did not produce a roll request.");
     return A;
   }, y = `
     ${l}
-    ${u}
-    ${rs(e, !0)}
-    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${Cu(n)}</select></label>
+    ${d}
+    ${ds(e, !0)}
+    <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.SkillLevel")}<select name="skillId">${zd(n)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.Assets")}<select name="assets">${ye(a.assetLimit)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.EffortToEase")}<select name="paidEffort">${ye(n.system.derived.effort.max)}</select></label>
     ${e.system.roll === "attack" ? `<label>${game.i18n.localize("MAGNUSARCHIVES.Combat.DamageEffort")}<select name="damageEffort">${ye(n.system.derived.effort.max)}</select></label>
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeDamageEffort")}<input name="freeDamageEffort" type="number" value="0" min="0" step="1"></label>` : ""}
     <label>${game.i18n.localize("MAGNUSARCHIVES.Roll.FreeEffort")}<input name="freeEffort" type="number" value="0" min="0" step="1"></label>
-    ${ri()}`, m = game.magnusarchives.services.combat.policy(i), h = await foundry.applications.api.DialogV2.input({
+    ${ci()}`, m = game.magnusarchives.services.combat.policy(i), h = await foundry.applications.api.DialogV2.input({
     window: { title: `${game.i18n.localize("MAGNUSARCHIVES.Ability.Use")}: ${e.name}`, resizable: !0 },
     position: { width: 800 },
-    content: ci({
+    content: mi({
       identity: e.name,
       settings: y,
       ...e.system.roll === "attack" ? { attackSummary: " " } : {}
@@ -7645,7 +7721,7 @@ async function Ru(n, e) {
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Roll.Roll") },
     render: (f, A) => {
-      di(A.element, {
+      pi(A.element, {
         actor: n,
         policyRequest: t,
         buildRequest: p,
@@ -7674,11 +7750,11 @@ async function Ru(n, e) {
       let f = await game.magnusarchives.services.abilities.executeRoll(
         n,
         e,
-        d(h),
+        c(h),
         t
       );
       if (e.system.roll === "attack") {
-        const v = await qo(f);
+        const v = await Yo(f);
         v && (f = game.magnusarchives.services.abilities.chooseAttackOutcomes(f, v));
       }
       for (const v of f)
@@ -7689,19 +7765,19 @@ async function Ru(n, e) {
           ji()
         );
       const A = f[0];
-      A && await ai().requestFreeFromNaturalResult(n, A.execution.result);
+      A && await oi().requestFreeFromNaturalResult(n, A.execution.result);
     } catch (f) {
       ui.notifications.error(f instanceof Error ? f.message : String(f));
     }
 }
-function Nu(n) {
+function qd(n) {
   return game.i18n.localize(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`);
 }
-function Mu(n) {
+function Bd(n) {
   const e = String(n.pool ?? "");
   return e === "might" || e === "speed" || e === "intellect" ? e : null;
 }
-async function Gu(n, e) {
+async function Ld(n, e) {
   const t = Ye(e);
   if (e.system.cost.amount <= 0 || t.length === 0)
     throw new Error(game.i18n.localize("MAGNUSARCHIVES.Ability.Payment.NoCost"));
@@ -7710,10 +7786,10 @@ async function Gu(n, e) {
     const o = t.map(
       (l) => game.magnusarchives.services.abilities.previewPayment(n, e, l)
     ).map(
-      (l, u) => `
+      (l, d) => `
       <label class="ability-payment-choice">
-        <input type="radio" name="pool" value="${l.pool}" ${u === 0 ? "checked" : ""}>
-        <strong>${Nu(l.pool)}</strong>
+        <input type="radio" name="pool" value="${l.pool}" ${d === 0 ? "checked" : ""}>
+        <strong>${qd(l.pool)}</strong>
         <span>${game.i18n.localize("MAGNUSARCHIVES.Ability.Payment.Current")}: ${l.currentBefore}</span>
         <span>${game.i18n.localize("MAGNUSARCHIVES.Pools.Edge")}: ${l.edge}</span>
         <span>${game.i18n.localize("MAGNUSARCHIVES.Ability.Payment.Pay")}: ${l.costPaid}</span>
@@ -7725,24 +7801,24 @@ async function Gu(n, e) {
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Ability.Payment.Pay") }
     });
     if (!r) return;
-    if (i = Mu(r), !i || !t.includes(i)) throw new Error("Invalid Ability payment Pool.");
+    if (i = Bd(r), !i || !t.includes(i)) throw new Error("Invalid Ability payment Pool.");
   }
   const a = await game.magnusarchives.services.abilities.payCost(n, e, i);
   await game.magnusarchives.services.abilityChat.publishPayment(n, a);
 }
-const Uu = {
+const jd = {
   descriptor: { accepts: "descriptor", placeholder: "[DESCRIPTOR]" },
   species: { accepts: "species", placeholder: "[SPECIES]" },
   type: { accepts: "characterType", placeholder: "[TYPE]" },
   focus: { accepts: "focus", placeholder: "[FOCUS]" }
-}, ku = {
+}, _d = {
   "one-action": "MAGNUSARCHIVES.Hud.Recovery.Action",
   "10-minutes": "MAGNUSARCHIVES.Hud.Recovery.TenMinutes",
   "1-hour": "MAGNUSARCHIVES.Hud.Recovery.OneHour",
   "10-hours": "MAGNUSARCHIVES.Hud.Recovery.TenHours"
 };
 function zt(n, e) {
-  const t = Uu[n];
+  const t = jd[n];
   return {
     kind: n,
     accepts: t.accepts,
@@ -7756,36 +7832,36 @@ function zt(n, e) {
     ...e?.attachedAt !== void 0 ? { attachedAt: e.attachedAt } : {}
   };
 }
-const cs = {
+const ps = {
   primary: 0,
   additional: 1,
   custom: 1,
   speciesGranted: 2
 };
-function hn(n) {
+function bn(n) {
   return n.instanceId || n.id || n.uuid || `${n.role ?? "custom"}:${n.name.trim().toLocaleLowerCase("en-US")}`;
 }
-function Hu(n = []) {
+function Wd(n = []) {
   const e = /* @__PURE__ */ new Map();
   for (const t of n) {
-    const i = hn(t);
+    const i = bn(t);
     e.has(i) || e.set(i, t);
   }
   return [...e.values()].sort(
-    (t, i) => cs[t.role ?? "custom"] - cs[i.role ?? "custom"] || (t.attachedAt ?? 0) - (i.attachedAt ?? 0) || t.name.localeCompare(i.name, "en-US") || hn(t).localeCompare(hn(i), "en-US")
+    (t, i) => ps[t.role ?? "custom"] - ps[i.role ?? "custom"] || (t.attachedAt ?? 0) - (i.attachedAt ?? 0) || t.name.localeCompare(i.name, "en-US") || bn(t).localeCompare(bn(i), "en-US")
   );
 }
-function $u(n) {
+function Kd(n) {
   const e = n.trim().replace(/^[^a-z]+/i, "").toLocaleLowerCase("en-US");
   return /^(honest|honor|hour|heir)/.test(e) ? "AN" : /^(one|once|euro|user|use|uni(?:t|v|q))/.test(e) ? "A" : /^[aeiou]/.test(e) ? "AN" : "A";
 }
-function Vu(n = {}) {
-  const e = Hu(n.descriptors), t = n.descriptorLabel?.trim() ?? "", i = e.map((p) => {
+function Xd(n = {}) {
+  const e = Wd(n.descriptors), t = n.descriptorLabel?.trim() ?? "", i = e.map((p) => {
     const y = zt("descriptor", p);
     return t && p.role === "primary" ? { ...y, displayName: t.toLocaleUpperCase("en-US") } : y;
   });
   e.some((p) => p.role === "primary") || i.unshift(zt("descriptor"));
-  const a = n.species ? zt("species", n.species) : null, s = zt("type", n.type), o = zt("focus", n.focus), r = n.hideFocus !== !0, l = $u(i[0].displayName), d = [i.map((p) => p.displayName).join(" AND "), a?.displayName, s.displayName].filter(Boolean).join(" ");
+  const a = n.species ? zt("species", n.species) : null, s = zt("type", n.type), o = zt("focus", n.focus), r = n.hideFocus !== !0, l = Kd(i[0].displayName), c = [i.map((p) => p.displayName).join(" AND "), a?.displayName, s.displayName].filter(Boolean).join(" ");
   return {
     article: l,
     descriptors: i,
@@ -7793,10 +7869,10 @@ function Vu(n = {}) {
     type: s,
     focus: o,
     showFocus: r,
-    sentence: r ? `I AM ${l} ${d} WHO ${o.displayName}` : `I AM ${l} ${d}`
+    sentence: r ? `I AM ${l} ${c} WHO ${o.displayName}` : `I AM ${l} ${c}`
   };
 }
-function lr(n, e) {
+function yr(n, e) {
   const t = Math.max(0, Math.trunc(e)), i = Math.max(0, Math.min(t, Math.trunc(n)));
   return Array.from({ length: t }, (a, s) => ({
     index: s,
@@ -7804,74 +7880,74 @@ function lr(n, e) {
     targetCount: s + 1 === i ? i - 1 : s + 1
   }));
 }
-function Mi(n, e) {
+function ki(n, e) {
   return ["minor", "moderate", "major"].map((t) => ({
     severity: t,
     count: n[t],
     capacity: e[t],
     overCapacity: Math.max(0, n[t] - e[t]),
-    pips: lr(n[t], e[t])
+    pips: yr(n[t], e[t])
   }));
 }
-const Du = {
+const Yd = {
   hale: 0,
   hurt: 1,
   impaired: 3,
   debilitated: 2,
   dead: 0
 };
-function Fu(n, e) {
-  const t = ti(e), i = Et(n, e), a = t.indexOf(i);
+function Jd(n, e) {
+  const t = ai(e), i = Et(n, e), a = t.indexOf(i);
   return t.map((s, o) => ({
     step: s,
     label: `MAGNUSARCHIVES.DamageTrack.${s}`,
     hintLabel: `MAGNUSARCHIVES.DamageTrack.Hint.${s}`,
     noteLabels: Array.from(
-      { length: Du[s] },
+      { length: Yd[s] },
       (r, l) => `MAGNUSARCHIVES.DamageTrack.Note.${s}.${l + 1}`
     ),
     current: s === i,
     reached: o <= a
   }));
 }
-function Tu(n, e = 0) {
-  const t = Math.max(0, Math.trunc(n)), i = ki(t);
+function Qd(n, e = 0) {
+  const t = Math.max(0, Math.trunc(n)), i = Vi(t);
   return {
     value: t,
     level: i,
-    toNextLevel: Ks(t),
+    toNextLevel: ro(t),
     supernatural: Math.max(0, Math.trunc(e)),
-    pips: lr(t - i * 3, 3)
+    pips: yr(t - i * 3, 3)
   };
 }
-function zu(n) {
-  return (Array.isArray(n) ? n : lt(n)).map((t) => {
+function Zd(n) {
+  return (Array.isArray(n) ? n : ct(n)).map((t) => {
     const i = t.used;
-    return { id: t.id, type: t.type, used: i, available: !i, shortLabel: ku[t.type] };
+    return { id: t.id, type: t.type, used: i, available: !i, shortLabel: _d[t.type] };
   });
 }
-function cr(n, e) {
+function Sr(n, e) {
   const t = Number.isFinite(e) ? Math.max(0, e) : 0, i = Number.isFinite(n) ? Math.max(0, Math.min(t, n)) : 0, a = t > 0 ? i / t : 0;
   return { current: i, max: t, ratio: a, percent: a * 100 };
 }
-const Pu = ["name", "rank"], ds = {
+const em = ["name", "rank"], fs = {
   expert: 0,
   specialized: 1,
   trained: 2,
   untrained: 3,
   inability: 4
 };
-function xu(n) {
-  return Pu.includes(n);
+function tm(n) {
+  return em.includes(n);
 }
-function qu(n, e) {
-  return [...n].sort((t, i) => (e === "rank" ? ds[t.rank] - ds[i.rank] : 0) || t.name.localeCompare(i.name, "en-US"));
+function im(n, e) {
+  return [...n].sort((t, i) => (e === "rank" ? fs[t.rank] - fs[i.rank] : 0) || t.name.localeCompare(i.name, "en-US"));
 }
-function Ou(n) {
+function nm(n) {
   const e = n.system.grantedBy;
   return !e || e.status === "retained" ? !0 : !e.sourceUuid && !e.instanceId && !e.grantId;
 }
-function us(n) {
+function gs(n) {
   const e = Ye(n), t = Number.isInteger(n.system.cost.amount) && n.system.cost.amount > 0 ? n.system.cost.amount : 0;
   return {
     archived: n.system.archived === !0,
@@ -7882,14 +7958,14 @@ function us(n) {
       payable: t > 0 && e.length > 0
     },
     description: n.system.description.trim(),
-    canDelete: Ou(n)
+    canDelete: nm(n)
   };
 }
-function Bu(n) {
+function am(n) {
   const e = new Intl.Collator("en-US", { sensitivity: "base", numeric: !0 });
   return n.map((t, i) => ({ ability: t, index: i })).sort((t, i) => +(t.ability.system.archived === !0) - +(i.ability.system.archived === !0) || e.compare(t.ability.name, i.ability.name) || t.index - i.index).map(({ ability: t }) => t);
 }
-class Lu {
+class sm {
   #e = /* @__PURE__ */ new Set();
   isExpanded(e) {
     return this.#e.has(e);
@@ -7906,56 +7982,56 @@ class Lu {
       t.has(i) || this.#e.delete(i);
   }
 }
-function Qi(n) {
+function nn(n) {
   return String(n.level ?? "1").trim() || "1";
 }
-function Fi(n) {
-  return !/^\d+$/.test(Qi(n));
+function Pi(n) {
+  return !/^\d+$/.test(nn(n));
 }
-function qn(n) {
+function _n(n) {
   return n.depleted !== !0;
 }
-function dr(n) {
-  return Kn.includes(n) ? n : "subtle";
+function Ar(n) {
+  return Zn.includes(n) ? n : "subtle";
 }
-function ur(n) {
-  return Xn.includes(n) ? n : "low";
+function br(n) {
+  return ea.includes(n) ? n : "low";
 }
-function Ca(n) {
+function Na(n) {
   const e = Number(n.level);
-  return n.levelOverride === !0 && Number.isInteger(e) && e >= 1 ? e : dr(n.manifestation) === "manifest" ? 6 : 4;
+  return n.levelOverride === !0 && Number.isInteger(e) && e >= 1 ? e : Ar(n.manifestation) === "manifest" ? 6 : 4;
 }
-const On = ["equipment", "cypher", "artifact"];
-function ms(n, e) {
+const Wn = ["equipment", "cypher", "artifact"];
+function hs(n, e) {
   const t = Number(n);
   return Number.isInteger(t) && t >= 0 ? t : e;
 }
-function Gi(n) {
-  return On.includes(n);
+function Hi(n) {
+  return Wn.includes(n);
 }
-function ju(n) {
-  if (!Gi(n.type)) return null;
+function om(n) {
+  if (!Hi(n.type)) return null;
   const e = n.system.depletion && typeof n.system.depletion == "object" ? n.system.depletion : null;
   return {
     id: n.id,
     name: n.name,
     type: n.type,
-    level: n.type === "cypher" ? Ca(n.system) : n.type === "artifact" ? Qi(n.system) : null,
-    levelRollable: n.type === "artifact" && Fi(n.system),
-    power: n.type === "cypher" ? ur(n.system.power) : null,
-    quantity: n.type === "equipment" ? ms(n.system.quantity, 1) : null,
+    level: n.type === "cypher" ? Na(n.system) : n.type === "artifact" ? nn(n.system) : null,
+    levelRollable: n.type === "artifact" && Pi(n.system),
+    power: n.type === "cypher" ? br(n.system.power) : null,
+    quantity: n.type === "equipment" ? hs(n.system.quantity, 1) : null,
     equipped: n.type === "equipment" && typeof n.system.equipped == "boolean" ? n.system.equipped : null,
     description: typeof n.system.description == "string" ? n.system.description.trim() : "",
     depleted: n.type === "artifact" && n.system.depleted === !0,
-    usable: n.type !== "artifact" || qn(n.system),
+    usable: n.type !== "artifact" || _n(n.system),
     depletion: n.type === "artifact" && e ? {
       enabled: !!e.enabled,
       formula: String(e.formula || `1${String(e.die ?? "d6")}`),
-      threshold: ms(e.threshold, 1)
+      threshold: hs(e.threshold, 1)
     } : null
   };
 }
-class ps {
+class ys {
   #e = /* @__PURE__ */ new Set();
   isExpanded(e) {
     return this.#e.has(e);
@@ -7972,7 +8048,7 @@ class ps {
       t.has(i) || this.#e.delete(i);
   }
 }
-function Bn(n) {
+function Kn(n) {
   const e = n.track, t = n.severity, i = n.count, a = i === void 0 || i.trim() === "" ? Number.NaN : Number(i);
   if (e !== "character" && e !== "shield" || !ge.includes(t) || !Number.isInteger(a) || a < 0)
     throw new Error("Invalid Wound count action data.");
@@ -7983,45 +8059,45 @@ function Bn(n) {
   }
   return { track: e, severity: t, count: a };
 }
-async function Wu(n, e) {
-  const t = ct(e);
+async function rm(n, e) {
+  const t = ut(e);
   if (!t) throw new Error("Weapon family must not be blank.");
   const i = le([...n.system.proficiencies.weaponFamilies, t]);
   return await n.update({ "system.proficiencies.weaponFamilies": i }), i;
 }
-async function _u(n, e) {
-  const t = ct(e), i = le(n.system.proficiencies.weaponFamilies).filter((a) => a !== t);
+async function lm(n, e) {
+  const t = ut(e), i = le(n.system.proficiencies.weaponFamilies).filter((a) => a !== t);
   return await n.update({ "system.proficiencies.weaponFamilies": i }), i;
 }
-async function Ku(n) {
+async function cm(n) {
   const e = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Settings.Character.AddWeaponFamily") },
     content: `<div class="magnusarchives magnusarchives-dialog"><label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.Settings.Character.WeaponFamily")}
       <input name="family" type="text" list="magnusarchives-character-weapon-families" required autofocus>
-      <datalist id="magnusarchives-character-weapon-families">${ao.map((t) => `<option value="${At(t)}"></option>`).join("")}</datalist>
+      <datalist id="magnusarchives-character-weapon-families">${So.map((t) => `<option value="${At(t)}"></option>`).join("")}</datalist>
     </label></div>`,
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Add") }
   });
-  e && await Wu(n, e.family);
+  e && await rm(n, e.family);
 }
-function Xu(n) {
+function um(n) {
   const e = n.family, t = n.category;
   if (e !== "weapon" && e !== "armor") throw new Error("Invalid familiarity action data.");
   if (!t || !(e === "weapon" ? Le : je).includes(t)) throw new Error("Invalid familiarity action data.");
   return { family: e, category: t };
 }
-function Yu(n, e) {
+function dm(n, e) {
   const t = /* @__PURE__ */ new Set([...Le, ...je]), i = new Set(
     n.filter((a) => t.has(a))
   );
   return i.has(e) ? i.delete(e) : i.add(e), [...i];
 }
-async function Ju(n, e, t) {
-  const i = e === "weapon" ? "weaponCategories" : "armorCategories", a = Yu(n.system.proficiencies[i], t);
+async function mm(n, e, t) {
+  const i = e === "weapon" ? "weaponCategories" : "armorCategories", a = dm(n.system.proficiencies[i], t);
   return await n.update({ [`system.proficiencies.${i}`]: a }), a;
 }
-function wi(n) {
+function vi(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -8033,33 +8109,33 @@ function wi(n) {
     })[e]
   );
 }
-function Qu(n) {
+function pm(n) {
   const e = n ?? { category: "Accuracy", shifts: 1, specification: "", description: "" };
   return `<div class="magnusarchives magnusarchives-dialog magnusarchives-power-shift-dialog">
     <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.PowerShifts.Category")}
-      <input name="category" type="text" value="${wi(e.category)}" list="magnusarchives-power-shift-categories" required>
-      <datalist id="magnusarchives-power-shift-categories">${rl.map((t) => `<option value="${wi(t)}"></option>`).join("")}</datalist>
+      <input name="category" type="text" value="${vi(e.category)}" list="magnusarchives-power-shift-categories" required>
+      <datalist id="magnusarchives-power-shift-categories">${Il.map((t) => `<option value="${vi(t)}"></option>`).join("")}</datalist>
     </label>
     <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.PowerShifts.Shifts")}
       <input name="shifts" type="number" min="1" step="1" value="${e.shifts}" required>
     </label>
     <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.PowerShifts.Specification")}
-      <input name="specification" type="text" value="${wi(e.specification)}">
+      <input name="specification" type="text" value="${vi(e.specification)}">
     </label>
     <label class="magnusarchives-dialog-field">${game.i18n.localize("MAGNUSARCHIVES.PowerShifts.Description")}
-      <textarea name="description" rows="3">${wi(e.description)}</textarea>
+      <textarea name="description" rows="3">${vi(e.description)}</textarea>
     </label>
   </div>`;
 }
-async function fs(n, e, t) {
+async function Ss(n, e, t) {
   const i = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize(t ? "MAGNUSARCHIVES.PowerShifts.Edit" : "MAGNUSARCHIVES.PowerShifts.Add") },
-    content: Qu(t),
+    content: pm(t),
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Save") }
   });
   if (!i) return;
-  const a = ul(e, {
+  const a = Gl(e, {
     ...t ? { id: t.id } : {},
     category: String(i.category ?? ""),
     shifts: Number(i.shifts),
@@ -8068,26 +8144,26 @@ async function fs(n, e, t) {
   });
   await n.update({ "system.powerShifts": a });
 }
-async function Zu(n, e, t) {
-  await n.update({ "system.powerShifts": ml(e, t) });
+async function fm(n, e, t) {
+  await n.update({ "system.powerShifts": Ul(e, t) });
 }
-const vi = "system." + U;
-function mr() {
+const Ci = "system." + G;
+function wr() {
   return [...game.users];
 }
-function gs() {
-  return mr().filter((n) => n.active && n.isGM).sort((n, e) => n.id.localeCompare(e.id))[0] ?? null;
+function As() {
+  return wr().filter((n) => n.active && n.isGM).sort((n, e) => n.id.localeCompare(e.id))[0] ?? null;
 }
-function hs(n, e) {
+function bs(n, e) {
   return e.isGM || n.testUserPermission(e, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER);
 }
-function em(n) {
+function gm(n) {
   return [...game.messages].some((e) => {
-    const t = e.getFlag(U, "playerIntrusion");
+    const t = e.getFlag(G, "playerIntrusion");
     return !!(t && typeof t == "object" && t.requestId === n);
   });
 }
-class tm {
+class hm {
   #e;
   #t;
   #i = /* @__PURE__ */ new Set();
@@ -8096,12 +8172,12 @@ class tm {
     this.#e = e, this.#t = t;
   }
   initialize() {
-    game.socket.on(vi, (e) => {
-      this.#l(e);
+    game.socket.on(Ci, (e) => {
+      this.#s(e);
     });
   }
   async activate(e) {
-    if (!hs(e, game.user))
+    if (!bs(e, game.user))
       throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.NotAuthorized"));
     if (!this.#e.canUse(e))
       throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.RequiresXP"));
@@ -8114,8 +8190,8 @@ class tm {
         yes: { label: game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.Confirm") },
         no: { label: game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.Cancel") }
       })) return !1;
-      const i = _e(), a = gs();
-      return a && a.id !== game.user.id ? game.socket.emit(vi, {
+      const i = We(), a = As();
+      return a && a.id !== game.user.id ? game.socket.emit(Ci, {
         type: "player-intrusion-request",
         requestId: i,
         actorUuid: e.uuid,
@@ -8126,14 +8202,14 @@ class tm {
     }
   }
   async #a(e, t, i) {
-    if (!(this.#n.has(e) || em(e))) {
+    if (!(this.#n.has(e) || gm(e))) {
       this.#n.add(e);
       try {
         const s = await fromUuid(t);
         if (!s || s.type !== "character" || s.uuid !== t)
           throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.CharacterMissing"));
-        const o = mr().find((l) => l.id === i && l.active);
-        if (!o || !hs(s, o))
+        const o = wr().find((l) => l.id === i && l.active);
+        if (!o || !bs(s, o))
           throw new Error(game.i18n.localize("MAGNUSARCHIVES.Intrusion.Player.NotAuthorized"));
         const r = await this.#e.spend(s, e);
         await this.#t.publish(r, s), Hooks.callAll("magnusarchivesPlayerIntrusionCreated", r, s);
@@ -8142,7 +8218,7 @@ class tm {
       }
     }
   }
-  async #l(e) {
+  async #s(e) {
     if (!e || typeof e != "object") return;
     const t = e.type;
     if (t !== "player-intrusion-request" && t !== "player-intrusion-result") return;
@@ -8151,17 +8227,17 @@ class tm {
       i.recipientUserId === game.user.id && !i.success && i.error && ui.notifications.error(i.error);
       return;
     }
-    const a = gs();
+    const a = As();
     if (!(!game.user.isGM || a?.id !== game.user.id))
       try {
-        await this.#a(i.requestId, i.actorUuid, i.requesterUserId), game.socket.emit(vi, {
+        await this.#a(i.requestId, i.actorUuid, i.requesterUserId), game.socket.emit(Ci, {
           type: "player-intrusion-result",
           requestId: i.requestId,
           recipientUserId: i.requesterUserId,
           success: !0
         });
       } catch (s) {
-        game.socket.emit(vi, {
+        game.socket.emit(Ci, {
           type: "player-intrusion-result",
           requestId: i.requestId,
           recipientUserId: i.requesterUserId,
@@ -8171,48 +8247,48 @@ class tm {
       }
   }
 }
-let Kt = null;
-function im(n, e) {
-  return Kt = new tm(n, e), Kt.initialize(), Kt;
+let Yt = null;
+function ym(n, e) {
+  return Yt = new hm(n, e), Yt.initialize(), Yt;
 }
-function nm() {
-  if (!Kt) throw new Error("Player Intrusion controller is not ready.");
-  return Kt;
+function Sm() {
+  if (!Yt) throw new Error("Player Intrusion controller is not ready.");
+  return Yt;
 }
-const yn = "is-quick-roll-pulse";
-function am(n) {
-  n.classList.remove(yn), n.offsetWidth, n.classList.add(yn), n.addEventListener(
+const wn = "is-quick-roll-pulse";
+function Am(n) {
+  n.classList.remove(wn), n.offsetWidth, n.classList.add(wn), n.addEventListener(
     "animationend",
     () => {
-      n.classList.remove(yn);
+      n.classList.remove(wn);
     },
     { once: !0 }
   );
 }
-const sm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2);
-function ys(n) {
+const bm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2);
+function ws(n) {
   const e = n.dataset.severity, t = n.dataset.woundId;
   if (!ge.includes(e) || !t)
     throw new Error("Invalid Wound action data.");
   return { severity: e, woundId: t };
 }
-function x(n) {
+function O(n) {
   const e = n.dataset.itemId;
   if (!e) throw new Error("Missing Item ID.");
   return e;
 }
-function om(n) {
+function wm(n) {
   return game.i18n.localize(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`);
 }
-function Sn(n) {
+function vn(n) {
   return n > 0 ? `+${n}` : String(n);
 }
-function et(n) {
+function tt(n) {
   const e = n.dataset.focusUuid, t = n.dataset.nodeId;
   if (!e || !t) throw new Error("Missing Focus node action data.");
   return { focusUuid: e, nodeId: t };
 }
-const rm = {
+const vm = {
   "not-character": "MAGNUSARCHIVES.Focus.Errors.NotCharacter",
   "node-not-found": "MAGNUSARCHIVES.Focus.Errors.NodeNotFound",
   "progress-missing": "MAGNUSARCHIVES.Focus.Errors.ProgressMissing",
@@ -8234,7 +8310,7 @@ async function Fe(n, e) {
   const t = n.items.get(e);
   return t?.type === "focus" ? t : null;
 }
-const Ss = /* @__PURE__ */ new Set([
+const vs = /* @__PURE__ */ new Set([
   "applyWound",
   "setCharacterWoundCount",
   "setShieldWoundCount",
@@ -8315,39 +8391,39 @@ const Ss = /* @__PURE__ */ new Set([
   "rollInventoryDepletion",
   "rollArtifactLevel",
   "playerIntrusion"
-]), lm = ["none", "opening", "steps", "climax", "resolution", "complete"];
-function cm(n) {
+]), Cm = ["none", "opening", "steps", "climax", "resolution", "complete"];
+function Em(n) {
   const e = n?.stage ?? "none";
   return {
     chosen: !!n?.name,
     name: n?.name ?? "",
-    details: n?.key ? sr(n.key) : "",
+    details: n?.key ? fr(n.key) : "",
     stage: e,
     stepsCompleted: n?.stepsCompleted ?? 0,
     notes: n?.notes ?? "",
-    stages: lm.map((t) => ({
+    stages: Cm.map((t) => ({
       value: t,
       label: game.i18n.localize(`MAGNUSARCHIVES.Arc.StageName.${t}`),
       selected: t === e
     }))
   };
 }
-class C extends sm {
-  #e = new Lo();
-  #t = new jo();
+class C extends bm {
+  #e = new Zo();
+  #t = new er();
   #i = null;
   #n = !1;
   #a = "name";
-  #l = new Lu();
-  #r = new ps();
-  #s = new ps();
+  #s = new sm();
+  #r = new ys();
+  #l = new ys();
   #c = null;
   #o = null;
-  #d = "skills";
+  #u = "skills";
   static DEFAULT_OPTIONS = {
-    ...ra,
+    ...da,
     classes: ["magnusarchives", "sheet", "actor", "character-sheet"],
-    actions: ca(
+    actions: pa(
       {
         applyWound: C.#J,
         adjustStress: C.#Q,
@@ -8359,8 +8435,8 @@ class C extends sm {
         toggleFamiliarity: C.#ae,
         addWeaponFamily: C.#se,
         removeWeaponFamily: C.#oe,
-        editWound: C.#de,
-        deleteWound: C.#ue,
+        editWound: C.#ue,
+        deleteWound: C.#de,
         poolDamage: C.#me,
         recovery: C.#pe,
         recoveryType: C.#fe,
@@ -8399,14 +8475,14 @@ class C extends sm {
         gmAcquireFocusNode: C.#Te,
         purchaseAdvancement: C.#ze,
         undoAdvancement: C.#Pe,
-        advanceTier: C.#xe,
-        completeProgressionGuidance: C.#qe,
-        resetProgressionGuidance: C.#Oe,
+        advanceTier: C.#Oe,
+        completeProgressionGuidance: C.#xe,
+        resetProgressionGuidance: C.#qe,
         addFocus: C.#Be,
         removeFocus: C.#Le,
         toggleGmProgressionEdit: C.#je,
-        undoFocusAcquisition: C.#We,
-        gmMarkFocusOwned: C.#_e,
+        undoFocusAcquisition: C.#_e,
+        gmMarkFocusOwned: C.#We,
         gmRemoveFocusOwned: C.#Ke,
         beginCoreSetup: C.#Xe,
         skipCoreSetup: C.#Je,
@@ -8426,24 +8502,24 @@ class C extends sm {
         inspectGrantedItem: C.#T,
         createAbility: C.#P,
         useAbility: C.#z,
-        payAbilityCost: C.#O,
+        payAbilityCost: C.#q,
         toggleAbilityArchived: C.#B,
-        toggleAbilityDetails: C.#x,
-        inspectAbility: C.#q,
+        toggleAbilityDetails: C.#O,
+        inspectAbility: C.#x,
         deleteAbility: C.#L,
         addPowerShift: C.#re,
         editPowerShift: C.#le,
         deletePowerShift: C.#ce,
         sendItemToChat: C.#Y,
         createInventoryItem: C.#j,
-        openInventoryItem: C.#W,
+        openInventoryItem: C.#_,
         deleteInventoryItem: C.#K,
-        toggleInventoryDetails: C.#_,
+        toggleInventoryDetails: C.#W,
         rollInventoryDepletion: C.#N,
         rollArtifactLevel: C.#X,
         playerIntrusion: C.#ye
       },
-      Ss
+      vs
     ),
     position: { width: 760, height: 760 },
     window: { resizable: !0 }
@@ -8466,17 +8542,17 @@ class C extends sm {
     }
   };
   async _onRender(e, t) {
-    if (await super._onRender(e, t), da(this.element, this.isEditable, Ss), this.#o) {
-      this.#d = this.#o.activeTab;
+    if (await super._onRender(e, t), fa(this.element, this.isEditable, vs), this.#o) {
+      this.#u = this.#o.activeTab;
       const i = this.changeTab;
-      typeof i == "function" && i.call(this, this.#d, "primary"), hd(this.element, this.#o), this.#o = null;
+      typeof i == "function" && i.call(this, this.#u, "primary"), ku(this.element, this.#o), this.#o = null;
     }
-    this.#e.bind(this.element), this.#t.bind(this.element), this.#H(), this.#u();
+    this.#e.bind(this.element), this.#t.bind(this.element), this.#H(), this.#d();
   }
   _onClose(e) {
     this.#i?.abort(), this.#i = null, this.#e.disconnect(), this.#t.disconnect(), this.#c?.abort(), this.#c = null, super._onClose(e);
   }
-  #u() {
+  #d() {
     this.#c?.abort(), this.#c = null;
     const e = [...this.element.querySelectorAll("input[data-inventory-quantity]")], t = [
       ...this.element.querySelectorAll(
@@ -8516,47 +8592,47 @@ class C extends sm {
   async _onDropDocument(e, t) {
     if (!this.isEditable) return null;
     const i = t, s = (e.target instanceof Element ? e.target.closest("[data-hud-drop]") : null)?.dataset.hudDrop;
-    return s && i?.type !== s ? (ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Hud.InvalidIdentityDrop")), null) : i?.type === "focus" ? (await es(this.actor, i), i) : i?.type === "characterType" ? (await Pn(this.actor, i), i) : i?.type === "descriptor" ? (await xn(this.actor, i), i) : i?.type === "species" ? (await as(this.actor, i), i) : i?.type === "genre" ? (await zn(this.actor, i), i) : super._onDropDocument(e, t);
+    return s && i?.type !== s ? (ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Hud.InvalidIdentityDrop")), null) : i?.type === "focus" ? (await as(this.actor, i), i) : i?.type === "characterType" ? (await Ln(this.actor, i), i) : i?.type === "descriptor" ? (await jn(this.actor, i), i) : i?.type === "species" ? (await ls(this.actor, i), i) : i?.type === "genre" ? (await Bn(this.actor, i), i) : super._onDropDocument(e, t);
   }
   static async #A() {
-    await Pn(this.actor);
+    await Ln(this.actor);
   }
   static async #f() {
-    await xn(this.actor);
+    await jn(this.actor);
   }
   static async #p() {
-    await as(this.actor);
+    await ls(this.actor);
   }
   static async #h() {
-    await zn(this.actor);
+    await Bn(this.actor);
   }
   static async #m() {
     await (await game.magnusarchives.services.genres.active(this.actor))?.sheet?.render(!0);
   }
   static async #S() {
-    await Wd(this.actor);
+    await rd(this.actor);
   }
   static async #w(e, t) {
     const i = t.dataset.choiceId;
-    i && await _d(this.actor, i);
+    i && await ld(this.actor, i);
   }
   static async #V() {
-    await Kd(this.actor), await this.render({ force: !0 });
+    await cd(this.actor), await this.render({ force: !0 });
   }
   static async #D(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     i?.type !== "characterType" && i?.type !== "descriptor" && i?.type !== "species" || await i.sheet?.render(!0);
   }
   static async #F(e, t) {
-    await ou(this.actor, x(t));
+    await wd(this.actor, O(t));
   }
   static async #T(e, t) {
-    await this.actor.items.get(x(t))?.sheet?.render(!0);
+    await this.actor.items.get(O(t))?.sheet?.render(!0);
   }
   static async #z(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "ability") throw new Error("Ability Item not found.");
-    await Ru(this.actor, i);
+    await xd(this.actor, i);
   }
   static async #P() {
     await (await this.actor.createEmbeddedDocuments("Item", [
@@ -8566,9 +8642,9 @@ class C extends sm {
       }
     ]))[0]?.sheet?.render(!0);
   }
-  static #x(e, t) {
+  static #O(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = x(t), a = this.#l.toggle(i), s = t.closest(".compact-ability");
+    const i = O(t), a = this.#s.toggle(i), s = t.closest(".compact-ability");
     if (!s) return;
     s.classList.toggle("is-expanded", a);
     const o = s.querySelector(".compact-ability-details");
@@ -8576,18 +8652,18 @@ class C extends sm {
     for (const r of s.querySelectorAll("[data-action='toggleAbilityDetails']"))
       r.setAttribute("aria-expanded", String(a));
   }
-  static async #q(e, t) {
+  static async #x(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "ability") throw new Error("Ability Item not found.");
     await i.sheet?.render(!0);
   }
-  static async #O(e, t) {
+  static async #q(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "ability") throw new Error("Ability Item not found.");
     try {
-      await Gu(
+      await Ld(
         this.actor,
         i
       );
@@ -8597,16 +8673,16 @@ class C extends sm {
   }
   static async #B(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "ability") throw new Error("Ability Item not found.");
     const a = i.system.archived === !0;
     await i.update({ "system.archived": !a });
   }
   static async #L(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "ability") throw new Error("Ability Item not found.");
-    if (!us(i).canDelete) {
+    if (!gs(i).canDelete) {
       ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Ability.DeleteGranted"));
       return;
     }
@@ -8615,11 +8691,11 @@ class C extends sm {
       content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Ability.DeleteConfirm", { name: i.name })}</p></div>`,
       yes: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Delete") },
       no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
-    }) && (this.#l.remove(i.id), await i.delete());
+    }) && (this.#s.remove(i.id), await i.delete());
   }
   static async #j(e, t) {
     const i = t.dataset.itemType;
-    if (!Gi(i)) throw new Error("Invalid Inventory Item type.");
+    if (!Hi(i)) throw new Error("Invalid Inventory Item type.");
     await (await this.actor.createEmbeddedDocuments("Item", [
       {
         name: game.i18n.localize(`MAGNUSARCHIVES.Inventory.New.${i}`),
@@ -8627,22 +8703,22 @@ class C extends sm {
       }
     ]))[0]?.sheet?.render(!0);
   }
-  static async #W(e, t) {
-    const i = this.actor.items.get(x(t));
-    if (!i || !Gi(i.type)) throw new Error("Inventory Item not found.");
+  static async #_(e, t) {
+    const i = this.actor.items.get(O(t));
+    if (!i || !Hi(i.type)) throw new Error("Inventory Item not found.");
     await i.sheet?.render(!0);
   }
-  static #_(e, t) {
+  static #W(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = x(t), a = this.#r.toggle(i), s = t.closest(".compact-inventory-item");
+    const i = O(t), a = this.#r.toggle(i), s = t.closest(".compact-inventory-item");
     if (!s) return;
     s.classList.toggle("is-expanded", a);
     const o = s.querySelector(".compact-inventory-details");
     o && (o.hidden = !a), t.setAttribute("aria-expanded", String(a));
   }
   static async #K(e, t) {
-    const i = this.actor.items.get(x(t));
-    if (!i || !Gi(i.type)) throw new Error("Inventory Item not found.");
+    const i = this.actor.items.get(O(t));
+    if (!i || !Hi(i.type)) throw new Error("Inventory Item not found.");
     await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Inventory.DeleteTitle") },
       content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Inventory.DeleteConfirm", { name: i.name })}</p></div>`,
@@ -8651,12 +8727,12 @@ class C extends sm {
     }) && (this.#r.remove(i.id), await i.delete());
   }
   static async #N(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "artifact") throw new Error("Artifact Item not found.");
-    await Di(i);
+    await zi(i);
   }
   static async #X(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "artifact") throw new Error("Artifact Item not found.");
     try {
       const a = await game.magnusarchives.services.artifacts.rollLevel(i);
@@ -8667,15 +8743,15 @@ class C extends sm {
   }
   static async #Y(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
-    if (!i || !["ability", "weapon", "shield", "armor", ...On].includes(
+    const i = this.actor.items.get(O(t));
+    if (!i || !["ability", "weapon", "shield", "armor", ...Wn].includes(
       i.type
     ))
       throw new Error("Chat Item not found.");
     await game.magnusarchives.services.itemChat.publish(i);
   }
   static async #J() {
-    await Hc(this.actor);
+    await Wc(this.actor);
   }
   static async #Q(e, t) {
     const i = Number(t.dataset.delta ?? "0");
@@ -8699,7 +8775,7 @@ class C extends sm {
   static async #ie(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable || !game.user.isGM && !this.actor.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER))
       return;
-    const i = Bn(t.dataset);
+    const i = Kn(t.dataset);
     if (i.track !== "character") throw new Error("Invalid Character Wound count action data.");
     await game.magnusarchives.services.wounds.setCount(
       this.actor,
@@ -8710,7 +8786,7 @@ class C extends sm {
   static async #ne(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable || !game.user.isGM && !this.actor.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER))
       return;
-    const i = Bn(t.dataset);
+    const i = Kn(t.dataset);
     if (i.track !== "shield") throw new Error("Invalid Shield Wound count action data.");
     const a = this.actor.items.get(i.shieldId);
     if (!a || a.type !== "shield") throw new Error("Shield Item not found.");
@@ -8719,56 +8795,56 @@ class C extends sm {
   static async #ae(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable || !game.user.isGM && !this.actor.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER))
       return;
-    const { family: i, category: a } = Xu(t.dataset);
-    await Ju(this.actor, i, a), await this.render({ force: !0 });
+    const { family: i, category: a } = um(t.dataset);
+    await mm(this.actor, i, a), await this.render({ force: !0 });
   }
   static async #se() {
-    await Ku(this.actor), await this.render({ force: !0 });
+    await cm(this.actor), await this.render({ force: !0 });
   }
   static async #oe(e, t) {
-    e.preventDefault(), e.stopPropagation(), await _u(this.actor, t.dataset.weaponFamily), await this.render({ force: !0 });
+    e.preventDefault(), e.stopPropagation(), await lm(this.actor, t.dataset.weaponFamily), await this.render({ force: !0 });
   }
   static #I(e) {
     const t = e.actor.system, i = [...e.actor.items].filter(
       (a) => a.type === "characterType"
     );
-    return $a(t.powerShifts ?? [], i);
+    return Ta(t.powerShifts ?? [], i);
   }
   static async #re() {
-    await fs(
+    await Ss(
       this.actor,
       C.#I(this)
     );
   }
   static async #le(e, t) {
     const i = C.#I(this), a = i.find((s) => s.id === t.dataset.powerShiftId);
-    a && await fs(this.actor, i, a);
+    a && await Ss(this.actor, i, a);
   }
   static async #ce(e, t) {
     const i = t.dataset.powerShiftId;
-    i && await Zu(
+    i && await fm(
       this.actor,
       C.#I(this),
       i
     );
   }
-  static async #de(e, t) {
-    const { severity: i, woundId: a } = ys(t);
-    await Uc(this.actor, i, a);
-  }
   static async #ue(e, t) {
-    const { severity: i, woundId: a } = ys(t);
-    await kc(this.actor, i, a);
+    const { severity: i, woundId: a } = ws(t);
+    await jc(this.actor, i, a);
+  }
+  static async #de(e, t) {
+    const { severity: i, woundId: a } = ws(t);
+    await _c(this.actor, i, a);
   }
   static async #me() {
-    await $c(this.actor);
+    await Kc(this.actor);
   }
   static async #pe() {
-    await Pa(this.actor);
+    await Ba(this.actor);
   }
   static async #fe(e, t) {
     const i = t.dataset.recoveryType, a = t.dataset.recoverySlotId;
-    !i || !ke.includes(i) || await Pa(this.actor, i, a);
+    !i || !ke.includes(i) || await Ba(this.actor, i, a);
   }
   static async #ge() {
     if (!game.user.isGM || !await foundry.applications.api.DialogV2.confirm({
@@ -8787,12 +8863,12 @@ class C extends sm {
     }), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Hud.RecoveriesReset"));
   }
   static async #he(e) {
-    e?.stopPropagation(), await Vc(this.actor);
+    e?.stopPropagation(), await Xc(this.actor);
   }
   static async #ye(e, t) {
     e.preventDefault(), e.stopPropagation(), t instanceof HTMLButtonElement && (t.disabled = !0);
     try {
-      await nm().activate(
+      await Sm().activate(
         this.actor
       );
     } catch (i) {
@@ -8804,31 +8880,31 @@ class C extends sm {
   static async #M(e, t) {
     e.preventDefault(), e.stopPropagation();
     const i = t.dataset.overrideKey;
-    !i || !Zi.includes(i) || await Tc(this.actor, i);
+    !i || !an.includes(i) || await Qc(this.actor, i);
   }
   static async #y(e, t) {
     e.preventDefault(), e.stopPropagation();
     const i = t.dataset.overrideKey;
-    if (!i || !Zi.includes(i)) return;
-    const a = kn(this.actor.system, i);
+    if (!i || !an.includes(i)) return;
+    const a = Tn(this.actor.system, i);
     await this.actor.update({ [a.path]: null });
   }
   static async #G(e) {
-    e.preventDefault(), e.stopPropagation(), await Pc(this.actor);
+    e.preventDefault(), e.stopPropagation(), await eu(this.actor);
   }
   static async #Se(e) {
-    e.preventDefault(), e.stopPropagation(), await jc(this.actor);
+    e.preventDefault(), e.stopPropagation(), await ou(this.actor);
   }
   static async #U(e) {
-    e.preventDefault(), e.stopPropagation(), await Lc(this.actor);
+    e.preventDefault(), e.stopPropagation(), await su(this.actor);
   }
   static async #b(e) {
-    e.preventDefault(), e.stopPropagation(), await Wc(this.actor);
+    e.preventDefault(), e.stopPropagation(), await ru(this.actor);
   }
   static async #k(e, t) {
     if (e.target instanceof Element && e.target.closest("input, button, select, textarea, a")) return;
     const i = t.dataset.pool;
-    !i || !k.includes(i) || await rd(this.actor, i);
+    !i || !k.includes(i) || await vu(this.actor, i);
   }
   #H() {
     this.#i?.abort(), this.#i = new AbortController();
@@ -8865,31 +8941,31 @@ class C extends sm {
   }
   static #E(e, t) {
     const i = t.dataset.sortMode;
-    !xu(i) || i === this.#a || (this.#a = i, this.render({ force: !0 }));
+    !tm(i) || i === this.#a || (this.#a = i, this.render({ force: !0 }));
   }
   static async #R(e, t) {
     e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "skill") throw new Error("Skill Item not found.");
-    am(t);
+    Am(t);
     try {
       const a = rt(), s = game.magnusarchives.services.skills.buildQuickRollRequest(i, {
         enabledRuleModuleIds: a
       }), o = await game.magnusarchives.services.rolls.execute(
         this.actor,
         s,
-        Oe()
+        xe()
       );
-      await ma(this.actor, o);
+      await ha(this.actor, o);
     } catch (a) {
       ui.notifications.error(a instanceof Error ? a.message : String(a));
     }
   }
   static async #$(e, t) {
     e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "skill") throw new Error("Skill Item not found.");
-    await cd(this.actor, i);
+    await Eu(this.actor, i);
   }
   static async #v(e) {
     e.preventDefault(), e.stopPropagation(), await this.actor.update({
@@ -8899,12 +8975,12 @@ class C extends sm {
     });
   }
   static async #g(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "skill") throw new Error("Skill Item not found.");
     await i.sheet?.render(!0);
   }
   static async #we(e, t) {
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "skill") throw new Error("Skill Item not found.");
     await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Skill.DeleteTitle") },
@@ -8933,17 +9009,17 @@ class C extends sm {
   }
   static async #Ie(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "weapon") throw new Error("Weapon Item not found.");
     if (!game.magnusarchives.services.weapons.ammunition(i).canAttack) {
       ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Combat.Weapon.InsufficientAmmo"));
       return;
     }
-    await md(this.actor, i);
+    await Nu(this.actor, i);
   }
   static #Re(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = x(t), a = this.#s.toggle(i), s = t.closest(".compact-combat-item");
+    const i = O(t), a = this.#l.toggle(i), s = t.closest(".compact-combat-item");
     if (!s) return;
     s.classList.toggle("is-expanded", a);
     const o = s.querySelector(".compact-combat-details");
@@ -8951,20 +9027,20 @@ class C extends sm {
   }
   static async #Ne(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || !["weapon", "shield", "armor"].includes(i.type))
       throw new Error("Combat Item not found.");
-    await Di(i);
+    await zi(i);
   }
   static async #Me(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable) return;
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "weapon") throw new Error("Weapon Item not found.");
     await game.magnusarchives.services.weapons.reload(i);
   }
   static async #Ge(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable) return;
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "shield") throw new Error("Shield Item not found.");
     await game.magnusarchives.services.shields.setEquipped(
       this.actor,
@@ -8974,20 +9050,20 @@ class C extends sm {
   }
   static async #Ue(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable) return;
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "armor") throw new Error("Armor Item not found.");
     await i.update({ "system.equipped": !i.system.equipped });
   }
   static async #ke(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "weapon" && i.type !== "armor" && i.type !== "shield")
       throw new Error("Combat Item not found.");
     await i.sheet?.render(!0);
   }
   static async #He(e, t) {
     e.preventDefault(), e.stopPropagation();
-    const i = this.actor.items.get(x(t));
+    const i = this.actor.items.get(O(t));
     if (!i || i.type !== "weapon" && i.type !== "armor" && i.type !== "shield")
       throw new Error("Combat Item not found.");
     await foundry.applications.api.DialogV2.confirm({
@@ -8995,21 +9071,21 @@ class C extends sm {
       content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.format("MAGNUSARCHIVES.Combat.DeleteItemConfirm", { name: i.name })}</p></div>`,
       yes: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Delete") },
       no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
-    }) && (this.#s.remove(i.id), await i.delete());
+    }) && (this.#l.remove(i.id), await i.delete());
   }
   static async #$e() {
-    await Fn(this.actor, "block");
+    await xn(this.actor, "block");
   }
   static async #Ve() {
-    await Fn(this.actor, "dodge");
+    await xn(this.actor, "dodge");
   }
   static async #De(e, t) {
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
     if (!s) throw new Error("Focus Item not found.");
-    await Bo(s, a);
+    await Qo(s, a);
   }
   static async #Fe(e, t) {
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
     if (!s) {
       ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Focus.Errors.FocusUnavailable"));
       return;
@@ -9019,7 +9095,7 @@ class C extends sm {
         this.actor,
         s,
         a,
-        Vt
+        $t
       );
       ui.notifications.info(
         game.i18n.localize(
@@ -9032,7 +9108,7 @@ class C extends sm {
   }
   static async #Te(e, t) {
     if (!game.user.isGM) return;
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
     if (!(!s || !await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Focus.GmOverrideAcquire") },
       content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.localize("MAGNUSARCHIVES.Focus.GmOverrideConfirm")}</p></div>`,
@@ -9051,66 +9127,66 @@ class C extends sm {
   }
   static async #ze(e, t) {
     const i = t.dataset.kind;
-    i !== "other" && !Qn.includes(i) || await Dd(
+    i !== "other" && !na.includes(i) || await Yu(
       this.actor,
       i
     );
   }
   static async #Pe(e, t) {
     const i = t.dataset.purchaseId;
-    i && await Fd(this.actor, i);
+    i && await Ju(this.actor, i);
+  }
+  static async #Oe() {
+    await Qu(this.actor);
   }
   static async #xe() {
-    await Td(this.actor);
-  }
-  static async #qe() {
     await game.magnusarchives.services.advancement.completeProgressionGuidance(
       this.actor
     ), await this.render({ force: !0 });
   }
-  static async #Oe() {
+  static async #qe() {
     await game.magnusarchives.services.advancement.resetProgressionGuidance(
       this.actor
     ), await this.render({ force: !0 });
   }
   static async #Be() {
-    await es(this.actor);
+    await as(this.actor);
   }
   static async #Le(e, t) {
     const i = t.dataset.focusUuid;
-    i && await xd(this.actor, i);
+    i && await td(this.actor, i);
   }
   static async #je() {
     game.user.isGM && (this.#n = !this.#n, await this.render({ force: !0 }));
   }
-  static async #We(e, t) {
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
-    s && (await os(this.actor, s, a), await this.render({ force: !0 }));
-  }
   static async #_e(e, t) {
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
+    s && (await us(this.actor, s, a), await this.render({ force: !0 }));
+  }
+  static async #We(e, t) {
     if (!game.user.isGM || !this.#n) return;
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
-    s && (await wu(this.actor, s, a), await this.render({ force: !0 }));
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
+    s && (await Fd(this.actor, s, a), await this.render({ force: !0 }));
   }
   static async #Ke(e, t) {
     if (!game.user.isGM || !this.#n) return;
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
-    s && (await os(this.actor, s, a), await this.render({ force: !0 }));
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
+    s && (await us(this.actor, s, a), await this.render({ force: !0 }));
   }
   static async #Xe() {
-    await Au(this.actor);
+    await Vd(this.actor);
   }
   static async #Ye() {
-    await Su(this.actor);
+    await $d(this.actor);
   }
   static async #Je() {
-    game.user.isGM && await ss(this.actor, "skipped");
+    game.user.isGM && await cs(this.actor, "skipped");
   }
   static async #Qe() {
-    game.user.isGM && await ss(this.actor, "manual");
+    game.user.isGM && await cs(this.actor, "manual");
   }
   static async #Ze(e, t) {
-    const { focusUuid: i, nodeId: a } = et(t), s = await Fe(this.actor, i);
+    const { focusUuid: i, nodeId: a } = tt(t), s = await Fe(this.actor, i);
     if (!s) {
       ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Focus.Errors.FocusUnavailable"));
       return;
@@ -9131,17 +9207,17 @@ class C extends sm {
     }
   }
   static #be(e) {
-    if (!(e instanceof We)) {
-      if (e instanceof ue) {
-        ui.notifications.error(game.i18n.localize(rm[e.code]));
+    if (!(e instanceof _e)) {
+      if (e instanceof de) {
+        ui.notifications.error(game.i18n.localize(vm[e.code]));
         return;
       }
       console.error(e), ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Focus.Errors.Unexpected"));
     }
   }
   async _prepareContext(e) {
-    this.element?.isConnected && (this.#o = gd(this.element), this.#d = this.#o.activeTab);
-    const t = await super._prepareContext(e), i = qu(
+    this.element?.isConnected && (this.#o = Uu(this.element), this.#u = this.#o.activeTab);
+    const t = await super._prepareContext(e), i = im(
       [...this.actor.items].filter((g) => g.type === "skill").map((g) => {
         const b = g, F = game.magnusarchives.services.skills.configuredPool(b);
         return {
@@ -9153,16 +9229,16 @@ class C extends sm {
         };
       }),
       this.#a
-    ), a = Bu(
+    ), a = am(
       [...this.actor.items].filter((g) => g.type === "ability").map((g) => g)
     );
-    this.#l.retain(a.map((g) => g.id));
+    this.#s.retain(a.map((g) => g.id));
     const s = await Promise.all(
       a.map(async (g, b) => {
-        const F = g, z = us(g), de = this.#l.isExpanded(g.id), Ve = Eo(
+        const F = g, z = gs(g), ue = this.#s.isExpanded(g.id), Ve = Fo(
           z.cost.amount,
           z.cost.pools,
-          om,
+          wm,
           {
             pair: game.i18n.localize("MAGNUSARCHIVES.Ability.CostDisplay.Or"),
             middle: game.i18n.localize("MAGNUSARCHIVES.Ability.CostDisplay.Separator"),
@@ -9180,7 +9256,7 @@ class C extends sm {
           startsArchivedGroup: z.archived && (b === 0 || a[b - 1].system.archived !== !0),
           canPay: this.isEditable && z.cost.payable,
           canDelete: this.isEditable && z.canDelete,
-          expanded: de,
+          expanded: ue,
           costLabel: Ve,
           enrichedDescription: mt,
           hasDescription: !!z.description
@@ -9193,8 +9269,8 @@ class C extends sm {
       (g) => g.type === "shield" && !!g.system.equipped
     ).length > 1 && this.isEditable && await game.magnusarchives.services.shields.normalizeEquipped(
       o
-    ), this.#s.retain(r.map((g) => g.id));
-    const u = async (g, b) => b ? foundry.applications.ux.TextEditor.implementation.enrichHTML(b, { async: !0, relativeTo: g }) : "", d = (await Promise.all(
+    ), this.#l.retain(r.map((g) => g.id));
+    const d = async (g, b) => b ? foundry.applications.ux.TextEditor.implementation.enrichHTML(b, { async: !0, relativeTo: g }) : "", c = (await Promise.all(
       r.filter((g) => g.type === "weapon").map(async (g) => {
         const b = g, F = b.system.description.trim();
         return {
@@ -9205,15 +9281,15 @@ class C extends sm {
           range: game.i18n.localize(`MAGNUSARCHIVES.Combat.Range.${b.system.rangeCategory}`),
           damage: game.magnusarchives.services.combat.weaponBaseDamage(b),
           depletionEnabled: b.system.depletion.enabled,
-          depletionLabel: b.system.depletion.enabled ? un(b.system.depletion) : "",
+          depletionLabel: b.system.depletion.enabled ? gn(b.system.depletion) : "",
           ammoEnabled: b.system.ammo.enabled,
           ammoLabel: b.system.ammo.enabled ? `${b.system.ammo.value} / ${b.system.ammo.max}` : "",
           canAttack: game.magnusarchives.services.weapons.ammunition(b).canAttack,
           depleted: !!b.system.depleted,
           freelyUsed: game.magnusarchives.services.combat.weaponFreelyUsed(o, b),
-          expanded: this.#s.isExpanded(b.id),
+          expanded: this.#l.isExpanded(b.id),
           hasDescription: !!F,
-          enrichedDescription: await u(g, F)
+          enrichedDescription: await d(g, F)
         };
       })
     )).sort((g, b) => g.name.localeCompare(b.name)), p = (await Promise.all(
@@ -9226,16 +9302,16 @@ class C extends sm {
           equipped: b.system.equipped,
           freelyUsed: game.magnusarchives.services.combat.armorFreelyUsed(o, b),
           depletionEnabled: !!z?.enabled,
-          depletionLabel: z?.enabled ? un(z) : "",
+          depletionLabel: z?.enabled ? gn(z) : "",
           depleted: !!b.system.depleted,
-          expanded: this.#s.isExpanded(b.id),
+          expanded: this.#l.isExpanded(b.id),
           hasDescription: !!F,
-          enrichedDescription: await u(g, F)
+          enrichedDescription: await d(g, F)
         };
       })
     )).sort((g, b) => g.name.localeCompare(b.name)), y = (await Promise.all(
       r.filter((g) => g.type === "shield").map(async (g) => {
-        const b = g, F = b.system.description.trim(), z = b.system.depletion, de = Mi(
+        const b = g, F = b.system.description.trim(), z = b.system.depletion, ue = ki(
           {
             minor: b.system.wounds.minor.length,
             moderate: b.system.wounds.moderate.length,
@@ -9256,13 +9332,13 @@ class C extends sm {
           moderate: b.system.wounds.moderate.length,
           major: b.system.wounds.major.length,
           capacities: b.system.derived.capacities,
-          woundTracks: de,
+          woundTracks: ue,
           depletionEnabled: !!z?.enabled,
-          depletionLabel: z?.enabled ? un(z) : "",
+          depletionLabel: z?.enabled ? gn(z) : "",
           depleted: !!b.system.depleted,
-          expanded: this.#s.isExpanded(b.id),
+          expanded: this.#l.isExpanded(b.id),
           hasDescription: !!F,
-          enrichedDescription: await u(g, F)
+          enrichedDescription: await d(g, F)
         };
       })
     )).sort((g, b) => g.name.localeCompare(b.name)), m = y.filter((g) => g.equipped).length > 1, h = this.actor.system, f = [], A = [], v = [];
@@ -9302,7 +9378,7 @@ class C extends sm {
     ), H = game.magnusarchives.services.advancement.progressionGuidance(
       this.actor,
       rt()
-    ), R = [...this.actor.items].filter((g) => g.type === "characterType"), G = R.map((g) => ({ id: g.id, name: g.name })), P = [...this.actor.items].filter((g) => g.type === "species").map((g) => ({ id: g.id, name: g.name })), X = [...this.actor.items].filter((g) => g.type === "descriptor").map((g) => {
+    ), R = [...this.actor.items].filter((g) => g.type === "characterType"), U = R.map((g) => ({ id: g.id, name: g.name })), P = [...this.actor.items].filter((g) => g.type === "species").map((g) => ({ id: g.id, name: g.name })), Y = [...this.actor.items].filter((g) => g.type === "descriptor").map((g) => {
       const b = g.system.instance, F = b?.role ?? "custom";
       return {
         id: g.id,
@@ -9328,34 +9404,34 @@ class C extends sm {
         status: b.status,
         replacementLabel: b.replacement?.active ? `${b.replacement.originalName} → ${b.replacement.replacementName}` : ""
       };
-    }), I = this.actor.system, ne = $a(
+    }), I = this.actor.system, ne = Ta(
       I.powerShifts ?? [],
       R
-    ), _ = dl(
+    ), W = Ml(
       ne,
-      cl(R)
+      Nl(R)
     ), He = {
       enabled: I.presentation.powerShiftsEnabled,
-      allocated: _.allocated,
-      available: _.available,
-      overBudget: _.overBudget,
+      allocated: W.allocated,
+      available: W.available,
+      overBudget: W.overBudget,
       legacy: (I.powerShifts ?? []).length === 0 && ne.some((g) => g.id.startsWith("legacy-")),
       entries: ne.map((g) => ({
         ...g,
-        categoryWarning: _.categoryWarnings.has(g.category.trim().toLocaleLowerCase("en-US"))
+        categoryWarning: W.categoryWarnings.has(g.category.trim().toLocaleLowerCase("en-US"))
       }))
-    }, O = await game.magnusarchives.services.genres.active(
+    }, B = await game.magnusarchives.services.genres.active(
       this.actor
-    ), Q = O ? {
+    ), Q = B ? {
       attached: !0,
       available: !0,
-      name: O.name,
-      uuid: O.uuid,
-      img: O.img,
+      name: B.name,
+      uuid: B.uuid,
+      img: B.img,
       provenance: I.genre.provenance,
-      totalEffortCapMode: O.system.options.totalEffortCapMode,
+      totalEffortCapMode: B.system.options.totalEffortCapMode,
       totalEffortCapLabel: game.i18n.localize(
-        `MAGNUSARCHIVES.Genre.EffortCap.${O.system.options.totalEffortCapMode}`
+        `MAGNUSARCHIVES.Genre.EffortCap.${B.system.options.totalEffortCapMode}`
       )
     } : {
       attached: !!I.genre.sourceUuid,
@@ -9366,11 +9442,11 @@ class C extends sm {
       provenance: I.genre.provenance,
       totalEffortCapMode: "core",
       totalEffortCapLabel: game.i18n.localize("MAGNUSARCHIVES.Genre.EffortCap.core")
-    }, $e = [...this.actor.items].filter((g) => On.includes(g.type)).sort((g, b) => g.name.localeCompare(b.name, "en-US"));
+    }, $e = [...this.actor.items].filter((g) => Wn.includes(g.type)).sort((g, b) => g.name.localeCompare(b.name, "en-US"));
     this.#r.retain($e.map((g) => g.id));
     const Se = (await Promise.all(
       $e.map(async (g) => {
-        const b = ju(
+        const b = om(
           g
         );
         if (!b) return null;
@@ -9394,10 +9470,10 @@ class C extends sm {
       equipment: Se.filter((g) => g.type === "equipment"),
       cyphers: Se.filter((g) => g.type === "cypher"),
       artifacts: Se.filter((g) => g.type === "artifact")
-    }, ce = v.find((g) => g.provenance === "creation") ?? v[0], Z = Vu({
-      descriptors: X,
+    }, ce = v.find((g) => g.provenance === "creation") ?? v[0], Z = Xd({
+      descriptors: Y,
       ...P[0] ? { species: { id: P[0].id, name: P[0].name } } : {},
-      ...G[0] ? { type: { id: G[0].id, name: G[0].name } } : {},
+      ...U[0] ? { type: { id: U[0].id, name: U[0].name } } : {},
       ...ce ? { focus: { uuid: ce.uuid, name: ce.name } } : {},
       hideFocus: I.presentation.hideFocusInSentence,
       descriptorLabel: I.identity?.descriptorLabel ?? ""
@@ -9415,7 +9491,7 @@ class C extends sm {
         ...Z.focus,
         displayName: Z.focus.missing ? game.i18n.localize("MAGNUSARCHIVES.Hud.Placeholder.Focus") : Z.focus.displayName
       }
-    }, pe = Mi(
+    }, pe = ki(
       {
         minor: I.wounds.minor.length,
         moderate: I.wounds.moderate.length,
@@ -9439,7 +9515,7 @@ class C extends sm {
       })
     })), N = y.filter((g) => g.equipped), S = N.find((g) => !g.broken) ?? N[0], J = S ? {
       ...S,
-      tracks: Mi(
+      tracks: ki(
         {
           minor: S.minor,
           moderate: S.moderate,
@@ -9468,8 +9544,16 @@ class C extends sm {
     } : null, Ke = pe.map((g, b) => ({
       character: g,
       shield: J?.tracks[b] ?? null
-    })), mi = {
-      appearance: Nl(I.appearance, this.actor.img),
+    })), Vt = Jd(
+      I.damageTrack.step,
+      I.derived.damageTrack.hurtAvailable
+    ).map((g) => ({
+      ...g,
+      label: game.i18n.localize(g.label),
+      hint: game.i18n.localize(g.hintLabel),
+      notes: g.noteLabels.map((b) => game.i18n.localize(b))
+    })), Or = {
+      appearance: jl(I.appearance, this.actor.img),
       identity: Ae,
       stats: {
         tier: I.derived.tier.value,
@@ -9491,7 +9575,7 @@ class C extends sm {
         value: I.stats[g].value,
         max: I.derived.pools[g].max,
         edge: I.derived.pools[g].edge,
-        gauge: cr(I.stats[g].value, I.derived.pools[g].max)
+        gauge: Sr(I.stats[g].value, I.derived.pools[g].max)
       })),
       wounds: {
         tracks: pe,
@@ -9501,7 +9585,7 @@ class C extends sm {
         dead: I.derived.wounds.dead
       },
       stress: {
-        ...Tu(I.stress.value, I.stress.supernatural),
+        ...Qd(I.stress.value, I.stress.supernatural),
         hindranceModifier: Ee("hinder", I.derived.stress.level),
         canEdit: this.isEditable
       },
@@ -9509,48 +9593,42 @@ class C extends sm {
         hurtAvailable: I.derived.damageTrack.hurtAvailable,
         dead: I.derived.damageTrack.dead,
         canEdit: this.isEditable,
-        steps: Fu(I.damageTrack.step, I.derived.damageTrack.hurtAvailable).map(
-          (g) => ({
-            ...g,
-            label: game.i18n.localize(g.label),
-            hint: game.i18n.localize(g.hintLabel),
-            notes: g.noteLabels.map((b) => game.i18n.localize(b))
-          })
-        )
+        steps: Vt,
+        currentNotes: Vt.find((g) => g.current)?.notes ?? []
       },
-      recoveries: zu(I.recovery.slots).map((g) => ({
+      recoveries: Zd(I.recovery.slots).map((g) => ({
         ...g,
         label: game.i18n.localize(`MAGNUSARCHIVES.Recovery.${g.type}`)
       })),
       recoveryFormulaLabel: I.derived.recovery.formula,
       canResetRecoveries: game.user.isGM,
       shield: J
-    }, Ur = (g, b) => [...this.actor.items].filter((F) => F.type !== "characterType" && F.type !== "species" ? !1 : F.system[g === "weapon" ? "weaponUse" : "armorUse"]?.[b] === !0).map((F) => F.name), Ra = (g, b, F, z) => b.map((de) => {
-      const Ve = Ur(g, de), mt = F.includes(de), pi = Ve.length > 0, Tr = z.includes(de), zr = mt && pi ? game.i18n.format("MAGNUSARCHIVES.Settings.Character.FamiliarityManualAndGranted", {
+    }, xr = (g, b) => [...this.actor.items].filter((F) => F.type !== "characterType" && F.type !== "species" ? !1 : F.system[g === "weapon" ? "weaponUse" : "armorUse"]?.[b] === !0).map((F) => F.name), Ua = (g, b, F, z) => b.map((ue) => {
+      const Ve = xr(g, ue), mt = F.includes(ue), fi = Ve.length > 0, Kr = z.includes(ue), Xr = mt && fi ? game.i18n.format("MAGNUSARCHIVES.Settings.Character.FamiliarityManualAndGranted", {
         sources: Ve.join(", ")
-      }) : mt ? game.i18n.localize("MAGNUSARCHIVES.Settings.Character.FamiliarityManual") : pi ? game.i18n.format("MAGNUSARCHIVES.Settings.Character.FamiliarityGranted", {
+      }) : mt ? game.i18n.localize("MAGNUSARCHIVES.Settings.Character.FamiliarityManual") : fi ? game.i18n.format("MAGNUSARCHIVES.Settings.Character.FamiliarityGranted", {
         sources: Ve.join(", ")
       }) : game.i18n.localize("MAGNUSARCHIVES.Settings.Character.FamiliarityAbsent");
       return {
         family: g,
-        category: de,
+        category: ue,
         label: game.i18n.localize(
-          `MAGNUSARCHIVES.Combat.${g === "weapon" ? "Weapon" : "Armor"}.Category.${de}`
+          `MAGNUSARCHIVES.Combat.${g === "weapon" ? "Weapon" : "Armor"}.Category.${ue}`
         ),
         manual: mt,
-        packageGranted: pi,
-        effective: Tr,
-        canToggle: this.isEditable && (mt || !pi),
-        sourceHint: zr
+        packageGranted: fi,
+        effective: Kr,
+        canToggle: this.isEditable && (mt || !fi),
+        sourceHint: Xr
       };
-    }), kr = {
-      weapons: Ra(
+    }), qr = {
+      weapons: Ua(
         "weapon",
         Le,
         I.proficiencies.weaponCategories,
         I.derived.packages.weaponCategories
       ),
-      armor: Ra(
+      armor: Ua(
         "armor",
         je,
         I.proficiencies.armorCategories,
@@ -9561,10 +9639,10 @@ class C extends sm {
         ...I.derived.packages.weaponFamilies ?? []
       ]).map((g) => {
         const b = [...this.actor.items].filter((z) => z.type === "characterType").filter((z) => {
-          const de = z.system;
+          const ue = z.system;
           return le([
-            ...de.weaponFamilies ?? [],
-            ...Bi(de.weaponFamilyUse)
+            ...ue.weaponFamilies ?? [],
+            ...Ki(ue.weaponFamilyUse)
           ]).includes(g);
         }).map((z) => z.name), F = I.proficiencies.weaponFamilies.includes(g);
         return {
@@ -9576,7 +9654,7 @@ class C extends sm {
           sourceHint: b.length > 0 ? game.i18n.format("MAGNUSARCHIVES.Settings.Character.FamiliarityGranted", { sources: b.join(", ") }) : game.i18n.localize("MAGNUSARCHIVES.Settings.Character.FamiliarityManual")
         };
       })
-    }, Hr = {
+    }, Br = {
       tier: "MAGNUSARCHIVES.Character.Tier",
       effort: "MAGNUSARCHIVES.Character.Effort",
       mightMax: "MAGNUSARCHIVES.Overrides.MightMax",
@@ -9585,33 +9663,33 @@ class C extends sm {
       speedEdge: "MAGNUSARCHIVES.Overrides.SpeedEdge",
       intellectMax: "MAGNUSARCHIVES.Overrides.IntellectMax",
       intellectEdge: "MAGNUSARCHIVES.Overrides.IntellectEdge"
-    }, $r = Zi.map((g) => {
-      const b = kn(I, g);
-      return { ...b, label: game.i18n.localize(Hr[g]), hasOverride: b.override !== null };
-    }), Dt = I.overrides.wounds ?? { minor: 0, moderate: 0, major: 0 }, Vr = {
+    }, Lr = an.map((g) => {
+      const b = Tn(I, g);
+      return { ...b, label: game.i18n.localize(Br[g]), hasOverride: b.override !== null };
+    }), Dt = I.overrides.wounds ?? { minor: 0, moderate: 0, major: 0 }, jr = {
       hasOverride: Object.values(Dt).some((g) => g !== 0),
       calculated: I.derived.wounds.calculatedCapacities,
       modifiers: Dt,
       modifierLabels: {
-        minor: Sn(Dt.minor),
-        moderate: Sn(Dt.moderate),
-        major: Sn(Dt.major)
+        minor: vn(Dt.minor),
+        moderate: vn(Dt.moderate),
+        major: vn(Dt.major)
       },
       effective: I.derived.wounds.capacities
-    }, Dr = {
+    }, _r = {
       hasOverride: I.recovery.customized || I.recovery.rollModifier !== 0,
       calculatedSlots: 4,
       calculatedFormula: I.derived.recovery.calculatedFormula,
       effectiveSlots: I.recovery.slots.length,
       effectiveFormula: I.derived.recovery.formula,
       modifier: I.recovery.rollModifier
-    }, Na = [
+    }, ka = [
       game.i18n.localize(
         H.focusAbilityCount === 2 ? "MAGNUSARCHIVES.Advancement.Guidance.TwoFocusAbilities" : "MAGNUSARCHIVES.Advancement.Guidance.FocusAbility"
       )
     ];
-    H.includesGenreAbility && Na.push(game.i18n.localize("MAGNUSARCHIVES.Advancement.Guidance.GenreAbility"));
-    const Ma = typeof this.actor._source?.system?.notes == "string" ? this.actor._source.system.notes : "", Fr = Ma ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(Ma, {
+    H.includesGenreAbility && ka.push(game.i18n.localize("MAGNUSARCHIVES.Advancement.Guidance.GenreAbility"));
+    const Ha = typeof this.actor._source?.system?.notes == "string" ? this.actor._source.system.notes : "", Wr = Ha ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(Ha, {
       async: !0,
       relativeTo: this.actor
     }) : "";
@@ -9619,18 +9697,18 @@ class C extends sm {
       ...t,
       actor: this.actor,
       system: this.actor.system,
-      systemFields: la(this.actor),
+      systemFields: ma(this.actor),
       editable: this.isEditable,
-      enriched: { notes: Fr },
-      arc: cm(I.arc),
-      familiarities: kr,
+      enriched: { notes: Wr },
+      arc: Em(I.arc),
+      familiarities: qr,
       powerShifts: He,
-      characterOverrides: $r,
-      woundOverride: Vr,
-      recoveryOverride: Dr,
+      characterOverrides: Lr,
+      woundOverride: jr,
+      recoveryOverride: _r,
       genre: Q,
       woundHindranceModifier: Ee("hinder", I.derived.wounds.hindrance),
-      header: mi,
+      header: Or,
       skillItems: i,
       skillSort: {
         mode: this.#a,
@@ -9639,7 +9717,7 @@ class C extends sm {
       },
       abilityItems: s,
       inventory: Ie,
-      weaponItems: d,
+      weaponItems: c,
       armorItems: p,
       shieldItems: y,
       multipleShieldsEquipped: m,
@@ -9666,17 +9744,17 @@ class C extends sm {
         guidance: {
           ...H,
           title: game.i18n.format("MAGNUSARCHIVES.Advancement.Guidance.Title", { tier: H.tier }),
-          reminder: Na.join(" · ")
+          reminder: ka.join(" · ")
         }
       },
       isGM: game.user.isGM,
       gmProgressionEdit: game.user.isGM && this.#n,
-      typeItems: G,
+      typeItems: U,
       speciesItems: P,
-      descriptorItems: X,
-      primaryDescriptorItems: X.filter((g) => g.role === "primary"),
-      additionalDescriptorItems: X.filter((g) => g.role === "additional" || g.role === "custom"),
-      speciesDescriptorItems: X.filter((g) => g.role === "speciesGranted"),
+      descriptorItems: Y,
+      primaryDescriptorItems: Y.filter((g) => g.role === "primary"),
+      additionalDescriptorItems: Y.filter((g) => g.role === "additional" || g.role === "custom"),
+      speciesDescriptorItems: Y.filter((g) => g.role === "speciesGranted"),
       packageGrantedItems: D,
       coreCreation: this.actor.system.creation,
       activeArmorCategoryLabel: game.i18n.localize(
@@ -9693,7 +9771,7 @@ class Ce extends Error {
   }
   code;
 }
-class dm {
+class Im {
   #e = null;
   #t = null;
   get selectedNodeId() {
@@ -9728,7 +9806,7 @@ class dm {
     this.#e = null, this.#t = null;
   }
 }
-function um() {
+function Rm() {
   return globalThis.crypto?.randomUUID?.().replaceAll("-", "") ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 }
 function Te(n) {
@@ -9747,35 +9825,35 @@ function Te(n) {
     connections: n.connections.map((e) => ({ ...e }))
   };
 }
-function As(n) {
+function Cs(n) {
   const e = n._source?.system?.description ?? n.system?.description;
   return {
     name: n.name,
     description: typeof e == "string" ? e : ""
   };
 }
-function bs(n) {
+function Es(n) {
   if (n.type !== "ability")
     throw new Ce("not-ability", "Only Ability Items can be added to a Focus Tree.");
   if (!n.uuid.trim())
     throw new Ce("ability-uuid-missing", "The Ability must have a resolvable UUID.");
 }
-function ws(n) {
+function Is(n) {
   if (!Number.isInteger(n) || n < 1 || n > 6)
     throw new Ce("invalid-tier", "Focus node Tier must be an integer from 1 to 6.");
 }
-function vs(n, e) {
+function Rs(n, e) {
   return n.nodes.filter((t) => t.tier === e).sort((t, i) => {
     const a = t.position.x ?? Number.MAX_SAFE_INTEGER, s = i.position.x ?? Number.MAX_SAFE_INTEGER;
     return a - s || t.id.localeCompare(i.id);
   });
 }
-class mm {
+class Nm {
   #e;
   #t;
   #i;
   #n = !1;
-  constructor(e, t = um) {
+  constructor(e, t = Rm) {
     this.#e = t, this.#t = Te(e), this.#i = Te(e);
   }
   get graph() {
@@ -9785,32 +9863,32 @@ class mm {
     return this.#n;
   }
   diagnostics() {
-    return Tn(this.#i);
+    return qn(this.#i);
   }
   addAbility(e, t = 1) {
-    bs(e), ws(t);
-    const a = vs(this.#i, t).reduce((o, r) => Math.max(o, r.position.x ?? -1), -1), s = {
+    Es(e), Is(t);
+    const a = Rs(this.#i, t).reduce((o, r) => Math.max(o, r.position.x ?? -1), -1), s = {
       id: this.#r("node", new Set(this.#i.nodes.map((o) => o.id))),
       abilityUuid: e.uuid,
-      abilitySnapshot: As(e),
+      abilitySnapshot: Cs(e),
       tier: t,
       position: { x: a + 1, y: null }
     };
     return this.#i = { ...this.#i, nodes: [...this.#i.nodes, s] }, this.#n = !0, Te({ ...this.#i, nodes: [s] }).nodes[0];
   }
   setTier(e, t) {
-    return ws(t), this.#l(e, (i) => ({ ...i, tier: t }));
+    return Is(t), this.#s(e, (i) => ({ ...i, tier: t }));
   }
   moveNode(e, t) {
-    const i = this.#a(e), a = vs(this.#i, i.tier), s = a.findIndex((y) => y.id === e), o = t === "left" ? s - 1 : s + 1;
+    const i = this.#a(e), a = Rs(this.#i, i.tier), s = a.findIndex((y) => y.id === e), o = t === "left" ? s - 1 : s + 1;
     if (o < 0 || o >= a.length)
       return Te({
         version: this.#i.version,
         nodes: [i],
         connections: []
       }).nodes[0];
-    const r = a[o], l = a[t === "left" ? o - 1 : o + 1], u = r.position.x ?? o, d = l?.position.x, p = t === "left" ? d == null ? u - 1 : (d + u) / 2 : d == null ? u + 1 : (u + d) / 2;
-    return this.#l(e, (y) => ({
+    const r = a[o], l = a[t === "left" ? o - 1 : o + 1], d = r.position.x ?? o, c = l?.position.x, p = t === "left" ? c == null ? d - 1 : (c + d) / 2 : c == null ? d + 1 : (d + c) / 2;
+    return this.#s(e, (y) => ({
       ...y,
       position: { ...y.position, x: p }
     }));
@@ -9852,23 +9930,23 @@ class mm {
     return e === 0 ? 0 : (this.#i = { ...this.#i, connections: [] }, this.#n = !0, e);
   }
   refreshSnapshot(e, t) {
-    bs(t);
+    Es(t);
     const i = this.#a(e);
     if (t.uuid !== i.abilityUuid)
       throw new Ce(
         "ability-source-mismatch",
         "The refreshed Ability does not match the node source UUID."
       );
-    return this.#l(e, (a) => ({
+    return this.#s(e, (a) => ({
       ...a,
-      abilitySnapshot: As(t)
+      abilitySnapshot: Cs(t)
     }));
   }
   cancel() {
     return this.#i = Te(this.#t), this.#n = !1, this.graph;
   }
   async save(e) {
-    const t = Tn(this.#i), i = t.filter((s) => s.severity === "error");
+    const t = qn(this.#i), i = t.filter((s) => s.severity === "error");
     if (i.length > 0) throw new Mt(i);
     const a = this.graph;
     return await e(a), this.#t = Te(a), this.#i = Te(a), this.#n = !1, { graph: a, diagnostics: t };
@@ -9879,7 +9957,7 @@ class mm {
       throw new Ce("node-not-found", `Focus node '${e}' was not found.`);
     return t;
   }
-  #l(e, t) {
+  #s(e, t) {
     const i = this.#a(e), a = t(i);
     return this.#i = {
       ...this.#i,
@@ -9894,7 +9972,7 @@ class mm {
     throw new Ce("unique-id-unavailable", `Unable to generate a unique ${e} ID.`);
   }
 }
-function pm(n) {
+function Mm(n) {
   const e = n.querySelector(".magnusarchives-sheet.magnusarchives-item"), t = n.querySelector(".window-content"), i = [...n.querySelectorAll(".magnusarchives-focus-tree-section[data-focus-uuid]")].map(
     (a) => {
       const s = a.querySelector(".focus-tree-scroll");
@@ -9911,7 +9989,7 @@ function pm(n) {
     trees: i
   };
 }
-function fm(n, e) {
+function Gm(n, e) {
   const t = n.querySelector(".magnusarchives-sheet.magnusarchives-item");
   t && (t.scrollTop = e.vertical);
   const i = n.querySelector(".window-content");
@@ -9922,13 +10000,13 @@ function fm(n, e) {
     r && (r.scrollLeft = s.left, r.scrollTop = s.top);
   }
 }
-class gm extends Error {
+class Um extends Error {
   constructor(e) {
     super("Only one Shield may be equipped at a time."), this.shieldIds = e, this.name = "MultipleEquippedShieldsError";
   }
   shieldIds;
 }
-class pr extends Error {
+class vr extends Error {
   constructor(e, t, i) {
     super(`Shield ${e} capacity cannot be lower than its current Wound count (${i}).`), this.severity = e, this.requested = t, this.current = i, this.name = "ShieldCapacityBelowWoundsError";
   }
@@ -9936,7 +10014,7 @@ class pr extends Error {
   requested;
   current;
 }
-class fr {
+class Cr {
   #e;
   constructor(e) {
     this.#e = e;
@@ -9949,7 +10027,7 @@ class fr {
   }
   equipped(e) {
     const t = this.shields(e).filter((i) => i.system.equipped);
-    if (t.length > 1) throw new gm(t.map((i) => i.id));
+    if (t.length > 1) throw new Um(t.map((i) => i.id));
     return t[0] ?? null;
   }
   async normalizeEquipped(e) {
@@ -9971,13 +10049,13 @@ class fr {
     return e.system.wounds.major.length >= this.capacities(e).major;
   }
   capacities(e) {
-    return e.system.derived?.capacities ?? e.system.woundCapacities ?? nt;
+    return e.system.derived?.capacities ?? e.system.woundCapacities ?? at;
   }
   async setCapacity(e, t, i) {
     if (!Number.isInteger(i) || i < 0)
       throw new RangeError("Shield Wound capacity must be a non-negative whole number.");
     const a = e.system.wounds[t].length;
-    if (i < a) throw new pr(t, i, a);
+    if (i < a) throw new vr(t, i, a);
     await e.update({ [`system.woundCapacities.${t}`]: i });
   }
   canAbsorb(e) {
@@ -9991,7 +10069,7 @@ class fr {
   }
   /** Apply a deferred consequence to the exact Shield captured when the defense resolved. */
   async applyResolved(e, t, i, a = {}) {
-    if (!this.shields(e).some((u) => u.id === t.id))
+    if (!this.shields(e).some((d) => d.id === t.id))
       throw new Error("Shield does not belong to this Character.");
     if (this.isBroken(t)) throw new Error("A Broken Shield cannot absorb another Wound.");
     const s = this.capacities(t), o = await this.#e.applyTrack(t, i, s, {
@@ -10018,7 +10096,7 @@ class fr {
     return { ...a, broken: a.wounds.major.length >= this.capacities(e).major };
   }
 }
-function Cs(n) {
+function Ns(n) {
   return n.replace(
     /[&<>"']/g,
     (e) => ({
@@ -10030,14 +10108,14 @@ function Cs(n) {
     })[e]
   );
 }
-async function hm(n, e, t) {
+async function km(n, e, t) {
   const i = n.system.wounds[e].find((s) => s.id === t);
   if (!i) throw new Error(`Shield Wound '${t}' was not found.`);
   const a = await foundry.applications.api.DialogV2.input({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Wounds.EditTitle") },
     content: `<div class="magnusarchives-dialog-fields">
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Label")}<input name="label" type="text" value="${Cs(i.label)}"></label>
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Description")}<textarea name="description">${Cs(i.description)}</textarea></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Label")}<input name="label" type="text" value="${Ns(i.label)}"></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Wounds.Description")}<textarea name="description">${Ns(i.description)}</textarea></label>
     </div>`,
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Save") }
@@ -10047,7 +10125,7 @@ async function hm(n, e, t) {
     description: String(a.description ?? "")
   });
 }
-async function ym(n, e, t) {
+async function Hm(n, e, t) {
   await foundry.applications.api.DialogV2.confirm({
     window: { title: game.i18n.localize("MAGNUSARCHIVES.Wounds.DeleteTitle") },
     content: `<div class="magnusarchives magnusarchives-dialog"><p>${game.i18n.localize("MAGNUSARCHIVES.Wounds.DeleteConfirm")}</p></div>`,
@@ -10057,8 +10135,8 @@ async function ym(n, e, t) {
     no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Cancel") }
   }) && await game.magnusarchives.services.shields.delete(n, e, t);
 }
-function Sm(n) {
-  const e = n.roll === "attack", t = n.roll === "task", i = n.roll === "defense", a = t || i || n.rollModifier !== 0, s = e || n.attackModifier !== 0, o = e || n.damage !== 0, r = e || n.damageEffect !== "none", l = e || n.range.trim() !== "", u = e || n.targetMode !== "none";
+function $m(n) {
+  const e = n.roll === "attack", t = n.roll === "task", i = n.roll === "defense", a = t || i || n.rollModifier !== 0, s = e || n.attackModifier !== 0, o = e || n.damage !== 0, r = e || n.damageEffect !== "none", l = e || n.range.trim() !== "", d = e || n.targetMode !== "none";
   return {
     showIgnoresEdge: n.cost.amount > 0 && !!n.cost.allowedPools?.length || n.cost.ignoresEdge,
     showRollModifier: a,
@@ -10067,14 +10145,14 @@ function Sm(n) {
     showDamage: o,
     showDamageEffect: r,
     showRange: l,
-    showTargetMode: u,
-    hasConditionalFields: a || s || o || r || l || u
+    showTargetMode: d,
+    hasConditionalFields: a || s || o || r || l || d
   };
 }
-function Am(n) {
+function Vm(n) {
   return n.defaultPool !== "choose" || n.category !== "general" || n.contexts.length > 0 || n.initiative;
 }
-function bm(n) {
+function Dm(n) {
   const e = n.querySelector("[data-item-sheet-scroll]"), t = n.querySelector("[data-item-focus-key]:focus"), i = t?.dataset.itemFocusKey;
   if (!t || !i) return { scrollTop: e?.scrollTop ?? 0 };
   let a = null, s = null, o = null;
@@ -10092,7 +10170,7 @@ function bm(n) {
     }
   };
 }
-function wm(n, e) {
+function Fm(n, e) {
   const t = n.querySelector("[data-item-sheet-scroll]");
   if (t && (t.scrollTop = e.scrollTop), !e.focusedInput) return;
   const i = [...n.querySelectorAll("[data-item-focus-key]")].find(
@@ -10122,7 +10200,7 @@ function Ne(n) {
 function ae(n) {
   ui.notifications.error(n instanceof Error ? n.message : String(n));
 }
-const vm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2), Es = /* @__PURE__ */ new Set([
+const Tm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2), Ms = /* @__PURE__ */ new Set([
   "rollDepletion",
   "reloadWeapon",
   "editFocusTree",
@@ -10155,19 +10233,19 @@ const vm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applicati
   "refreshGenreAbility",
   "removeGenreAbility"
 ]);
-class $ extends vm {
-  #e = new Lo();
-  #t = new dm();
-  #i = new jo();
+class $ extends Tm {
+  #e = new Zo();
+  #t = new Im();
+  #i = new er();
   #n = null;
   #a = null;
-  #l = null;
-  #r = null;
   #s = null;
+  #r = null;
+  #l = null;
   #c = null;
   #o = null;
-  #d = /* @__PURE__ */ new Set();
   #u = /* @__PURE__ */ new Set();
+  #d = /* @__PURE__ */ new Set();
   #A = null;
   #f = null;
   #p = null;
@@ -10181,7 +10259,7 @@ class $ extends vm {
   static async #S(e, t) {
     if (e.preventDefault(), e.stopPropagation(), !this.isEditable || this.item.actor && !game.user.isGM && !this.item.actor.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER))
       return;
-    const i = Bn(t.dataset);
+    const i = Kn(t.dataset);
     if (i.track !== "shield" || i.shieldId !== this.item.id)
       throw new Error("Invalid Shield Wound count action data.");
     await game.magnusarchives.services.shields.setCount(
@@ -10192,11 +10270,11 @@ class $ extends vm {
   }
   static async #w(e, t) {
     const i = $.#m(t);
-    await hm(this.item, i.severity, i.woundId);
+    await km(this.item, i.severity, i.woundId);
   }
   static async #V(e, t) {
     const i = $.#m(t);
-    await ym(this.item, i.severity, i.woundId);
+    await Hm(this.item, i.severity, i.woundId);
   }
   static async #D() {
     !this.isEditable || this.item.type !== "weapon" || (await game.magnusarchives.services.weapons.reload(
@@ -10204,9 +10282,9 @@ class $ extends vm {
     ), await this.render({ force: !0 }));
   }
   static DEFAULT_OPTIONS = {
-    ...ra,
+    ...da,
     classes: ["magnusarchives", "sheet", "item", "item-sheet"],
-    actions: ca(
+    actions: pa(
       {
         rollDepletion: $.#ne,
         reloadWeapon: $.#D,
@@ -10217,8 +10295,8 @@ class $ extends vm {
         cancelFocusTree: $.#re,
         selectFocusEditorNode: $.#le,
         moveFocusNode: $.#ce,
-        setFocusNodeTier: $.#de,
-        startFocusConnection: $.#ue,
+        setFocusNodeTier: $.#ue,
+        startFocusConnection: $.#de,
         completeFocusConnection: $.#me,
         cancelFocusConnection: $.#pe,
         deleteFocusConnection: $.#fe,
@@ -10240,10 +10318,10 @@ class $ extends vm {
         deleteShieldWound: $.#V,
         addGenreAbility: $.#L,
         inspectGenreAbility: $.#j,
-        refreshGenreAbility: $.#W,
-        removeGenreAbility: $.#_
+        refreshGenreAbility: $.#_,
+        removeGenreAbility: $.#W
       },
-      Es
+      Ms
     ),
     position: { width: 620, height: 680 },
     window: { resizable: !0 }
@@ -10252,7 +10330,7 @@ class $ extends vm {
     main: { template: "systems/magnusarchives/templates/item/item-sheet.hbs" }
   };
   async _onRender(e, t) {
-    if (await super._onRender(e, t), da(this.element, this.isEditable, Es), this.#o?.abort(), this.#o = null, this.#c && (fm(this.element, this.#c), this.#c = null), this.#A && (wm(this.element, this.#A), this.#A = null), this.#t.connectionSourceNodeId) {
+    if (await super._onRender(e, t), fa(this.element, this.isEditable, Ms), this.#o?.abort(), this.#o = null, this.#c && (Gm(this.element, this.#c), this.#c = null), this.#A && (Fm(this.element, this.#A), this.#A = null), this.#t.connectionSourceNodeId) {
       const i = new AbortController();
       this.#o = i, this.element.addEventListener(
         "keydown",
@@ -10262,10 +10340,10 @@ class $ extends vm {
         { signal: i.signal }
       ), this.element.querySelector(".focus-tree-node-editor")?.focus({ preventScroll: !0 });
     }
-    this.#e.bind(this.element), this.#i.bind(this.element), this.#P(), this.#x(), this.#q(), this.#O(), this.#F(), this.#T(), this.#z();
+    this.#e.bind(this.element), this.#i.bind(this.element), this.#P(), this.#O(), this.#x(), this.#q(), this.#F(), this.#T(), this.#z();
   }
   _onClose(e) {
-    this.#e.disconnect(), this.#i.disconnect(), this.#n?.abort(), this.#n = null, this.#a?.abort(), this.#a = null, this.#l?.abort(), this.#l = null, this.#r?.abort(), this.#r = null, this.#f?.abort(), this.#f = null, this.#p?.abort(), this.#p = null, this.#h?.abort(), this.#h = null, this.#s?.cancel(), this.#s = null, this.#t.reset(), this.#c = null, this.#o?.abort(), this.#o = null, super._onClose(e);
+    this.#e.disconnect(), this.#i.disconnect(), this.#n?.abort(), this.#n = null, this.#a?.abort(), this.#a = null, this.#s?.abort(), this.#s = null, this.#r?.abort(), this.#r = null, this.#f?.abort(), this.#f = null, this.#p?.abort(), this.#p = null, this.#h?.abort(), this.#h = null, this.#l?.cancel(), this.#l = null, this.#t.reset(), this.#c = null, this.#o?.abort(), this.#o = null, super._onClose(e);
   }
   #F() {
     this.#f?.abort();
@@ -10274,10 +10352,10 @@ class $ extends vm {
     const t = [...this.element.querySelectorAll("details")];
     for (const [i, a] of t.entries()) {
       const s = a.dataset.persistentDisclosure ?? `item-details-${i}`;
-      this.#d.has(s) ? a.open = !0 : this.#u.has(s) && (a.open = !1), a.addEventListener(
+      this.#u.has(s) ? a.open = !0 : this.#d.has(s) && (a.open = !1), a.addEventListener(
         "toggle",
         () => {
-          a.open ? (this.#d.add(s), this.#u.delete(s)) : (this.#d.delete(s), this.#u.add(s));
+          a.open ? (this.#u.add(s), this.#d.delete(s)) : (this.#u.delete(s), this.#d.add(s));
         },
         { signal: e.signal }
       );
@@ -10302,7 +10380,7 @@ class $ extends vm {
     ), t?.addEventListener(
       "change",
       async () => {
-        const a = t.value.trim().match(/^1(?:-(\d+))?$/), s = Number(a?.[1] ?? (a ? 1 : Number.NaN)), o = Zt(this.item.system.depletion);
+        const a = t.value.trim().match(/^1(?:-(\d+))?$/), s = Number(a?.[1] ?? (a ? 1 : Number.NaN)), o = ii(this.item.system.depletion);
         if (!Number.isInteger(s) || s < 1 || s > o) {
           ui.notifications.error(game.i18n.format("MAGNUSARCHIVES.Depletion.InvalidThreshold", { sides: o })), await this.render({ force: !0 });
           return;
@@ -10332,7 +10410,7 @@ class $ extends vm {
                 Number(i.value)
               );
             } catch (o) {
-              o instanceof pr ? ui.notifications.warn(
+              o instanceof vr ? ui.notifications.warn(
                 game.i18n.format("MAGNUSARCHIVES.Shield.CapacityTooLow", {
                   severity: game.i18n.localize(`MAGNUSARCHIVES.Wounds.Severity.${o.severity}`),
                   count: o.current
@@ -10364,7 +10442,7 @@ class $ extends vm {
         { signal: t.signal }
       );
   }
-  #x() {
+  #O() {
     if (this.#a?.abort(), this.#a = null, this.item.type !== "genre" || !this.isEditable) return;
     const e = [...this.element.querySelectorAll("input[data-genre-minimum-tier]")];
     if (!e.length) return;
@@ -10377,7 +10455,7 @@ class $ extends vm {
           a.preventDefault(), a.stopPropagation();
           const s = i.dataset.entryId ?? "", o = this.item.system.abilityCatalog;
           try {
-            const r = oc(o, s, Number(i.value));
+            const r = Ec(o, s, Number(i.value));
             await this.item.update({ "system.abilityCatalog": r });
           } catch (r) {
             ae(r), await this.render({ force: !0 });
@@ -10386,18 +10464,18 @@ class $ extends vm {
         { signal: t.signal }
       );
   }
-  #q() {
-    if (this.#l?.abort(), this.#l = null, this.item.type !== "characterType") return;
+  #x() {
+    if (this.#s?.abort(), this.#s = null, this.item.type !== "characterType") return;
     const e = this.element.querySelector("select[data-type-genre-select]"), t = this.element.querySelector("[data-type-custom-genre]"), i = this.element.querySelector("[data-type-superhero]");
     if (!e || !t) return;
     const a = new AbortController();
-    this.#l = a;
+    this.#s = a;
     const s = () => {
       t.hidden = e.value !== "custom", i && (i.hidden = e.value !== "superhero");
     };
     e.addEventListener("change", s, { signal: a.signal }), s();
   }
-  #O() {
+  #q() {
     if (this.#r?.abort(), this.#r = null, this.item.type !== "characterType" && this.item.type !== "species" || !this.isEditable) return;
     const e = this.element.querySelector("input[data-package-weapon-families]");
     if (!e) return;
@@ -10416,7 +10494,7 @@ class $ extends vm {
     );
   }
   _canDragDrop(e) {
-    return this.item.type !== "focus" ? this.isEditable : !!(this.isEditable && game.user.isGM && this.#s);
+    return this.item.type !== "focus" ? this.isEditable : !!(this.isEditable && game.user.isGM && this.#l);
   }
   async _onDropDocument(e, t) {
     if (!this.isEditable) return null;
@@ -10428,7 +10506,7 @@ class $ extends vm {
       return await this.#E(t, "fixed"), t;
     if (this.item.type === "species" && ["ability", "skill", "descriptor"].includes(t?.type))
       return await this.#E(t, "fixed"), t;
-    if (this.item.type !== "focus" || !this.#s)
+    if (this.item.type !== "focus" || !this.#l)
       return super._onDropDocument(e, t);
     const i = e.target;
     if (i instanceof Element && !i.closest(".focus-item-tree"))
@@ -10482,7 +10560,7 @@ class $ extends vm {
       window: { title: game.i18n.localize("MAGNUSARCHIVES.Genre.AddAbility") },
       content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Genre.Ability")}
         <select name="uuid">${e.map((a) => `<option value="${Ne(a.uuid)}">${Ne(a.name)}</option>`).join("")}</select></label>
-        <label>${game.i18n.localize("MAGNUSARCHIVES.Genre.MinimumTier")}<input name="minimumTier" type="number" min="${ot}" max="${Yt}" value="${ot}"></label></div>`,
+        <label>${game.i18n.localize("MAGNUSARCHIVES.Genre.MinimumTier")}<input name="minimumTier" type="number" min="${lt}" max="${Zt}" value="${lt}"></label></div>`,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Add") }
     });
     if (!t) return;
@@ -10504,7 +10582,7 @@ class $ extends vm {
       no: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Close") }
     });
   }
-  static async #W(e, t) {
+  static async #_(e, t) {
     const i = this.#k(t.dataset.entryId);
     if (!i) return;
     const a = i.abilityUuid ? await fromUuid(i.abilityUuid) : null;
@@ -10514,14 +10592,14 @@ class $ extends vm {
     }
     const s = this.item.system.abilityCatalog;
     await this.item.update({
-      "system.abilityCatalog": rc(s, i.id, this.#b(a))
+      "system.abilityCatalog": Ic(s, i.id, this.#b(a))
     });
   }
-  static async #_(e, t) {
+  static async #W(e, t) {
     const i = t.dataset.entryId;
     if (!i || this.item.type !== "genre") return;
     const a = this.item.system.abilityCatalog;
-    await this.item.update({ "system.abilityCatalog": lc(a, i) });
+    await this.item.update({ "system.abilityCatalog": Rc(a, i) });
   }
   static async #K(e, t) {
     if (this.item.type !== "characterType" && this.item.type !== "descriptor" && this.item.type !== "species") return;
@@ -10541,14 +10619,14 @@ class $ extends vm {
         ]
       });
     } else if (s) {
-      const l = o.sourceMode === "catalog", u = {
+      const l = o.sourceMode === "catalog", d = {
         id: crypto.randomUUID(),
         choose: Math.max(1, Number(o.choose) || 1),
         sourceMode: l ? "catalog" : "fixed",
         catalogItemType: l ? "descriptor" : "none",
         options: []
-      }, d = r.descriptorChoiceGroups ?? [];
-      await this.item.update({ "system.descriptorChoiceGroups": [...d, u] });
+      }, c = r.descriptorChoiceGroups ?? [];
+      await this.item.update({ "system.descriptorChoiceGroups": [...c, d] });
     } else {
       const l = {
         id: crypto.randomUUID(),
@@ -10611,13 +10689,13 @@ class $ extends vm {
     if (!(o ? a.abilityChoiceGroups.find(
       (m) => m.id === i
     ) : r ? a.descriptorChoiceGroups.find((m) => m.id === i) : a.choiceGroups.find((m) => m.id === i))) return;
-    const u = o ? "ability" : r ? "descriptor" : "skill", d = [...game.items].filter((m) => m.type === u).sort((m, h) => m.name.localeCompare(h.name)), p = await foundry.applications.api.DialogV2.input({
+    const d = o ? "ability" : r ? "descriptor" : "skill", c = [...game.items].filter((m) => m.type === d).sort((m, h) => m.name.localeCompare(h.name)), p = await foundry.applications.api.DialogV2.input({
       window: {
         title: game.i18n.localize(
           o ? "MAGNUSARCHIVES.Species.AddAbilityOption" : r ? "MAGNUSARCHIVES.Species.AddDescriptorOption" : "MAGNUSARCHIVES.Packages.AddSkillOption"
         )
       },
-      content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Packages.Source")}<select name="uuid">${o || r ? "" : `<option value="custom">${game.i18n.localize("MAGNUSARCHIVES.Packages.CustomSkill")}</option>`}${d.map((m) => `<option value="${Ne(m.uuid)}">${Ne(m.name)}</option>`).join("")}</select></label>${o || r ? "" : `<label>${game.i18n.localize("MAGNUSARCHIVES.Packages.CustomSkillName")}<input name="customName" type="text"></label><label>${game.i18n.localize("MAGNUSARCHIVES.Packages.SkillContextNote")}<textarea name="notes" rows="2"></textarea></label>`}</div>`,
+      content: `<div class="magnusarchives-dialog-fields"><label>${game.i18n.localize("MAGNUSARCHIVES.Packages.Source")}<select name="uuid">${o || r ? "" : `<option value="custom">${game.i18n.localize("MAGNUSARCHIVES.Packages.CustomSkill")}</option>`}${c.map((m) => `<option value="${Ne(m.uuid)}">${Ne(m.name)}</option>`).join("")}</select></label>${o || r ? "" : `<label>${game.i18n.localize("MAGNUSARCHIVES.Packages.CustomSkillName")}<input name="customName" type="text"></label><label>${game.i18n.localize("MAGNUSARCHIVES.Packages.SkillContextNote")}<textarea name="notes" rows="2"></textarea></label>`}</div>`,
       ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Add") }
     });
     if (!p) return;
@@ -10737,16 +10815,16 @@ class $ extends vm {
     }
   }
   static async #ne() {
-    await Di(this.item);
+    await zi(this.item);
   }
   static async #ae(e, t) {
     const i = t.dataset.nodeId;
     if (!i) throw new Error("Missing Focus node ID.");
-    await Bo(this.#G(), i);
+    await Qo(this.#G(), i);
   }
   static async #se() {
     try {
-      this.#M(), this.#s = new mm(
+      this.#M(), this.#l = new Nm(
         this.item.system.graph
       ), this.#t.reset(), await this.#g();
     } catch (e) {
@@ -10784,7 +10862,7 @@ class $ extends vm {
     try {
       const e = this.#y(), t = e.diagnostics().filter((i) => i.severity === "warning");
       t.length > 0 && ui.notifications.warn(t.map((i) => i.message).join(`
-`)), await e.save((i) => this.item.update({ "system.graph": i })), this.#s = null, this.#t.reset(), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Focus.Editor.Saved")), await this.#g();
+`)), await e.save((i) => this.item.update({ "system.graph": i })), this.#l = null, this.#t.reset(), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Focus.Editor.Saved")), await this.#g();
     } catch (e) {
       if (e instanceof Mt) {
         ui.notifications.error(e.diagnostics.map((t) => t.message).join(`
@@ -10795,7 +10873,7 @@ class $ extends vm {
     }
   }
   static async #re() {
-    this.#s?.cancel(), this.#s = null, this.#t.reset(), await this.#g();
+    this.#l?.cancel(), this.#l = null, this.#t.reset(), await this.#g();
   }
   static async #le(e, t) {
     e.preventDefault(), e.stopPropagation(), this.#y(), this.#t.select(this.#v(t)), await this.#g();
@@ -10809,14 +10887,14 @@ class $ extends vm {
       ae(i);
     }
   }
-  static async #de(e, t) {
+  static async #ue(e, t) {
     try {
       this.#y().setTier(this.#v(t), Number(t.dataset.tier)), await this.#g();
     } catch (i) {
       ae(i);
     }
   }
-  static async #ue(e, t) {
+  static async #de(e, t) {
     this.#y(), this.#t.startConnection(), await this.#g();
   }
   static async #me(e, t) {
@@ -10893,11 +10971,11 @@ class $ extends vm {
       throw new Error(game.i18n.localize("MAGNUSARCHIVES.Focus.Editor.GmOnly"));
   }
   #y() {
-    if (this.#M(), !this.#s) throw new Error("Focus Tree editing is not active.");
-    return this.#s;
+    if (this.#M(), !this.#l) throw new Error("Focus Tree editing is not active.");
+    return this.#l;
   }
   #G() {
-    const e = this.#s?.graph ?? this.item.system.graph;
+    const e = this.#l?.graph ?? this.item.system.graph;
     return {
       id: this.item.id,
       uuid: this.item.uuid,
@@ -10943,7 +11021,7 @@ class $ extends vm {
     const a = {
       id: crypto.randomUUID(),
       abilityUuid: e.uuid,
-      minimumTier: Io(t),
+      minimumTier: To(t),
       catalog: "progression",
       minimumSuperheroRank: 0,
       snapshot: this.#b(e)
@@ -11068,11 +11146,11 @@ class $ extends vm {
     return t;
   }
   async #g() {
-    this.#c = pm(this.element), await this.render({ force: !0 });
+    this.#c = Mm(this.element), await this.render({ force: !0 });
   }
   async _prepareContext(e) {
-    this.element?.isConnected && (this.#A = bm(this.element));
-    const t = await super._prepareContext(e), i = this.item.system, a = this.item.type === "skill", s = this.item.type === "ability", o = this.item.type === "weapon", r = this.item.type === "armor", l = this.item.type === "shield", u = this.item.type === "equipment", d = this.item.type === "cypher", p = this.item.type === "artifact", y = this.item.type === "focus", m = this.item.type === "genre", h = this.item.type === "characterType", f = this.item.type === "descriptor", A = this.item.type === "species", v = h && String(i.genre ?? "none") === "superhero", E = h ? i.instance : void 0, H = [
+    this.element?.isConnected && (this.#A = Dm(this.element));
+    const t = await super._prepareContext(e), i = this.item.system, a = this.item.type === "skill", s = this.item.type === "ability", o = this.item.type === "weapon", r = this.item.type === "armor", l = this.item.type === "shield", d = this.item.type === "equipment", c = this.item.type === "cypher", p = this.item.type === "artifact", y = this.item.type === "focus", m = this.item.type === "genre", h = this.item.type === "characterType", f = this.item.type === "descriptor", A = this.item.type === "species", v = h && String(i.genre ?? "none") === "superhero", E = h ? i.instance : void 0, H = [
       "ability",
       "focus",
       "genre",
@@ -11086,35 +11164,35 @@ class $ extends vm {
       "characterType",
       "descriptor",
       "species"
-    ].includes(this.item.type), R = typeof this.item._source?.system?.description == "string" ? this.item._source.system.description : "", G = H ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(R, {
+    ].includes(this.item.type), R = typeof this.item._source?.system?.description == "string" ? this.item._source.system.description : "", U = H ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(R, {
       async: !0,
       relativeTo: this.item
     }) : "", P = h ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(
       String(this.item._source.system.backgroundOptions ?? ""),
       { async: !0, relativeTo: this.item }
-    ) : "", X = h ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+    ) : "", Y = h ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(
       String(this.item._source.system.equipmentNotes ?? ""),
       { async: !0, relativeTo: this.item }
-    ) : "", M = String(i.rank ?? "untrained"), D = String(i.defaultPool ?? "choose"), I = Array.isArray(i.contexts) ? i.contexts : [], ne = s ? Ye(this.item) : [], _ = s ? Sm(i) : null, He = _ ? {
-      ..._,
+    ) : "", M = String(i.rank ?? "untrained"), D = String(i.defaultPool ?? "choose"), I = Array.isArray(i.contexts) ? i.contexts : [], ne = s ? Ye(this.item) : [], W = s ? $m(i) : null, He = W ? {
+      ...W,
       rollModifierLabel: game.i18n.localize(
-        _.rollModifierLabel === "task" ? "MAGNUSARCHIVES.Ability.TaskModifier" : _.rollModifierLabel === "defense" ? "MAGNUSARCHIVES.Ability.DefenseModifier" : "MAGNUSARCHIVES.Ability.RollModifier"
+        W.rollModifierLabel === "task" ? "MAGNUSARCHIVES.Ability.TaskModifier" : W.rollModifierLabel === "defense" ? "MAGNUSARCHIVES.Ability.DefenseModifier" : "MAGNUSARCHIVES.Ability.RollModifier"
       )
-    } : null, O = s ? this.item.flags?.magnusarchives?.genreAbility : void 0, Q = O ? {
+    } : null, B = s ? this.item.flags?.magnusarchives?.genreAbility : void 0, Q = B ? {
       catalogLabel: game.i18n.localize(
-        `MAGNUSARCHIVES.Genre.CatalogKind.${O.catalog ?? "progression"}`
+        `MAGNUSARCHIVES.Genre.CatalogKind.${B.catalog ?? "progression"}`
       ),
-      genresLabel: (O.genres ?? []).map((S) => game.i18n.localize(`MAGNUSARCHIVES.Packages.Genre.${S}`)).join(" · "),
-      progressionBandLabel: O.progressionBand === "origin" ? game.i18n.localize("MAGNUSARCHIVES.Genre.CatalogKind.origin") : game.i18n.localize(
-        `MAGNUSARCHIVES.Genre.ProgressionBand.${O.progressionBand ?? "mid-tier"}`
+      genresLabel: (B.genres ?? []).map((S) => game.i18n.localize(`MAGNUSARCHIVES.Packages.Genre.${S}`)).join(" · "),
+      progressionBandLabel: B.progressionBand === "origin" ? game.i18n.localize("MAGNUSARCHIVES.Genre.CatalogKind.origin") : game.i18n.localize(
+        `MAGNUSARCHIVES.Genre.ProgressionBand.${B.progressionBand ?? "mid-tier"}`
       ),
-      minimumSuperheroRank: Number(O.minimumSuperheroRank ?? 0)
+      minimumSuperheroRank: Number(B.minimumSuperheroRank ?? 0)
     } : null, $e = m ? i.abilityCatalog.map((S) => ({
       ...S,
       catalogLabel: game.i18n.localize(`MAGNUSARCHIVES.Genre.CatalogKind.${S.catalog ?? "progression"}`),
       progressionBandLabel: (S.catalog ?? "progression") === "progression" ? S.minimumTier === 3 ? game.i18n.localize("MAGNUSARCHIVES.Genre.ProgressionBand.mid-tier") : S.minimumTier === 6 ? game.i18n.localize("MAGNUSARCHIVES.Genre.ProgressionBand.high-tier") : "" : "",
       minimumSuperheroRank: Number(S.minimumSuperheroRank ?? 0)
-    })) : [], Se = a && Am({
+    })) : [], Se = a && Vm({
       defaultPool: D,
       category: String(i.category ?? "general"),
       contexts: I,
@@ -11124,11 +11202,11 @@ class $ extends vm {
       ...t,
       item: this.item,
       system: this.item.system,
-      systemFields: la(this.item),
+      systemFields: ma(this.item),
       enriched: {
-        description: G,
+        description: U,
         backgroundOptions: P,
-        equipmentNotes: X
+        equipmentNotes: Y
       },
       usesRichDescription: H,
       isSkill: a,
@@ -11136,8 +11214,8 @@ class $ extends vm {
       isWeapon: o,
       isArmor: r,
       isShield: l,
-      isEquipment: u,
-      isCypher: d,
+      isEquipment: d,
+      isCypher: c,
       isArtifact: p,
       isFocus: y,
       isGenre: m,
@@ -11150,19 +11228,19 @@ class $ extends vm {
       ) : game.i18n.localize("MAGNUSARCHIVES.Common.None"),
       typeWeaponFamiliesValue: h ? le(i.weaponFamilies).map(At).join(", ") : "",
       speciesWeaponFamiliesValue: A ? le(i.weaponFamilies).map(At).join(", ") : "",
-      weaponFamilySuggestions: ao.map((S) => ({ value: At(S) })),
+      weaponFamilySuggestions: So.map((S) => ({ value: At(S) })),
       isDescriptor: f,
       isSpecies: A,
-      isCompactRuleItem: s || a || o || r || l || u || d || p || m || h || A,
-      usesCleanItemHeader: s || a || o || r || l || u || d || p || y || m || f || h || A,
-      hideNormalItemFooter: s || a || o || r || l || u || d || p || y || m || f || h || A,
+      isCompactRuleItem: s || a || o || r || l || d || c || p || m || h || A,
+      usesCleanItemHeader: s || a || o || r || l || d || c || p || y || m || f || h || A,
+      hideNormalItemFooter: s || a || o || r || l || d || c || p || y || m || f || h || A,
       genreEffortCapOptions: m ? ["core", "unlimited"].map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Genre.EffortCap.${S}`),
         selected: i.options?.totalEffortCapMode === S
       })) : [],
-      genreMinimumTierMin: ot,
-      genreMinimumTierMax: Yt,
+      genreMinimumTierMin: lt,
+      genreMinimumTierMax: Zt,
       genreCatalogEntries: $e,
       abilityMechanics: He,
       abilityGenreReview: Q,
@@ -11220,10 +11298,10 @@ class $ extends vm {
         catalogMode: (S.sourceMode ?? "fixed") === "catalog",
         catalogLabel: game.i18n.localize("MAGNUSARCHIVES.Packages.AllAvailableDescriptors")
       })) : [],
-      canEditFocusTree: !!(y && game.user.isGM && this.isEditable && !this.#s),
-      focusTreeEditing: !!this.#s,
-      focusEditor: this.#s ? {
-        dirty: this.#s.dirty,
+      canEditFocusTree: !!(y && game.user.isGM && this.isEditable && !this.#l),
+      focusTreeEditing: !!this.#l,
+      focusEditor: this.#l ? {
+        dirty: this.#l.dirty,
         tierOptions: [1, 2, 3, 4, 5, 6],
         connecting: !!this.#t.connectionSourceNodeId,
         connectionSourceName: this.#t.connectionSourceNodeId ? N.get(this.#t.connectionSourceNodeId) : "",
@@ -11241,7 +11319,7 @@ class $ extends vm {
       focusTrees: y ? [
         await game.magnusarchives.services.focusTrees.prepare(
           Z,
-          this.#s ? {
+          this.#l ? {
             editor: {
               selectedNodeId: this.#t.selectedNodeId,
               connectionSourceNodeId: this.#t.connectionSourceNodeId
@@ -11250,7 +11328,7 @@ class $ extends vm {
         )
       ] : [],
       isHeavyWeapon: o && i.category === "heavy",
-      abilityActivationOptions: s ? js.map((S) => ({
+      abilityActivationOptions: s ? Zs.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Ability.Activation.${S}`),
         selected: i.activation === S
@@ -11260,38 +11338,38 @@ class $ extends vm {
         label: game.i18n.localize(`MAGNUSARCHIVES.Pools.${S[0].toUpperCase()}${S.slice(1)}`),
         selected: ne.includes(S)
       })) : [],
-      abilityRollOptions: s ? Ws.map((S) => ({
+      abilityRollOptions: s ? eo.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Ability.Roll.${S}`),
         selected: i.roll === S
       })) : [],
-      priceCategoryOptions: u ? Un.map((S) => ({
+      priceCategoryOptions: d ? Fn.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Price.${S}`),
         selected: i.price === S
       })) : [],
-      abilityDamageEffectOptions: s ? xi.map((S) => ({
+      abilityDamageEffectOptions: s ? Bi.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.CharacterDamage.${S}`),
         selected: i.damageEffect === S
       })) : [],
-      abilityTargetOptions: s ? _s.map((S) => ({
+      abilityTargetOptions: s ? to.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Ability.TargetMode.${S}`),
         selected: i.targetMode === S
       })) : [],
-      cypherManifestationOptions: d ? Kn.map((S) => ({
+      cypherManifestationOptions: c ? Zn.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Cypher.Manifestation.${S}`),
         selected: i.manifestation === S
       })) : [],
-      cypherPowerOptions: d ? Xn.map((S) => ({
+      cypherPowerOptions: c ? ea.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Cypher.Power.${S}`),
         selected: i.power === S
       })) : [],
-      cypherEffectiveLevel: d ? Ca(i) : 0,
-      artifactLevelRollable: p ? Fi(i) : !1,
+      cypherEffectiveLevel: c ? Na(i) : 0,
+      artifactLevelRollable: p ? Pi(i) : !1,
       skillRankOptions: a ? ie.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${S}`),
@@ -11339,12 +11417,12 @@ class $ extends vm {
         label: S === "none" ? game.i18n.localize("MAGNUSARCHIVES.Common.None") : game.i18n.localize(`MAGNUSARCHIVES.Pools.${S[0].toUpperCase()}${S.slice(1)}`),
         selected: i.defaultPool === S
       })) : [],
-      weaponAttackTypeOptions: o ? Bs.map((S) => ({
+      weaponAttackTypeOptions: o ? Js.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Combat.Weapon.AttackType.${S}`),
         selected: i.attackType === S
       })) : [],
-      rangeOptions: o ? Gn.map((S) => ({
+      rangeOptions: o ? Dn.map((S) => ({
         value: S,
         label: game.i18n.localize(`MAGNUSARCHIVES.Combat.Range.${S}`),
         selected: i.rangeCategory === S
@@ -11359,12 +11437,12 @@ class $ extends vm {
         label: game.i18n.localize(`MAGNUSARCHIVES.Skill.Ranks.${S}`),
         selected: i.skillLevel === S
       })) : [],
-      combatResourcesExpanded: (o || r || l) && this.#d.has("combat-resources"),
-      advancedExpanded: this.#d.has("advanced"),
-      shieldWoundsExpanded: l && this.#d.has("shield-wounds"),
-      combatDepletionSides: o || r || l ? Zt(i.depletion ?? { die: "d6" }) : 0,
-      combatDepletionThreshold: o || r || l ? Oo(Number(i.depletion?.threshold ?? 1)) : "",
-      depletionDieOptions: o || p ? xr.map((S) => ({
+      combatResourcesExpanded: (o || r || l) && this.#u.has("combat-resources"),
+      advancedExpanded: this.#u.has("advanced"),
+      shieldWoundsExpanded: l && this.#u.has("shield-wounds"),
+      combatDepletionSides: o || r || l ? ii(i.depletion ?? { die: "d6" }) : 0,
+      combatDepletionThreshold: o || r || l ? Jo(Number(i.depletion?.threshold ?? 1)) : "",
+      depletionDieOptions: o || p ? Jr.map((S) => ({
         value: S,
         label: `1 in 1${S}`,
         selected: i.depletion?.die === S
@@ -11374,7 +11452,7 @@ class $ extends vm {
         label: game.i18n.localize(`MAGNUSARCHIVES.Combat.Armor.Category.${S}`),
         selected: i.category === S
       })) : [],
-      shieldWoundTracks: l ? Mi(
+      shieldWoundTracks: l ? ki(
         {
           minor: i.wounds.minor.length,
           moderate: i.wounds.moderate.length,
@@ -11395,13 +11473,13 @@ class $ extends vm {
     };
   }
 }
-function tt(n, e) {
+function it(n, e) {
   return String(n[e] ?? "");
 }
-function Ci(n) {
+function Ei(n) {
   return n.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
-async function gr(n) {
+async function Er(n) {
   const e = await foundry.applications.api.DialogV2.input({
     window: {
       title: game.i18n.localize(
@@ -11409,53 +11487,53 @@ async function gr(n) {
       )
     },
     content: `<div class="magnusarchives-dialog-fields">
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Common.Name")} <input name="label" type="text" value="${Ci(n?.label ?? "")}"></label>
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Contexts")} <input name="contexts" type="text" value="${Ci(n?.contexts.join(", ") ?? "defense.speed")}"></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Common.Name")} <input name="label" type="text" value="${Ei(n?.label ?? "")}"></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Contexts")} <input name="contexts" type="text" value="${Ei(n?.contexts.join(", ") ?? "defense.speed")}"></label>
       <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.ModeLabel")}
         <select name="mode">
           ${["levelOverride", "levelDelta", "ease", "hinder"].map((a) => `<option value="${a}"${n?.mode === a ? " selected" : ""}>${game.i18n.localize(`MAGNUSARCHIVES.Combat.Modification.Mode.${a}`)}</option>`).join("")}
         </select>
       </label>
       <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Value")} <input name="value" type="number" step="1" value="${n?.value ?? 0}"></label>
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Predicate")} <textarea name="predicate">${Ci(JSON.stringify(n?.predicate ?? {}))}</textarea></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Predicate")} <textarea name="predicate">${Ei(JSON.stringify(n?.predicate ?? {}))}</textarea></label>
       <label>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Visibility")}
         <select name="visibility"><option value="gm">${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Gm")}</option><option value="public"${n?.visibility === "public" ? " selected" : ""}>${game.i18n.localize("MAGNUSARCHIVES.Combat.Modification.Public")}</option></select>
       </label>
-      <label>${game.i18n.localize("MAGNUSARCHIVES.Common.Description")} <textarea name="description">${Ci(n?.description ?? "")}</textarea></label>
+      <label>${game.i18n.localize("MAGNUSARCHIVES.Common.Description")} <textarea name="description">${Ei(n?.description ?? "")}</textarea></label>
     </div>`,
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Actions.Save") }
   });
   if (!e) return null;
-  const t = JSON.parse(tt(e, "predicate") || "{}");
+  const t = JSON.parse(it(e, "predicate") || "{}");
   if (!t || typeof t != "object" || Array.isArray(t))
     throw new Error("NPC modification predicate must be a JSON object.");
-  const i = tt(e, "mode");
+  const i = it(e, "mode");
   return {
-    id: n?.id ?? _e(),
-    label: tt(e, "label"),
-    contexts: tt(e, "contexts").split(",").map((a) => a.trim()).filter(Boolean),
+    id: n?.id ?? We(),
+    label: it(e, "label"),
+    contexts: it(e, "contexts").split(",").map((a) => a.trim()).filter(Boolean),
     mode: i,
-    value: Number(tt(e, "value")),
-    visibility: tt(e, "visibility") === "public" ? "public" : "gm",
+    value: Number(it(e, "value")),
+    visibility: it(e, "visibility") === "public" ? "public" : "gm",
     predicate: t,
-    description: tt(e, "description")
+    description: it(e, "description")
   };
 }
-async function Cm(n) {
+async function zm(n) {
   try {
-    const e = await gr();
+    const e = await Er();
     if (!e) return;
     await n.update({ "system.modifications": [...n.system.modifications, e] });
   } catch (e) {
     ui.notifications.error(e instanceof Error ? e.message : String(e));
   }
 }
-async function Em(n, e) {
+async function Pm(n, e) {
   try {
     const t = n.system.modifications.find((a) => a.id === e);
     if (!t) throw new Error(`NPC modification '${e}' was not found.`);
-    const i = await gr(t);
+    const i = await Er(t);
     if (!i) return;
     await n.update({
       "system.modifications": n.system.modifications.map((a) => a.id === e ? i : a)
@@ -11464,7 +11542,7 @@ async function Em(n, e) {
     ui.notifications.error(t instanceof Error ? t.message : String(t));
   }
 }
-async function Im(n, e) {
+async function Om(n, e) {
   const t = n.system.modifications.find((a) => a.id === e);
   if (!t) throw new Error(`NPC modification '${e}' was not found.`);
   await foundry.applications.api.DialogV2.confirm({
@@ -11476,32 +11554,32 @@ async function Im(n, e) {
     "system.modifications": n.system.modifications.filter((a) => a.id !== e)
   });
 }
-function Rm(n) {
+function xm(n) {
   const e = typeof n == "number" ? n : typeof n == "string" && n.trim() !== "" ? Number(n) : Number.NaN;
   return Number.isInteger(e) && e >= 0 ? e * 3 : null;
 }
-function Nm(n, e) {
-  const t = cr(n, e), i = t.ratio > 0.5 ? "healthy" : t.ratio > 0.25 ? "intermediate" : "low";
+function qm(n, e) {
+  const t = Sr(n, e), i = t.ratio > 0.5 ? "healthy" : t.ratio > 0.25 ? "intermediate" : "low";
   return { ...t, state: i };
 }
-const Mm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2), Is = /* @__PURE__ */ new Set([
+const Bm = foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2), Gs = /* @__PURE__ */ new Set([
   "requestDefense",
   "createModification",
   "editModification",
   "deleteModification"
 ]);
-class wt extends Mm {
+class wt extends Bm {
   static DEFAULT_OPTIONS = {
-    ...ra,
+    ...da,
     classes: ["magnusarchives", "sheet", "actor", "npc-sheet"],
-    actions: ca(
+    actions: pa(
       {
         requestDefense: wt.#e,
         createModification: wt.#t,
         editModification: wt.#i,
         deleteModification: wt.#n
       },
-      Is
+      Gs
     ),
     position: { width: 680, height: 700 },
     window: { resizable: !0 }
@@ -11510,23 +11588,23 @@ class wt extends Mm {
     main: { template: "systems/magnusarchives/templates/actor/npc-sheet.hbs" }
   };
   static async #e() {
-    await pd(this.actor);
+    await Mu(this.actor);
   }
   static async #t() {
-    await Cm(this.actor);
+    await zm(this.actor);
   }
   static async #i(e, t) {
     const i = t.dataset.modificationId;
     if (!i) throw new Error("Missing NPC modification ID.");
-    await Em(this.actor, i);
+    await Pm(this.actor, i);
   }
   static async #n(e, t) {
     const i = t.dataset.modificationId;
     if (!i) throw new Error("Missing NPC modification ID.");
-    await Im(this.actor, i);
+    await Om(this.actor, i);
   }
   async _onRender(e, t) {
-    await super._onRender(e, t), da(this.element, this.isEditable, Is);
+    await super._onRender(e, t), fa(this.element, this.isEditable, Gs);
   }
   _onClose(e) {
     super._onClose(e);
@@ -11540,13 +11618,13 @@ class wt extends Mm {
       ...t,
       actor: this.actor,
       system: this.actor.system,
-      systemFields: la(this.actor),
+      systemFields: ma(this.actor),
       editable: this.isEditable,
       isGM: game.user.isGM,
       enriched: { notes: o },
-      targetNumber: Rm(i.level) ?? "—",
-      healthGauge: Nm(i.health.value, i.health.max ?? i.health.baseMax),
-      damageEffectOptions: xi.map((r) => ({
+      targetNumber: xm(i.level) ?? "—",
+      healthGauge: qm(i.health.value, i.health.max ?? i.health.baseMax),
+      damageEffectOptions: Bi.map((r) => ({
         value: r,
         label: game.i18n.localize(`MAGNUSARCHIVES.CharacterDamage.${r}`),
         selected: i.damage.effect === r
@@ -11560,17 +11638,17 @@ class wt extends Mm {
     };
   }
 }
-function Gm() {
+function Lm() {
   const { DocumentSheetConfig: n } = foundry.applications.apps;
-  n.registerSheet(foundry.documents.Actor, U, C, {
+  n.registerSheet(foundry.documents.Actor, G, C, {
     types: ["character"],
     makeDefault: !0,
     label: "MAGNUSARCHIVES.Sheets.Character"
-  }), n.registerSheet(foundry.documents.Actor, U, wt, {
+  }), n.registerSheet(foundry.documents.Actor, G, wt, {
     types: ["npc"],
     makeDefault: !0,
     label: "MAGNUSARCHIVES.Sheets.Npc"
-  }), n.registerSheet(foundry.documents.Item, U, $, {
+  }), n.registerSheet(foundry.documents.Item, G, $, {
     makeDefault: !0,
     label: "MAGNUSARCHIVES.Sheets.Item"
   });
@@ -11580,16 +11658,16 @@ function te(n, e, t = 0) {
     throw new Error(`${e} must be an integer of at least ${t}.`);
   return n;
 }
-function hr(n, e, t) {
+function Ir(n, e, t) {
   return Math.min(t, Math.max(e, n));
 }
-function Um(n, e = 0) {
+function jm(n, e = 0) {
   const t = te(n, "Paid Effort");
   if (t === 0) return 0;
   const i = Math.max(0, Math.trunc(e));
   return 3 + (t - 1) * 2 + t * i;
 }
-function Ln(n, e, t, i = !1) {
+function Xn(n, e, t, i = !1) {
   const a = te(n, "Action cost"), s = te(e, "Effort cost"), o = a + s, r = s + (i ? 0 : a), l = Math.min(r, Math.max(0, Math.trunc(t)));
   return {
     actionCostBeforeEdge: a,
@@ -11599,44 +11677,44 @@ function Ln(n, e, t, i = !1) {
     poolCost: Math.max(0, o - l)
   };
 }
-function yr(n) {
+function Rr(n) {
   if (te(n, "Natural d20 result", 1), n > 20) throw new Error("Natural d20 result cannot exceed 20.");
   return [1, 17, 18, 19, 20].includes(n) ? [`natural-${n}`] : [];
 }
-function km(n) {
-  return yr(n), Math.floor(n / 3);
+function _m(n) {
+  return Rr(n), Math.floor(n / 3);
 }
-function An(n, e, t, i, a) {
+function Cn(n, e, t, i, a) {
   return { id: n, label: e, direction: t, steps: i, source: a };
 }
-function Hm(n) {
-  const e = te(n.limits.difficultyCeiling, "Difficulty ceiling"), t = te(n.limits.assetLimit, "Asset limit"), i = te(n.limits.paidEffortMaximum, "Maximum Effort"), a = te(n.assets, "Assets"), s = te(n.paidEffort, "Paid Effort"), o = te(n.damageEffort ?? 0, "Damage Effort"), r = te(n.freeDamageEffort ?? 0, "Free Damage Effort"), l = te(n.freeEffort, "Free Effort"), u = n.limits.totalEffortMaximum === null ? null : te(n.limits.totalEffortMaximum, "Maximum total Effort");
+function Wm(n) {
+  const e = te(n.limits.difficultyCeiling, "Difficulty ceiling"), t = te(n.limits.assetLimit, "Asset limit"), i = te(n.limits.paidEffortMaximum, "Maximum Effort"), a = te(n.assets, "Assets"), s = te(n.paidEffort, "Paid Effort"), o = te(n.damageEffort ?? 0, "Damage Effort"), r = te(n.freeDamageEffort ?? 0, "Free Damage Effort"), l = te(n.freeEffort, "Free Effort"), d = n.limits.totalEffortMaximum === null ? null : te(n.limits.totalEffortMaximum, "Maximum total Effort");
   if (te(n.poolValue, "Pool value"), a > t) throw new Error(`Assets cannot exceed the current limit of ${t}.`);
-  const d = o + r, p = s + d + l, y = s + o, m = l + r;
-  if (u !== null && p > u)
-    throw new Error(`Maximum total Effort: ${u}.`);
+  const c = o + r, p = s + c + l, y = s + o, m = l + r;
+  if (d !== null && p > d)
+    throw new Error(`Maximum total Effort: ${d}.`);
   if (y > i)
     throw new Error(`Paid Effort cannot exceed the Character maximum of ${i}.`);
   const h = [];
-  a > 0 && h.push(An("core.assets", "MAGNUSARCHIVES.Roll.Breakdown.Assets", "ease", a, "asset")), s > 0 && h.push(
-    An("core.effort.paid", "MAGNUSARCHIVES.Roll.Breakdown.PaidEffort", "ease", s, "effort")
+  a > 0 && h.push(Cn("core.assets", "MAGNUSARCHIVES.Roll.Breakdown.Assets", "ease", a, "asset")), s > 0 && h.push(
+    Cn("core.effort.paid", "MAGNUSARCHIVES.Roll.Breakdown.PaidEffort", "ease", s, "effort")
   ), l > 0 && h.push(
-    An("core.effort.free", "MAGNUSARCHIVES.Roll.Breakdown.FreeEffort", "ease", l, "free-effort")
+    Cn("core.effort.free", "MAGNUSARCHIVES.Roll.Breakdown.FreeEffort", "ease", l, "free-effort")
   );
-  for (const G of n.contributions)
-    te(G.steps, `Steps for '${G.id}'`), G.steps > 0 && h.push({ ...G });
-  const f = h.filter((G) => G.direction === "ease").reduce((G, P) => G + P.steps, 0), A = h.filter((G) => G.direction === "hinder").reduce((G, P) => G + P.steps, 0), v = f - A, E = Ln(
+  for (const U of n.contributions)
+    te(U.steps, `Steps for '${U.id}'`), U.steps > 0 && h.push({ ...U });
+  const f = h.filter((U) => U.direction === "ease").reduce((U, P) => U + P.steps, 0), A = h.filter((U) => U.direction === "hinder").reduce((U, P) => U + P.steps, 0), v = f - A, E = Xn(
     n.actionCost ?? 0,
-    Um(y, n.effortSurcharge ?? 0),
+    jm(y, n.effortSurcharge ?? 0),
     n.edge,
     n.actionCostIgnoresEdge ?? !1
   );
   let H = null, R = null;
   if (n.difficulty.mode !== "unknown") {
-    const G = te(n.difficulty.value, "Difficulty");
-    if (G > e)
+    const U = te(n.difficulty.value, "Difficulty");
+    if (U > e)
       throw new Error(`Difficulty cannot exceed the current ceiling of ${e}.`);
-    H = hr(G - v, 0, e), R = H * 3;
+    H = Ir(U - v, 0, e), R = H * 3;
   }
   return {
     context: n,
@@ -11644,19 +11722,19 @@ function Hm(n) {
     totalEase: f,
     totalHindrance: A,
     netSteps: v,
-    damageEffortApplied: d,
+    damageEffortApplied: c,
     totalEffortApplied: p,
     paidEffortApplied: y,
     freeEffortApplied: m,
-    totalEffortMaximum: u,
+    totalEffortMaximum: d,
     ...E,
     finalDifficulty: H,
     targetNumber: R
   };
 }
-function $m(n, e) {
-  if (n.finalDifficulty === 0) return Sr(n);
-  const t = yr(e), i = n.targetNumber === null ? null : e >= n.targetNumber, a = km(e), s = hr(a + n.netSteps, 0, n.context.limits.difficultyCeiling);
+function Km(n, e) {
+  if (n.finalDifficulty === 0) return Nr(n);
+  const t = Rr(e), i = n.targetNumber === null ? null : e >= n.targetNumber, a = _m(e), s = Ir(a + n.netSteps, 0, n.context.limits.difficultyCeiling);
   return {
     prepared: n,
     naturalRoll: e,
@@ -11670,7 +11748,7 @@ function $m(n, e) {
     poolCostRefunded: 0
   };
 }
-function Sr(n) {
+function Nr(n) {
   if (n.finalDifficulty !== 0 || n.targetNumber !== 0)
     throw new Error("Automatic success requires a known final difficulty of 0.");
   return {
@@ -11686,13 +11764,13 @@ function Sr(n) {
     poolCostRefunded: 0
   };
 }
-function bn(n) {
+function En(n) {
   return n === null ? "unresolved" : n ? "applied" : "inapplicable";
 }
-function Vm(n, e = 1) {
+function Xm(n, e = 1) {
   const t = n.naturalRoll;
   if (t === null) return [];
-  const i = { sourceId: "magnusarchives.core", naturalRoll: t }, a = $t(e);
+  const i = { sourceId: "magnusarchives.core", naturalRoll: t }, a = Qe(e);
   if (t === 1)
     return [
       {
@@ -11726,14 +11804,14 @@ function Vm(n, e = 1) {
         ...i,
         id: `core.natural-${t}.damage`,
         kind: "damage-bonus",
-        status: o ? bn(n.success) : "inapplicable",
+        status: o ? En(n.success) : "inapplicable",
         label: `MAGNUSARCHIVES.Roll.NaturalEffects.Damage${t}`,
         damageBonus: t === 17 ? 1 : 2
       }
     ];
   }
   if (t === 19) {
-    const o = bn(n.success);
+    const o = En(n.success);
     if (n.prepared.context.purpose === "damage") {
       const r = o === "applied" ? "available" : o;
       return [
@@ -11769,7 +11847,7 @@ function Vm(n, e = 1) {
     ];
   }
   if (t === 20) {
-    const o = bn(n.success), r = n.prepared.context.purpose === "damage" ? [
+    const o = En(n.success), r = n.prepared.context.purpose === "damage" ? [
       {
         ...i,
         id: "core.natural-20.damage",
@@ -11807,7 +11885,7 @@ function Vm(n, e = 1) {
   }
   return s;
 }
-const it = {
+const nt = {
   id: "magnusarchives.core",
   title: "MAGNUSARCHIVES.Rules.Core",
   version: "0.1.0",
@@ -11833,37 +11911,37 @@ const it = {
     "focusBehaviors"
   ]
 };
-function Dm(n) {
-  n.register(it), n.registerDifficultyPolicy(it.id, (e) => ({
+function Ym(n) {
+  n.register(nt), n.registerDifficultyPolicy(nt.id, (e) => ({
     ...e,
     assetLimit: 2
-  })), n.registerSkillRankRule(it.id, zm), n.registerNaturalResultRule(it.id, (e, t) => [
+  })), n.registerSkillRankRule(nt.id, Zm), n.registerNaturalResultRule(nt.id, (e, t) => [
     ...t,
-    ...Vm(e, e.prepared.context.horrorIntrusionRange)
-  ]), n.registerGMIntrusionPolicy(it.id, (e) => ({
+    ...Xm(e, e.prepared.context.horrorIntrusionRange)
+  ]), n.registerGMIntrusionPolicy(nt.id, (e) => ({
     ...e,
     targetedXpToTarget: 1,
     targetedXpToShare: 1,
     groupXpPerTarget: 1,
     freeXp: 0
-  })), n.registerCombatPolicy(it.id, () => Fm), n.registerAdvancementPolicy(it.id, () => no);
+  })), n.registerCombatPolicy(nt.id, () => Jm), n.registerAdvancementPolicy(nt.id, () => yo);
 }
-const Fm = Object.freeze({
+const Jm = Object.freeze({
   weaponDamage: Object.freeze({ light: 2, medium: 4, heavy: 6 }),
   lightWeaponEase: 1,
   unfamiliarWeaponHindrance: 1,
   armorDefenseSteps: Object.freeze({ light: 1, medium: 2, heavy: 3 }),
   blockSeverityReduction: 1,
   damageEffortBonus: 3
-}), Tm = Object.freeze({
+}), Qm = Object.freeze({
   inability: -1,
   untrained: 0,
   trained: 1,
   specialized: 2,
   expert: 3
 });
-function zm(n, e) {
-  const t = Tm[n];
+function Zm(n, e) {
+  const t = Qm[n];
   return t === 0 ? null : {
     id: `core.skill.${e.id}.rank`,
     label: `MAGNUSARCHIVES.Skill.Ranks.${n}`,
@@ -11873,15 +11951,15 @@ function zm(n, e) {
     sourceId: e.id
   };
 }
-class Pm {
+class ep {
   #e = /* @__PURE__ */ new Map();
   #t = /* @__PURE__ */ new Map();
   #i = /* @__PURE__ */ new Map();
   #n = /* @__PURE__ */ new Map();
   #a = /* @__PURE__ */ new Map();
-  #l = /* @__PURE__ */ new Map();
-  #r = /* @__PURE__ */ new Map();
   #s = /* @__PURE__ */ new Map();
+  #r = /* @__PURE__ */ new Map();
+  #l = /* @__PURE__ */ new Map();
   #c = /* @__PURE__ */ new Map();
   register(e) {
     const t = e.id.trim();
@@ -11984,13 +12062,13 @@ class Pm {
   }
   registerGMIntrusionPolicy(e, t) {
     this.#o(e, "gmIntrusionRules");
-    const i = this.#l.get(e) ?? [];
-    i.push(t), this.#l.set(e, i);
+    const i = this.#s.get(e) ?? [];
+    i.push(t), this.#s.set(e, i);
   }
   resolveGMIntrusionPolicy(e, t = []) {
     let i = { ...e };
     for (const a of this.active(t))
-      for (const s of this.#l.get(a.id) ?? [])
+      for (const s of this.#s.get(a.id) ?? [])
         i = { ...s(Object.freeze({ ...i })) };
     return Object.freeze(i);
   }
@@ -12008,13 +12086,13 @@ class Pm {
   }
   registerTargetResolutionRule(e, t) {
     this.#o(e, "targetRules");
-    const i = this.#s.get(e) ?? [];
-    i.push(t), this.#s.set(e, i);
+    const i = this.#l.get(e) ?? [];
+    i.push(t), this.#l.set(e, i);
   }
   enrichTargetResolution(e, t, i, a = []) {
     let s = e;
     for (const o of this.active(a))
-      for (const r of this.#s.get(o.id) ?? [])
+      for (const r of this.#l.get(o.id) ?? [])
         s = r(Object.freeze(s), Object.freeze(t), Object.freeze(i));
     return Object.freeze(s);
   }
@@ -12048,38 +12126,38 @@ class Pm {
       throw new Error(`Rule module '${e}' does not declare '${t}'.`);
   }
 }
-async function xm() {
+async function tp() {
   const n = await new Roll("1d6").evaluate();
   return Number(n.total);
 }
-function Ei(n, e, t, i) {
+function Ii(n, e, t, i) {
   if (!Number.isInteger(n) || n < e || n > t)
     throw new Error(`${i} must be an integer from ${e} to ${t}.`);
   return n;
 }
-class qm {
+class ip {
   #e;
   #t;
   #i;
-  constructor(e = xm, t = _e, i = Date.now) {
+  constructor(e = tp, t = We, i = Date.now) {
     this.#e = e, this.#t = t, this.#i = i;
   }
   calculateRoll(e, t, i, a = !1, s = 0, o = "") {
-    Ei(i, 1, 6, "Recovery die"), Ei(t, 1, Number.MAX_SAFE_INTEGER, "Tier"), Ei(s, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, "Recovery bonus");
+    Ii(i, 1, 6, "Recovery die"), Ii(t, 1, Number.MAX_SAFE_INTEGER, "Tier"), Ii(s, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, "Recovery bonus");
     const r = s + (e === "one-action" && a ? 2 : 0);
     return { slotId: o, type: e, dieResult: i, tier: t, bonus: r, total: Math.max(0, i + t + r), lastAction: a };
   }
   availableTypes(e) {
-    return Qs(e);
+    return mo(e);
   }
   isAvailable(e, t) {
-    return !e[ii[t]];
+    return !e[si[t]];
   }
   slots(e) {
-    return e.system.recovery.slots?.length ? e.system.recovery.slots.map((t) => ({ ...t })) : lt(e.system.recovery.used);
+    return e.system.recovery.slots?.length ? e.system.recovery.slots.map((t) => ({ ...t })) : ct(e.system.recovery.used);
   }
   availableSlots(e) {
-    return Lt(this.slots(e));
+    return _t(this.slots(e));
   }
   async roll(e, t, i = !1, a) {
     qe(e);
@@ -12098,12 +12176,12 @@ class qm {
     );
   }
   distribute(e, t, i) {
-    const a = k.reduce((r, l) => r + Ei(i[l], 0, Number.MAX_SAFE_INTEGER, `${l} allocation`), 0);
+    const a = k.reduce((r, l) => r + Ii(i[l], 0, Number.MAX_SAFE_INTEGER, `${l} allocation`), 0);
     if (a > t.total) throw new Error("Recovery allocations exceed the Recovery result.");
     const s = {}, o = {};
     for (const r of k) {
-      const l = e.system.stats[r].value, u = e.system.derived.pools[r].max, d = Math.max(0, u - l);
-      if (i[r] > d)
+      const l = e.system.stats[r].value, d = e.system.derived.pools[r].max, c = Math.max(0, d - l);
+      if (i[r] > c)
         throw new Error(`${r} allocation exceeds the Pool's missing points.`);
       o[r] = i[r], s[r] = l + o[r];
     }
@@ -12117,7 +12195,7 @@ class qm {
   }
   prepareNormal(e, t, i) {
     qe(e);
-    const a = this.slots(e), s = t.slotId || Lt(a).find((d) => d.type === t.type)?.id || "", o = ka(a, s, t.type), r = this.distribute(e, t, i), l = Rt(o), u = {
+    const a = this.slots(e), s = t.slotId || _t(a).find((c) => c.type === t.type)?.id || "", o = Da(a, s, t.type), r = this.distribute(e, t, i), l = Rt(o), d = {
       id: this.#t(),
       slotId: s,
       kind: "normal",
@@ -12132,16 +12210,16 @@ class qm {
       intellect: r.restored.intellect,
       timestamp: this.#i()
     };
-    return { ...r, kind: "normal", used: l, slots: o, historyEntry: u };
+    return { ...r, kind: "normal", used: l, slots: o, historyEntry: d };
   }
   prepareNonRest(e, t, i) {
     qe(e);
-    const a = this.slots(e), s = Lt(a).find(
-      (d) => d.type === t && (!i || d.id === i)
+    const a = this.slots(e), s = _t(a).find(
+      (c) => c.type === t && (!i || c.id === i)
     );
     if (!s)
       throw new Error(`The '${t}' Core Recovery has already been used today.`);
-    const o = ka(a, s.id, t), r = Rt(o), l = { might: 0, speed: 0, intellect: 0 }, u = {
+    const o = Da(a, s.id, t), r = Rt(o), l = { might: 0, speed: 0, intellect: 0 }, d = {
       id: this.#t(),
       slotId: s.id,
       kind: "nonRest",
@@ -12167,11 +12245,11 @@ class qm {
       unspent: 0,
       used: r,
       slots: o,
-      historyEntry: u
+      historyEntry: d
     };
   }
 }
-const Om = {
+const np = {
   beforeComplete(n) {
     Hooks.callAll("magnusarchives.preRecoveryWorkflow", n);
   },
@@ -12185,18 +12263,18 @@ const Om = {
     Hooks.callAll("magnusarchives.recoveryRefresh", n);
   }
 };
-function Bm(n) {
+function ap(n) {
   return n === "one-action" ? null : n;
 }
-function Rs(n, e) {
+function Us(n, e) {
   const t = [n === "normal" ? "recovery" : "non-rest-recovery"];
   return e !== "one-action" && t.push("10-minute-or-longer"), (e === "1-hour" || e === "10-hours") && t.push("1-hour-or-longer"), e === "10-hours" && t.push("10-hour"), t;
 }
-class Lm {
+class sp {
   #e;
   #t;
   #i;
-  constructor(e, t, i = Om) {
+  constructor(e, t, i = np) {
     this.#e = e, this.#t = t, this.#i = i;
   }
   async rollNormal(e, t, i = !1, a) {
@@ -12204,20 +12282,20 @@ class Lm {
   }
   async completeNormal(e, t, i, a = {}) {
     qe(e);
-    const s = Bm(t.type), o = s ? this.#t.prepare(e, s, a) : null, r = this.#e.prepareNormal(e, t, i), l = {
+    const s = ap(t.type), o = s ? this.#t.prepare(e, s, a) : null, r = this.#e.prepareNormal(e, t, i), l = {
       kind: "normal",
       type: t.type,
       recovery: r,
       rest: o,
-      durationTriggers: Rs("normal", t.type)
+      durationTriggers: Us("normal", t.type)
     };
     await this.#i.beforeComplete(l);
-    const u = {
+    const d = {
       "system.stats.might.value": r.values.might,
       "system.stats.speed.value": r.values.speed,
       "system.stats.intellect.value": r.values.intellect
     };
-    return o && (u["system.wounds"] = o.result.wounds, u["system.rest.lastType"] = o.result.type, u["system.rest.history"] = [...e.system.rest.history, o.historyEntry]), u["system.recovery.used"] = r.used, u["system.recovery.slots"] = r.slots, u["system.recovery.history"] = [...e.system.recovery.history, r.historyEntry], await e.update(u), await this.#i.processDurations(l), await this.#i.afterComplete(l), await this.#i.refresh(l), l;
+    return o && (d["system.wounds"] = o.result.wounds, d["system.rest.lastType"] = o.result.type, d["system.rest.history"] = [...e.system.rest.history, o.historyEntry]), d["system.recovery.used"] = r.used, d["system.recovery.slots"] = r.slots, d["system.recovery.history"] = [...e.system.recovery.history, r.historyEntry], await e.update(d), await this.#i.processDurations(l), await this.#i.afterComplete(l), await this.#i.refresh(l), l;
   }
   async completeNonRest(e, t, i) {
     qe(e);
@@ -12226,7 +12304,7 @@ class Lm {
       type: t,
       recovery: a,
       rest: null,
-      durationTriggers: Rs("nonRest", t)
+      durationTriggers: Us("nonRest", t)
     };
     return await this.#i.beforeComplete(s), await e.update({
       "system.recovery.used": a.used,
@@ -12235,20 +12313,20 @@ class Lm {
     }), await this.#i.processDurations(s), await this.#i.afterComplete(s), await this.#i.refresh(s), s;
   }
 }
-const Ns = Object.freeze({
+const ks = Object.freeze({
   "10-minutes": 0,
   "1-hour": 1,
   "10-hours": 10
 });
-class jm {
+class op {
   #e;
   #t;
-  constructor(e = _e, t = Date.now) {
+  constructor(e = We, t = Date.now) {
     this.#e = e, this.#t = t;
   }
   /** Points of Stress a rest of this type removes (p12). */
   stressRelief(e) {
-    return Ns[e] * 3;
+    return ks[e] * 3;
   }
   rest(e, t, i = {}, a = 0) {
     const s = yt(e), o = [];
@@ -12265,14 +12343,14 @@ class jm {
     else if (t === "10-hours") {
       const l = i.removeMinorsInsteadOfOneModerate === !0 && s.minor.length > 0 && s.moderate.length > 0;
       if (r = l ? "remove-minors-instead-of-one-moderate" : "remove-all-moderate", l ? (o.push(...s.minor), s.minor = [], o.push(...s.moderate.slice(1)), s.moderate = s.moderate.slice(0, 1)) : (o.push(...s.moderate), s.moderate = []), i.majorTaskSucceeded === !0) {
-        const u = s.major.pop();
-        u && o.push(u);
+        const d = s.major.pop();
+        d && o.push(d);
       }
     }
     return {
       type: t,
       stressBefore: a,
-      stress: Xs(a, Ns[t]),
+      stress: lo(a, ks[t]),
       wounds: s,
       removed: o,
       choice: r,
@@ -12309,7 +12387,7 @@ function ht(n, e) {
     throw new Error(`${e} must be a non-negative integer.`);
   return n;
 }
-class Ar {
+class Mr {
   /** Adds Stress points. Returns the new total and any Stress Levels crossed. */
   async applyStress(e, t) {
     return j(e), ht(t, "Stress"), this.#t(e, e.system.stress.value + t);
@@ -12320,7 +12398,7 @@ class Ar {
   }
   /** Rest removes 3 points of Stress — one level — for each hour (p12). */
   async restStress(e, t) {
-    return j(e), ht(t, "Hours of rest"), this.#t(e, Xs(e.system.stress.value, t));
+    return j(e), ht(t, "Hours of rest"), this.#t(e, lo(e.system.stress.value, t));
   }
   async setStress(e, t) {
     return j(e), ht(t, "Stress"), this.#t(e, t);
@@ -12329,13 +12407,13 @@ class Ar {
   async applySeriousInjury(e, t = 1) {
     j(e), ht(t, "Damage track steps");
     const { step: i, hurtAvailable: a } = this.#e(e);
-    return this.#i(e, i, jr(i, a, t));
+    return this.#i(e, i, cl(i, a, t));
   }
   /** Recovery moves the Character back up the damage track. */
   async healDamageTrack(e, t = 1) {
     j(e), ht(t, "Damage track steps");
     const { step: i, hurtAvailable: a } = this.#e(e);
-    return this.#i(e, i, Wr(i, a, t));
+    return this.#i(e, i, ul(i, a, t));
   }
   async setDamageTrackStep(e, t) {
     j(e);
@@ -12352,7 +12430,7 @@ class Ar {
   async #t(e, t) {
     const i = e.system.stress.value, a = Math.max(0, t);
     a !== i && await e.update({ "system.stress.value": a });
-    const s = ki(i), o = ki(a);
+    const s = Vi(i), o = Vi(a);
     return {
       previousValue: i,
       value: a,
@@ -12372,21 +12450,21 @@ class Ar {
     };
   }
 }
-const Ms = { minor: 3, moderate: 3, major: 3 };
+const Hs = { minor: 3, moderate: 3, major: 3 };
 function qt(n, e) {
   if (!Number.isInteger(n) || n < 0)
     throw new Error(`${e} must be a non-negative integer.`);
   return n;
 }
-function Wm(n) {
+function rp(n) {
   return qt(n, "Pool damage overflow"), n === 0 ? null : n <= 4 ? "minor" : n <= 8 ? "moderate" : "major";
 }
-class _m {
+class lp {
   #e;
-  constructor(e = _e) {
+  constructor(e = We) {
     this.#e = e;
   }
-  applyWound(e, t, i = Ms, a = {}) {
+  applyWound(e, t, i = Hs, a = {}) {
     const s = yt(e), o = {
       id: a.id ?? this.#e(),
       label: a.label ?? `${t[0]?.toUpperCase()}${t.slice(1)} Wound`,
@@ -12396,12 +12474,12 @@ class _m {
     }, r = ge.indexOf(t);
     if (r < 0) throw new Error(`Unsupported Wound severity '${t}'.`);
     for (let l = r; l < ge.length; l += 1) {
-      const u = ge[l];
-      if (!(s[u].length >= i[u]))
-        return s[u].push(o), {
+      const d = ge[l];
+      if (!(s[d].length >= i[d]))
+        return s[d].push(o), {
           wounds: s,
           requestedSeverity: t,
-          appliedSeverity: u,
+          appliedSeverity: d,
           overflowSteps: l - r,
           record: o,
           applied: !0,
@@ -12427,7 +12505,7 @@ class _m {
   updateWound(e, t, i, a) {
     if (typeof a.label != "string" || typeof a.description != "string")
       throw new Error("Wound label and description must be strings.");
-    const s = yt(e), o = s[t].findIndex((u) => u.id === i);
+    const s = yt(e), o = s[t].findIndex((d) => d.id === i);
     if (o < 0) throw new Error(`Wound '${i}' was not found in ${t} Wounds.`);
     const l = { ...s[t][o], label: a.label, description: a.description };
     return s[t][o] = l, { wounds: s, updated: l };
@@ -12439,8 +12517,8 @@ class _m {
   setWoundCount(e, t, i, a, s = {}) {
     const o = qt(i, "Wound count"), r = qt(a, "Wound capacity");
     if (o > r) throw new Error("Wound count cannot exceed its capacity.");
-    const l = yt(e), u = l[t], d = u.length, p = o < d ? u.splice(o) : [], y = [];
-    for (; u.length < o; ) {
+    const l = yt(e), d = l[t], c = d.length, p = o < c ? d.splice(o) : [], y = [];
+    for (; d.length < o; ) {
       const m = {
         id: this.#e(),
         label: s.label ?? `${t[0]?.toUpperCase()}${t.slice(1)} Wound`,
@@ -12448,12 +12526,12 @@ class _m {
         sourceUuid: s.sourceUuid ?? "magnusarchives.manual",
         treated: s.treated ?? !1
       };
-      u.push(m), y.push(m);
+      d.push(m), y.push(m);
     }
-    return { wounds: l, severity: t, previousCount: d, count: o, added: y, removed: p };
+    return { wounds: l, severity: t, previousCount: c, count: o, added: y, removed: p };
   }
-  applyPoolDamage(e, t, i, a, s = Ms, o = {}) {
-    const r = qt(i, "Pool value"), l = qt(a, "Pool damage"), u = Math.min(r, l), d = r - u, p = l - u, y = Wm(p), m = y ? this.applyWound(e, y, s, {
+  applyPoolDamage(e, t, i, a, s = Hs, o = {}) {
+    const r = qt(i, "Pool value"), l = qt(a, "Pool damage"), d = Math.min(r, l), c = r - d, p = l - d, y = rp(p), m = y ? this.applyWound(e, y, s, {
       ...o,
       label: o.label ?? `${t} Pool overflow`
     }) : null;
@@ -12461,8 +12539,8 @@ class _m {
       pool: t,
       damage: l,
       previousValue: r,
-      value: d,
-      absorbed: u,
+      value: c,
+      absorbed: d,
       overflow: p,
       overflowSeverity: y,
       wound: m
@@ -12510,7 +12588,7 @@ class _m {
     return s.wound?.applied && (o["system.wounds"] = s.wound.wounds), await e.update(o), s;
   }
 }
-function Km(n, e) {
+function cp(n, e) {
   return n.naturalEffects.filter((t) => t.status !== "inapplicable").map((t) => ({
     kind: t.kind,
     label: e(t.label),
@@ -12519,7 +12597,7 @@ function Km(n, e) {
     ...t.damageBonus === void 0 ? {} : { damageBonus: t.damageBonus }
   }));
 }
-function Xm(n, e) {
+function up(n, e) {
   const t = n.naturalEffects.filter((l) => l.status !== "inapplicable");
   if (t.some((l) => l.kind === "gm-intrusion"))
     return { label: e("MAGNUSARCHIVES.Roll.NaturalEffects.GMIntrusion") };
@@ -12542,16 +12620,16 @@ function Xm(n, e) {
   const r = t[0];
   return r ? { label: e(r.label) } : null;
 }
-function Gs(n, e, t) {
+function $s(n, e, t) {
   return `${Ee(e, n)} ${t(e === "ease" ? n === 1 ? "MAGNUSARCHIVES.Roll.EaseStep" : "MAGNUSARCHIVES.Roll.EaseSteps" : n === 1 ? "MAGNUSARCHIVES.Roll.HindranceStep" : "MAGNUSARCHIVES.Roll.HindranceSteps")}`;
 }
-function Ym(n, e) {
+function dp(n, e) {
   return n.breakdown.map((t) => ({
     label: e(t.label),
     value: Ee(t.direction, t.steps)
   }));
 }
-function Jm(n, e) {
+function mp(n, e) {
   return n.breakdown.length === 0 && n.totalEase === 0 && n.totalHindrance === 0 ? [] : [
     {
       label: e("MAGNUSARCHIVES.Roll.TotalEase"),
@@ -12563,7 +12641,7 @@ function Jm(n, e) {
     }
   ];
 }
-function Qm(n, e) {
+function pp(n, e) {
   const t = n.prepared, i = t.context;
   return [
     ...i.paidEffort > 0 ? [
@@ -12598,7 +12676,7 @@ function Qm(n, e) {
     ] : []
   ];
 }
-function Zm(n, e) {
+function fp(n, e) {
   const t = n.prepared, i = t.actionCostBeforeEdge > 0 || t.effortCostBeforeEdge > 0 || n.poolCostPaid > 0;
   return [
     ...t.actionCostBeforeEdge > 0 ? [
@@ -12627,7 +12705,7 @@ function Zm(n, e) {
     ] : []
   ];
 }
-function ep(n, e) {
+function gp(n, e) {
   const t = n.naturalEffects.find(
     (i) => i.kind === "gm-intrusion" && i.status === "applied" && i.intrusionProvenance === "horror-mode" && i.horrorIntrusionRange !== void 0
   );
@@ -12638,10 +12716,10 @@ function ep(n, e) {
     }
   ];
 }
-function br(n, e) {
-  const t = n.prepared, i = t.context.pool ? `${t.context.pool[0].toUpperCase()}${t.context.pool.slice(1)}` : null, a = Km(n, e), s = a.filter((r) => !r.isIntrusion), o = [
-    ...t.totalEase > 0 ? [Gs(t.totalEase, "ease", e)] : [],
-    ...t.totalHindrance > 0 ? [Gs(t.totalHindrance, "hinder", e)] : []
+function Gr(n, e) {
+  const t = n.prepared, i = t.context.pool ? `${t.context.pool[0].toUpperCase()}${t.context.pool.slice(1)}` : null, a = cp(n, e), s = a.filter((r) => !r.isIntrusion), o = [
+    ...t.totalEase > 0 ? [$s(t.totalEase, "ease", e)] : [],
+    ...t.totalHindrance > 0 ? [$s(t.totalHindrance, "hinder", e)] : []
   ].join(" · ");
   return {
     actorName: t.context.actor.name,
@@ -12658,10 +12736,10 @@ function br(n, e) {
       isEase: r.direction === "ease",
       modifier: Ee(r.direction, r.steps)
     })),
-    modifierDetails: Ym(t, e),
-    modifierTotalDetails: Jm(t, e),
-    effortDetails: Qm(n, e),
-    costDetails: Zm(n, e),
+    modifierDetails: dp(t, e),
+    modifierTotalDetails: mp(t, e),
+    effortDetails: pp(n, e),
+    costDetails: fp(n, e),
     stepSummary: o,
     showStepSummary: o.length > 0,
     paidEffort: t.context.paidEffort,
@@ -12674,7 +12752,7 @@ function br(n, e) {
     totalHindrance: t.totalHindrance,
     netSteps: t.netSteps,
     naturalEffects: a,
-    specialRoll: Xm(n, e),
+    specialRoll: up(n, e),
     hasNaturalResult: n.naturalMarkers.length > 0,
     hasNaturalEffectDisclosure: s.length > 0,
     gmIntrusion: a.some((r) => r.isIntrusion),
@@ -12698,17 +12776,17 @@ function br(n, e) {
     } : {}
   };
 }
-function tp(n, e) {
+function hp(n, e) {
   return n ? { outcome: e("MAGNUSARCHIVES.Roll.Success"), outcomeIcon: "✓", outcomeClass: "success" } : { outcome: e("MAGNUSARCHIVES.Roll.Failure"), outcomeIcon: "✕", outcomeClass: "failure" };
 }
-function jn(n, e, t = !0) {
-  return n.automaticSuccess && t ? { outcome: e("MAGNUSARCHIVES.Roll.AutomaticSuccess"), outcomeIcon: "✓", outcomeClass: "success" } : tp(n.success === !0, e);
+function Yn(n, e, t = !0) {
+  return n.automaticSuccess && t ? { outcome: e("MAGNUSARCHIVES.Roll.AutomaticSuccess"), outcomeIcon: "✓", outcomeClass: "success" } : hp(n.success === !0, e);
 }
-function ip(n, e, t = (i) => i) {
-  const i = br(n, t), a = n.beatsDifficulty === null ? {} : {
+function yp(n, e, t = (i) => i) {
+  const i = Gr(n, t), a = n.beatsDifficulty === null ? {} : {
     beatsDifficulty: n.beatsDifficulty,
     showBeatsDifficulty: !0
-  }, s = ep(n, t), o = n.prepared.context.difficulty;
+  }, s = gp(n, t), o = n.prepared.context.difficulty;
   if (o.mode === "unknown")
     return {
       ...i,
@@ -12733,7 +12811,7 @@ function ip(n, e, t = (i) => i) {
       ...i,
       ...a,
       presentation: "known",
-      ...jn(n, t),
+      ...Yn(n, t),
       finalDifficulty: n.prepared.finalDifficulty ?? 0,
       targetNumber: n.prepared.targetNumber ?? 0,
       showKnownDifficulty: !0,
@@ -12745,12 +12823,12 @@ function ip(n, e, t = (i) => i) {
     ...i,
     ...a,
     presentation: "concealed",
-    ...jn(n, t, !1),
+    ...Yn(n, t, !1),
     resolutionDetails: s,
     hasDetails: s.length > 0 || i.modifierDetails.length > 0 || i.modifierTotalDetails.length > 0 || i.effortDetails.length > 0 || i.costDetails.length > 0
   };
 }
-function np(n, e = (t) => t) {
+function Sp(n, e = (t) => t) {
   return n?.damage === void 0 ? { showFinalDamage: !1, damageDetails: [], damageTotalDetails: [] } : {
     showFinalDamage: !0,
     finalDamage: n.damage,
@@ -12763,20 +12841,20 @@ function np(n, e = (t) => t) {
     damageTotalDetails: [{ label: e("MAGNUSARCHIVES.Combat.FinalDamage"), value: n.damage }]
   };
 }
-function ap(n, e = (t) => t) {
+function Ap(n, e = (t) => t) {
   const t = n.prepared.context.difficulty;
   if (t.mode !== "hidden") throw new Error("Only hidden-difficulty rolls require an audit card.");
   return {
-    ...br(n, e),
+    ...Gr(n, e),
     originalDifficulty: t.value,
     finalDifficulty: n.prepared.finalDifficulty ?? 0,
     targetNumber: n.prepared.targetNumber ?? 0,
-    ...jn(n, e)
+    ...Yn(n, e)
   };
 }
-class sp {
+class bp {
   async publish(e, t, i, a = {}) {
-    const s = (h) => game.i18n.localize(h), o = ip(t.result, i, s), r = np(a.combat, s), l = {
+    const s = (h) => game.i18n.localize(h), o = yp(t.result, i, s), r = Sp(a.combat, s), l = {
       ...o,
       ...r,
       hasDetails: o.hasDetails || r.damageDetails.length > 0 || r.damageTotalDetails.length > 0,
@@ -12796,15 +12874,15 @@ class sp {
           a.combat.action.kind === "npcDamage" ? "MAGNUSARCHIVES.Combat.ApplyDamage" : a.combat.action.kind === "shieldWound" ? "MAGNUSARCHIVES.Combat.ApplyWoundToShield" : "MAGNUSARCHIVES.Combat.ApplyWound"
         )
       } : {}
-    }, u = await foundry.applications.handlebars.renderTemplate(
+    }, d = await foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/roll-card.hbs",
       l
-    ), d = {
+    ), c = {
       speaker: ChatMessage.getSpeaker({ actor: e }),
-      content: u
+      content: d
     };
-    if (a.combat?.action && (d.flags = { magnusarchives: { combatAction: a.combat.action } }), t.chatRoll !== void 0 && (d.rolls = [t.chatRoll]), await ChatMessage.create(d), t.result.prepared.context.difficulty.mode !== "hidden") return;
-    const p = ap(t.result, s);
+    if (a.combat?.action && (c.flags = { magnusarchives: { combatAction: a.combat.action } }), t.chatRoll !== void 0 && (c.rolls = [t.chatRoll]), await ChatMessage.create(c), t.result.prepared.context.difficulty.mode !== "hidden") return;
+    const p = Ap(t.result, s);
     if (Hooks.callAll("magnusarchivesHiddenRollAudit", p, e, t), a.showGmAudit !== !0) return;
     const y = await foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/roll-audit-card.hbs",
@@ -12822,17 +12900,17 @@ class sp {
     await ChatMessage.create(m);
   }
 }
-const op = async () => {
+const wp = async () => {
   const n = await new Roll("1d20").evaluate();
   if (n.total === null) throw new Error("The d20 roll did not produce a total.");
   return { naturalRoll: n.total, chatRoll: n };
-}, rp = (n) => n.system.derived.packages?.totalEffortCapMode === "unlimited" ? "unlimited" : "core", lp = () => $n();
-function Us(n, e) {
+}, vp = (n) => n.system.derived.packages?.totalEffortCapMode === "unlimited" ? "unlimited" : "core", Cp = () => Qt();
+function Vs(n, e) {
   if (!Number.isInteger(n) || n < 0)
     throw new Error(`${e} must be a non-negative integer.`);
   return n;
 }
-function wn(n, e, t, i) {
+function In(n, e, t, i) {
   if (!Number.isInteger(t)) throw new Error(`${e} steps must be an integer.`);
   return t === 0 ? null : {
     id: n,
@@ -12842,31 +12920,31 @@ function wn(n, e, t, i) {
     source: i
   };
 }
-class cp {
+class Ep {
   #e;
   #t;
   #i;
   #n;
-  constructor(e, t = op, i = rp, a = lp) {
+  constructor(e, t = wp, i = vp, a = Cp) {
     this.#e = e, this.#t = t, this.#i = i, this.#n = a;
   }
   preview(e, t, i) {
-    j(e), Us(t.otherEase, "Other Ease"), Us(t.otherHindrance, "Other Hindrance");
-    const a = [], s = wn(
+    j(e), Vs(t.otherEase, "Other Ease"), Vs(t.otherHindrance, "Other Hindrance");
+    const a = [], s = In(
       "manual.skill",
       "MAGNUSARCHIVES.Roll.Breakdown.Skill",
       t.skillSteps,
       "skill"
     );
     s && a.push(s);
-    const o = wn(
+    const o = In(
       "manual.other-ease",
       "MAGNUSARCHIVES.Roll.Breakdown.OtherEase",
       t.otherEase,
       "other"
     );
     o && a.push(o);
-    const r = wn(
+    const r = In(
       "manual.other-hindrance",
       "MAGNUSARCHIVES.Roll.Breakdown.OtherHindrance",
       -t.otherHindrance,
@@ -12882,12 +12960,12 @@ class cp {
       source: "condition",
       sourceId: "system.derived.totalHindrance"
     });
-    const u = t.tags ?? [], d = e.system.derived.combat?.armor, p = u.includes("defense.dodge") || t.origin?.kind === "defense" && t.origin.defenseType === "dodge";
+    const d = t.tags ?? [], c = e.system.derived.combat?.armor, p = d.includes("defense.dodge") || t.origin?.kind === "defense" && t.origin.defenseType === "dodge";
     if (t.pool === "speed" && !p)
-      for (const A of d?.speedTaskContributions ?? [])
+      for (const A of c?.speedTaskContributions ?? [])
         a.push({
           id: A.id,
-          label: `MAGNUSARCHIVES.Combat.Armor.Unfamiliar.${d?.category ?? "light"}`,
+          label: `MAGNUSARCHIVES.Combat.Armor.Unfamiliar.${c?.category ?? "light"}`,
           direction: "hinder",
           steps: A.value,
           source: "other",
@@ -12913,16 +12991,16 @@ class cp {
       limits: {
         ...m,
         paidEffortMaximum: e.system.derived.effort.max,
-        totalEffortMaximum: vl(this.#i(e))
+        totalEffortMaximum: Ol(this.#i(e))
       },
       contributions: a,
-      horrorIntrusionRange: $t(this.#n()),
-      tags: u,
+      horrorIntrusionRange: Qe(this.#n()),
+      tags: d,
       ...t.target ? { target: t.target } : {},
       ...t.purpose ? { purpose: t.purpose } : {},
       ...t.origin ? { origin: t.origin } : {}
     }, f = this.#e.enrichRollContext(h, y);
-    return Hm(f);
+    return Wm(f);
   }
   async execute(e, t, i) {
     const [a] = await this.executeBatch(e, [t], i);
@@ -12940,36 +13018,36 @@ class cp {
     if (r < s.poolCost)
       throw new Error(`${o ?? "No Pool"} has ${r} points but this action costs ${s.poolCost}.`);
     s.poolCost > 0 && o !== null && await e.update({ [`system.stats.${o}.value`]: r - s.poolCost });
-    const u = a.some((m) => m.finalDifficulty !== 0) ? await this.#t() : null, d = a.map((m) => {
-      const h = m.finalDifficulty === 0 ? Sr(m) : $m(m, u.naturalRoll), f = this.#e.resolveNaturalEffects(h, i.enabledRuleModuleIds ?? []);
+    const d = a.some((m) => m.finalDifficulty !== 0) ? await this.#t() : null, c = a.map((m) => {
+      const h = m.finalDifficulty === 0 ? Nr(m) : Km(m, d.naturalRoll), f = this.#e.resolveNaturalEffects(h, i.enabledRuleModuleIds ?? []);
       return { ...h, naturalEffects: f };
-    }), p = d.some(
+    }), p = c.some(
       (m) => m.naturalEffects.some((h) => h.status === "applied" && h.refundsPoolCost === !0)
     ) ? s.poolCost : 0;
     p > 0 && o !== null && await e.update({ [`system.stats.${o}.value`]: r });
     let y = !1;
-    return d.map((m) => {
+    return c.map((m) => {
       const h = {
         ...m,
         poolCostPaid: s.poolCost - p,
         poolCostRefunded: p
       };
-      return u?.chatRoll === void 0 || m.automaticSuccess || y ? { result: h } : (y = !0, { result: h, chatRoll: u.chatRoll });
+      return d?.chatRoll === void 0 || m.automaticSuccess || y ? { result: h } : (y = !0, { result: h, chatRoll: d.chatRoll });
     });
   }
 }
-function dp(n) {
+function Ip(n) {
   return k.includes(n);
 }
-class up {
+class Rp {
   #e;
   constructor(e) {
     this.#e = e;
   }
   configuredPool(e) {
-    if (!Os.includes(e.system.defaultPool))
+    if (!Ys.includes(e.system.defaultPool))
       throw new Error(`Unknown Skill default Pool '${e.system.defaultPool}'.`);
-    return dp(e.system.defaultPool) ? e.system.defaultPool : null;
+    return Ip(e.system.defaultPool) ? e.system.defaultPool : null;
   }
   rankContribution(e, t = []) {
     if (e.type !== "skill") throw new Error("Skill contributions require a Skill Item.");
@@ -13034,27 +13112,27 @@ class up {
     };
   }
 }
-const mp = Object.freeze({
+const Np = Object.freeze({
   targetedXpToTarget: 0,
   targetedXpToShare: 0,
   groupXpPerTarget: 0,
   freeXp: 0
 });
-function pp(n) {
+function Mp(n) {
   return {
     actorId: n.id,
     actorName: n.name,
     ...n.img ? { actorImage: n.img } : {}
   };
 }
-class fp {
+class Gp {
   #e;
   #t;
-  constructor(e, t = _e) {
+  constructor(e, t = We) {
     this.#e = e, this.#t = t;
   }
   policy(e = []) {
-    return this.#e.resolveGMIntrusionPolicy(mp, e);
+    return this.#e.resolveGMIntrusionPolicy(Np, e);
   }
   async createTargeted(e, t = []) {
     j(e);
@@ -13091,7 +13169,7 @@ class fp {
     return {
       id: this.#t(),
       mode: e,
-      targets: t.map(pp),
+      targets: t.map(Mp),
       targetXp: i,
       sharedXp: a,
       naturalRoll: s
@@ -13107,15 +13185,15 @@ function Ut(n) {
     ...t ? { tokenUuid: t } : {}
   };
 }
-function Ui(n, e, t) {
+function $i(n, e, t) {
   if (!Number.isInteger(n) || t !== void 0 && n < t)
     throw new Error(`${e} must be an integer${t === void 0 ? "" : ` of at least ${t}`}.`);
   return n;
 }
-function gp(n, e) {
+function Up(n, e) {
   return n.contexts.every((t) => e.tags.includes(t));
 }
-function hp(n, e) {
+function kp(n, e) {
   for (const [t, i] of Object.entries(n)) {
     if (t === "tagsAll") {
       if (!Array.isArray(i) || !i.every((s) => typeof s == "string" && e.tags.includes(s)))
@@ -13135,11 +13213,11 @@ function hp(n, e) {
   }
   return !0;
 }
-function ks(n) {
+function Ds(n) {
   return n.contexts.length + Object.keys(n.predicate).length;
 }
-function yp(n) {
-  return Ui(n.value, `NPC modification '${n.id}'`, 0), {
+function Hp(n) {
+  return $i(n.value, `NPC modification '${n.id}'`, 0), {
     id: `npc-modification.${n.id}`,
     label: "MAGNUSARCHIVES.Combat.TargetModification",
     direction: n.mode === "ease" ? "ease" : "hinder",
@@ -13148,24 +13226,24 @@ function yp(n) {
     sourceId: n.id
   };
 }
-class Sp {
+class $p {
   #e;
   constructor(e) {
     this.#e = e;
   }
   resolve(e, t, i = []) {
     if (e.type !== "npc") throw new Error("Combat targets must be NPC Actors.");
-    const a = Ui(e.system.level, "NPC Level", 0), s = e.system.modifications.map((d, p) => ({ modification: d, index: p })).filter(
-      ({ modification: d }) => gp(d, t) && hp(d.predicate, t)
-    ), o = s.filter(({ modification: d }) => d.mode === "levelOverride").sort(
-      (d, p) => ks(p.modification) - ks(d.modification) || p.index - d.index
+    const a = $i(e.system.level, "NPC Level", 0), s = e.system.modifications.map((c, p) => ({ modification: c, index: p })).filter(
+      ({ modification: c }) => Up(c, t) && kp(c.predicate, t)
+    ), o = s.filter(({ modification: c }) => c.mode === "levelOverride").sort(
+      (c, p) => Ds(p.modification) - Ds(c.modification) || p.index - c.index
     )[0]?.modification;
-    let r = o ? Ui(o.value, `NPC modification '${o.id}'`, 0) : a;
+    let r = o ? $i(o.value, `NPC modification '${o.id}'`, 0) : a;
     const l = o ? [o.id] : [];
-    for (const { modification: d } of s)
-      d.mode === "levelDelta" && (r += Ui(d.value, `NPC modification '${d.id}'`), l.push(d.id));
+    for (const { modification: c } of s)
+      c.mode === "levelDelta" && (r += $i(c.value, `NPC modification '${c.id}'`), l.push(c.id));
     r = Math.max(0, r);
-    const u = s.map(({ modification: d }) => d).filter((d) => d.mode === "ease" || d.mode === "hinder").map((d) => (l.push(d.id), yp(d)));
+    const d = s.map(({ modification: c }) => c).filter((c) => c.mode === "ease" || c.mode === "hinder").map((c) => (l.push(c.id), Hp(c)));
     return this.#e.enrichTargetResolution(
       {
         targetId: e.id,
@@ -13173,7 +13251,7 @@ class Sp {
         targetName: e.name,
         baseLevel: a,
         difficulty: r,
-        contributions: u,
+        contributions: d,
         appliedModificationIds: l
       },
       e,
@@ -13182,16 +13260,16 @@ class Sp {
     );
   }
   nativeNpcTargets() {
-    return [...game.user.targets ?? []].map((e) => Do(e)).filter((e) => e !== null);
+    return [...game.user.targets ?? []].map((e) => Lo(e)).filter((e) => e !== null);
   }
 }
-class Ap {
+class Vp {
   async npcDamage() {
   }
   async characterWound() {
   }
 }
-async function bp(n) {
+async function Dp(n) {
   if (n.tokenId) {
     const e = canvas.tokens?.get(n.tokenId);
     if (e?.center) return { center: e.center };
@@ -13205,9 +13283,9 @@ async function bp(n) {
     }
   return null;
 }
-class wp {
+class Fp {
   async #e(e, t, i) {
-    const a = await bp(e);
+    const a = await Dp(e);
     a && await canvas.interface.createScrollingText(a.center, t, {
       anchor: CONST.TEXT_ANCHOR_POINTS.CENTER,
       direction: CONST.TEXT_ANCHOR_POINTS.TOP,
@@ -13256,13 +13334,13 @@ class wp {
     await this.#e(e, s, a ? "#ff5c5c" : "#7dcfff");
   }
 }
-class vp {
+class Tp {
   async syncNpcDead() {
   }
 }
-class Cp {
+class zp {
   async syncNpcDead(e, t) {
-    const i = Vi(e);
+    const i = Ti(e);
     let a = null;
     if (i.tokenUuid)
       try {
@@ -13275,27 +13353,27 @@ class Cp {
     }));
   }
 }
-function Ep(n) {
+function Pp(n) {
   if ("system.health.value" in n) return !0;
   const e = n.system;
   if (!e || typeof e != "object") return !1;
   const t = e.health;
   return !!(t && typeof t == "object" && "value" in t);
 }
-function Ip(n) {
+function Op(n) {
   Hooks.on("updateActor", (e, t, i = {}) => {
-    if (i.magnusarchivesSkipDeadStatusSync === !0 || e.type !== "npc" || !Ep(t)) return;
+    if (i.magnusarchivesSkipDeadStatusSync === !0 || e.type !== "npc" || !Pp(t)) return;
     const a = Number(e.system.health?.value);
     Number.isFinite(a) && n.syncNpcDead(e, a <= 0);
   });
 }
-function vn(n, e) {
+function Rn(n, e) {
   if (!Number.isInteger(n) || n < 0) throw new Error(`${e} must be a non-negative whole number.`);
   return n;
 }
-class wr {
+class Ur {
   ammunition(e) {
-    const t = e.system.ammo.enabled, i = vn(e.system.ammo.value, "Current ammunition"), a = vn(e.system.ammo.max, "Maximum ammunition"), s = vn(e.system.ammo.perAttack, "Ammunition per attack");
+    const t = e.system.ammo.enabled, i = Rn(e.system.ammo.value, "Current ammunition"), a = Rn(e.system.ammo.max, "Maximum ammunition"), s = Rn(e.system.ammo.perAttack, "Ammunition per attack");
     return { tracked: t, current: i, maximum: a, perAttack: s, canAttack: !t || i >= s };
   }
   assertCanAttack(e) {
@@ -13315,7 +13393,7 @@ class wr {
     await e.update({ "system.ammo.value": t.maximum }, { magnusarchivesWeaponReload: !0 });
   }
 }
-const Rp = Object.freeze({
+const xp = Object.freeze({
   weaponDamage: Object.freeze({ light: 2, medium: 4, heavy: 6 }),
   lightWeaponEase: 1,
   unfamiliarWeaponHindrance: 1,
@@ -13323,11 +13401,11 @@ const Rp = Object.freeze({
   blockSeverityReduction: 1,
   damageEffortBonus: 3
 });
-function Cn(n, e) {
+function Nn(n, e) {
   if (!Number.isInteger(n) || n < 0) throw new Error(`${e} must be a non-negative integer.`);
   return n;
 }
-function Hs(n, e, t) {
+function Fs(n, e, t) {
   return {
     id: n.id,
     label: t,
@@ -13337,10 +13415,10 @@ function Hs(n, e, t) {
     sourceId: n.sourceId
   };
 }
-function Xt(n) {
+function Jt(n) {
   return n.naturalEffects.filter((e) => e.kind === "damage-bonus" && e.status === "applied").reduce((e, t) => e + (t.damageBonus ?? 0), 0);
 }
-function vr(n, e) {
+function kr(n, e) {
   return n.naturalEffects.filter((i) => i.status === "available").length === 0 ? n : {
     ...n,
     naturalEffects: n.naturalEffects.map((i) => {
@@ -13350,22 +13428,22 @@ function vr(n, e) {
     })
   };
 }
-class Np {
+class qp {
   #e;
   #t;
   #i;
   #n;
   #a;
-  #l;
-  #r;
   #s;
+  #r;
+  #l;
   #c;
   #o;
-  constructor(e, t, i, a, s, o = new Ar(), r = new Ap(), l = new vp(), u = new fr(s), d = new wr()) {
-    this.#e = e, this.#t = t, this.#i = i, this.#n = a, this.#a = s, this.#l = o, this.#r = r, this.#s = l, this.#c = u, this.#o = d;
+  constructor(e, t, i, a, s, o = new Mr(), r = new Vp(), l = new Tp(), d = new Cr(s), c = new Ur()) {
+    this.#e = e, this.#t = t, this.#i = i, this.#n = a, this.#a = s, this.#s = o, this.#r = r, this.#l = l, this.#c = d, this.#o = c;
   }
   policy(e = []) {
-    return this.#e.resolveCombatPolicy(Rp, e);
+    return this.#e.resolveCombatPolicy(xp, e);
   }
   weaponBaseDamage(e, t = this.policy()) {
     if (e.type !== "weapon") throw new Error("Weapon attacks require a Weapon Item.");
@@ -13379,8 +13457,8 @@ class Np {
     return i && i !== "none" && k.includes(i) ? i : e.system.attackType === "melee" ? "might" : "speed";
   }
   weaponFreelyUsed(e, t) {
-    const i = e.system.derived.packages?.weaponCategories ?? e.system.proficiencies.weaponCategories, a = e.system.derived.packages?.weaponFamilies ?? [], s = ct(t.system.family);
-    return i.includes(t.system.category) || s !== "" && a.some((o) => ct(o) === s);
+    const i = e.system.derived.packages?.weaponCategories ?? e.system.proficiencies.weaponCategories, a = e.system.derived.packages?.weaponFamilies ?? [], s = ut(t.system.family);
+    return i.includes(t.system.category) || s !== "" && a.some((o) => ut(o) === s);
   }
   armorFreelyUsed(e, t) {
     return (e.system.derived.packages?.armorCategories ?? e.system.proficiencies.armorCategories).includes(t.system.category);
@@ -13397,14 +13475,14 @@ class Np {
     };
   }
   applicableWeaponSkills(e, t, i = []) {
-    return this.#u(
+    return this.#d(
       e,
       ["attack", "attack.weapon", `attack.${t.system.attackType}`, `weapon.${t.system.category}`],
       i
     );
   }
   applicableDefenseSkills(e, t, i = []) {
-    return this.#u(
+    return this.#d(
       e,
       ["defense", ...t === "blockWithShield" ? ["defense.block"] : [], `defense.${t}`],
       i
@@ -13423,7 +13501,7 @@ class Np {
       pool: r,
       attackType: t.system.attackType,
       weaponCategory: t.system.category
-    }, u = i.targets ?? [], d = u.map((R) => this.#n.resolve(R, l, a)), p = u.length > 0 ? u : [null], y = d.length > 0 ? d : [null], m = [];
+    }, d = i.targets ?? [], c = d.map((R) => this.#n.resolve(R, l, a)), p = d.length > 0 ? d : [null], y = c.length > 0 ? c : [null], m = [];
     t.system.category === "light" && s.lightWeaponEase > 0 && m.push({
       id: `weapon.${t.id}.light`,
       label: "MAGNUSARCHIVES.Combat.Weapon.LightEase",
@@ -13452,7 +13530,7 @@ class Np {
     });
     const f = i.skill ? this.#i.rankContribution(i.skill, a) : null;
     f && m.push(f);
-    const A = s.weaponDamage[t.system.category], v = t.system.bonusDamage, E = this.weaponBaseDamage(t, s), H = y.map((R, G) => ({
+    const A = s.weaponDamage[t.system.category], v = t.system.bonusDamage, E = this.weaponBaseDamage(t, s), H = y.map((R, U) => ({
       label: t.name,
       pool: r,
       difficulty: R ? { mode: "hidden", value: R.difficulty } : i.difficulty ?? { mode: "unknown" },
@@ -13485,10 +13563,10 @@ class Np {
         attackType: t.system.attackType,
         baseDamage: E
       },
-      ...p[G] ? {
+      ...p[U] ? {
         target: {
-          ...Ut(p[G]),
-          name: p[G].name,
+          ...Ut(p[U]),
+          name: p[U].name,
           type: "npc"
         }
       } : {}
@@ -13507,50 +13585,50 @@ class Np {
   }
   async executeWeaponAttack(e, t, i, a) {
     this.#o.assertCanAttack(t);
-    const s = this.buildWeaponAttackPlan(e, t, i), o = await this.#t.executeBatch(e, s.requests, a), r = o.length > 0 ? await this.#d(t) : void 0;
-    return o.map((l, u) => {
-      const d = l.result.prepared.damageEffortApplied * s.policy.damageEffortBonus, p = Xt(l.result), y = s.baseDamage + d + p, m = s.targets[u] ?? null, h = m?.system.armorBase ?? 0;
+    const s = this.buildWeaponAttackPlan(e, t, i), o = await this.#t.executeBatch(e, s.requests, a), r = o.length > 0 ? await this.#u(t) : void 0;
+    return o.map((l, d) => {
+      const c = l.result.prepared.damageEffortApplied * s.policy.damageEffortBonus, p = Jt(l.result), y = s.baseDamage + c + p, m = s.targets[d] ?? null, h = m?.system.armorBase ?? 0;
       return {
         target: m,
-        targetResolution: s.targetResolutions[u] ?? null,
+        targetResolution: s.targetResolutions[d] ?? null,
         execution: l,
         grossDamage: y,
         categoryDamage: s.categoryDamage,
         weaponBonusDamage: s.weaponBonusDamage,
-        effortDamage: d,
+        effortDamage: c,
         naturalDamage: p,
         armor: h,
         netDamage: Math.max(0, y - h),
-        ...u === 0 && r ? { weaponUse: r } : {}
+        ...d === 0 && r ? { weaponUse: r } : {}
       };
     });
   }
-  async #d(e) {
+  async #u(e) {
     const t = await this.#o.consumeAttack(e);
     return t ? { ammo: t } : {};
   }
   chooseAttackOutcomes(e, t, i = []) {
     const a = this.policy(i);
     return e.map((s) => {
-      const o = vr(s.execution.result, t), r = o.prepared.context.origin;
+      const o = kr(s.execution.result, t), r = o.prepared.context.origin;
       if (r?.kind !== "weapon") return s;
-      const l = r.baseDamage + o.prepared.damageEffortApplied * a.damageEffortBonus + Xt(o), u = o.prepared.damageEffortApplied * a.damageEffortBonus, d = Xt(o);
+      const l = r.baseDamage + o.prepared.damageEffortApplied * a.damageEffortBonus + Jt(o), d = o.prepared.damageEffortApplied * a.damageEffortBonus, c = Jt(o);
       return {
         ...s,
         execution: { ...s.execution, result: o },
         grossDamage: l,
-        effortDamage: u,
-        naturalDamage: d,
+        effortDamage: d,
+        naturalDamage: c,
         netDamage: Math.max(0, l - s.armor)
       };
     });
   }
   buildDefenseRequest(e, t, i) {
-    if (!Ls.includes(t)) throw new Error(`Unknown defense '${t}'.`);
+    if (!Qs.includes(t)) throw new Error(`Unknown defense '${t}'.`);
     const a = i.enabledRuleModuleIds ?? [], s = t === "dodge" ? "speed" : "might", o = e.system.derived.combat.armor, r = t === "dodge" ? o.dodgeContributions.map(
-      (u) => Hs(u, "hinder", "MAGNUSARCHIVES.Combat.Armor.DodgeHindrance")
+      (d) => Fs(d, "hinder", "MAGNUSARCHIVES.Combat.Armor.DodgeHindrance")
     ) : o.blockContributions.map(
-      (u) => Hs(u, "ease", "MAGNUSARCHIVES.Combat.Armor.BlockEase")
+      (d) => Fs(d, "ease", "MAGNUSARCHIVES.Combat.Armor.BlockEase")
     ), l = i.skill ? this.#i.rankContribution(i.skill, a) : null;
     return {
       label: t === "dodge" ? "MAGNUSARCHIVES.Combat.Defense.DodgeRoll" : t === "blockWithShield" ? "MAGNUSARCHIVES.Combat.Defense.BlockWithShieldRoll" : "MAGNUSARCHIVES.Combat.Defense.BlockRoll",
@@ -13600,8 +13678,8 @@ class Np {
   }
   async resolveDefenseDamage(e, t, i, a, s, o, r = []) {
     if (i !== "blockWithShield" || t.success !== !0) {
-      const u = this.damageAfterDefense(t, a);
-      return u === "none" ? { recipient: "none" } : { recipient: "character", effect: u, stressAmount: s };
+      const d = this.damageAfterDefense(t, a);
+      return d === "none" ? { recipient: "none" } : { recipient: "character", effect: d, stressAmount: s };
     }
     const l = await this.#c.normalizeEquipped(e);
     if (!l || this.#c.isBroken(l))
@@ -13626,7 +13704,7 @@ class Np {
   }
   async applyNpcDamage(e, t) {
     if (e.type !== "npc") throw new Error("NPC damage requires an NPC target.");
-    const i = Cn(t, "Damage"), a = Cn(e.system.armorBase, "NPC Armor"), s = Cn(e.system.health.value, "NPC Health"), o = Math.max(0, i - a), r = Math.max(0, s - o);
+    const i = Nn(t, "Damage"), a = Nn(e.system.armorBase, "NPC Armor"), s = Nn(e.system.health.value, "NPC Health"), o = Math.max(0, i - a), r = Math.max(0, s - o);
     await e.update({ "system.health.value": r }, { magnusarchivesSkipDeadStatusSync: !0 });
     const l = {
       requestedDamage: i,
@@ -13636,7 +13714,7 @@ class Np {
       health: r,
       dead: r === 0
     };
-    return await this.#s.syncNpcDead(e, l.dead), await this.#r.npcDamage(e, l), l;
+    return await this.#l.syncNpcDead(e, l.dead), await this.#r.npcDamage(e, l), l;
   }
   /**
    * Applies an attack to a PC: Stress points, or a serious injury that moves
@@ -13644,13 +13722,13 @@ class Np {
    */
   async applyCharacterDamage(e, t, i = 0) {
     if (t === "stress") {
-      const s = await this.#l.applyStress(e, Math.max(0, i));
+      const s = await this.#s.applyStress(e, Math.max(0, i));
       return await this.#r.characterStress?.(e, s.value - s.previousValue, s.level), { effect: t, stress: s, injury: null };
     }
-    const a = await this.#l.applySeriousInjury(e);
+    const a = await this.#s.applySeriousInjury(e);
     return await this.#r.characterSeriousInjury?.(e, a.step), { effect: t, stress: null, injury: a };
   }
-  #u(e, t, i) {
+  #d(e, t, i) {
     return [...e.items].filter((a) => {
       if (!a || typeof a != "object") return !1;
       const s = a;
@@ -13658,12 +13736,12 @@ class Np {
       const o = s.system.contexts ?? [], r = s.system.category ?? "";
       return o.some((l) => t.includes(l)) || t.includes(r);
     }).sort((a, s) => {
-      const o = this.#i.rankContribution(a, i), r = this.#i.rankContribution(s, i), l = (u) => u ? u.steps * (u.direction === "ease" ? 1 : -1) : 0;
+      const o = this.#i.rankContribution(a, i), r = this.#i.rankContribution(s, i), l = (d) => d ? d.steps * (d.direction === "ease" ? 1 : -1) : 0;
       return l(r) - l(o) || a.name.localeCompare(s.name);
     });
   }
 }
-function Ti(n) {
+function Oi(n) {
   return {
     targetActorId: n.actorId,
     ...n.actorUuid ? { targetActorUuid: n.actorUuid } : {},
@@ -13671,7 +13749,7 @@ function Ti(n) {
     ...n.tokenUuid ? { targetTokenUuid: n.tokenUuid } : {}
   };
 }
-class Mp {
+class Bp {
   #e;
   #t;
   constructor(e, t) {
@@ -13709,7 +13787,7 @@ class Mp {
       ...s && t.target ? {
         action: {
           kind: "npcDamage",
-          ...Ti(Ut(t.target)),
+          ...Oi(Ut(t.target)),
           requestedDamage: t.grossDamage,
           applied: !1
         }
@@ -13718,7 +13796,7 @@ class Mp {
     await this.#e.publish(e, t.execution, i, { combat: r, showGmAudit: a });
   }
   async publishDefense(e, t, i, a, s, o = !1) {
-    const r = Ti(Vi(e)), l = a ? { sourceActorId: a.id, sourceName: a.name } : {}, u = {
+    const r = Oi(Ti(e)), l = a ? { sourceActorId: a.id, sourceName: a.name } : {}, d = {
       ...i.recipient === "character" ? {
         damageEffect: i.effect,
         stressAmount: i.stressAmount,
@@ -13747,15 +13825,15 @@ class Mp {
         }
       } : {}
     };
-    await this.#e.publish(e, t, s, { combat: u, showGmAudit: o });
+    await this.#e.publish(e, t, s, { combat: d, showGmAudit: o });
   }
   async createDefenseRequest(e, t, i, a, s) {
-    const o = Ut(e), r = Vi(t), l = [...s];
+    const o = Ut(e), r = Ti(t), l = [...s];
     if (this.#t && l.includes("block") && !l.includes("blockWithShield")) {
       const p = await this.#t.normalizeEquipped(t);
       p && !this.#t.isBroken(p) && l.push("blockWithShield");
     }
-    const u = {
+    const d = {
       kind: "defenseRequest",
       sourceActorId: e.id,
       ...o.actorUuid ? { sourceActorUuid: o.actorUuid } : {},
@@ -13771,7 +13849,7 @@ class Mp {
       stressAmount: a,
       allowedDefenses: l,
       resolved: !1
-    }, d = await foundry.applications.handlebars.renderTemplate(
+    }, c = await foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/defense-request-card.hbs",
       {
         sourceName: e.name,
@@ -13786,19 +13864,19 @@ class Mp {
     );
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: e }),
-      content: d,
-      flags: { magnusarchives: { defenseRequest: u } }
+      content: c,
+      flags: { magnusarchives: { defenseRequest: d } }
     });
   }
 }
-const Gp = async (n) => {
+const Lp = async (n) => {
   const e = await new Roll(n).evaluate();
   if (e.total === null) throw new Error("The depletion roll did not produce a total.");
   return { total: e.total, chatRoll: e };
 };
-class Up {
+class jp {
   #e;
-  constructor(e = Gp) {
+  constructor(e = Lp) {
     this.#e = e;
   }
   async roll(e) {
@@ -13808,12 +13886,12 @@ class Up {
     if (i && e.system.depleted)
       throw new Error(`This ${e.name} is already depleted.`);
     const s = ["weapon", "shield", "armor"].includes(e.type) ? "" : t.formula?.trim() ?? "";
-    if (Zt(t), !Number.isInteger(t.threshold) || t.threshold < 1)
+    if (ii(t), !Number.isInteger(t.threshold) || t.threshold < 1)
       throw new Error("Depletion threshold must be a positive whole number.");
-    const o = s || fd(t), r = Number(o.match(/^1d(\d+)$/i)?.[1]);
+    const o = s || Gu(t), r = Number(o.match(/^1d(\d+)$/i)?.[1]);
     if (r > 0 && t.threshold > r)
       throw new Error(`Depletion threshold must be between 1 and ${r}.`);
-    const l = await this.#e(o), u = {
+    const l = await this.#e(o), d = {
       itemId: e.id,
       itemName: e.name,
       formula: o,
@@ -13822,10 +13900,10 @@ class Up {
       depleted: l.total <= t.threshold,
       ...l.chatRoll === void 0 ? {} : { chatRoll: l.chatRoll }
     };
-    return u.depleted && i && e.update && await e.update({ "system.depleted": !0 }), u;
+    return d.depleted && i && e.update && await e.update({ "system.depleted": !0 }), d;
   }
 }
-class kp {
+class _p {
   async publish(e, t) {
     const i = await foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/depletion-card.hbs",
@@ -13846,7 +13924,7 @@ class kp {
     t.chatRoll !== void 0 && (a.rolls = [t.chatRoll]), await ChatMessage.create(a);
   }
 }
-const $s = 124, Hp = 58, Vs = 108, $p = 10, Vp = async (n) => {
+const Ts = 124, Wp = 58, zs = 108, Kp = 10, Xp = async (n) => {
   if (!n) return null;
   try {
     const e = await fromUuid(n);
@@ -13861,11 +13939,11 @@ const $s = 124, Hp = 58, Vs = 108, $p = 10, Vp = async (n) => {
   } catch {
     return null;
   }
-}, Dp = async (n, e) => typeof foundry > "u" || !foundry.applications?.ux?.TextEditor?.implementation ? n : foundry.applications.ux.TextEditor.implementation.enrichHTML(
+}, Yp = async (n, e) => typeof foundry > "u" || !foundry.applications?.ux?.TextEditor?.implementation ? n : foundry.applications.ux.TextEditor.implementation.enrichHTML(
   n,
   e ? { async: !0, relativeTo: e } : { async: !0 }
 );
-function Fp(n) {
+function Jp(n) {
   const e = /* @__PURE__ */ new Map(), t = /* @__PURE__ */ new Map();
   for (const i of n) {
     const a = t.get(i.tier) ?? [];
@@ -13880,15 +13958,15 @@ function Fp(n) {
   }
   return e;
 }
-function Tp(n, e = 120) {
+function Qp(n, e = 120) {
   const t = n.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/\s+/g, " ").trim();
   return t.length <= e ? t : `${t.slice(0, Math.max(0, e - 1)).trimEnd()}…`;
 }
-class zp {
+class Zp {
   #e;
   #t;
   #i;
-  constructor(e = new ha(), t = Vp, i = Dp) {
+  constructor(e = new ba(), t = Xp, i = Yp) {
     this.#e = e, this.#t = t, this.#i = i;
   }
   async prepare(e, t = {}) {
@@ -13928,22 +14006,22 @@ class zp {
           invalid: !0
         };
     }
-    const r = Fp(o.nodes.map((m) => m.node)), l = t.editor ? 6 : Math.max(1, ...o.nodes.map((m) => m.node.tier)), u = /* @__PURE__ */ new Map();
+    const r = Jp(o.nodes.map((m) => m.node)), l = t.editor ? 6 : Math.max(1, ...o.nodes.map((m) => m.node.tier)), d = /* @__PURE__ */ new Map();
     for (const m of o.nodes)
-      u.set(m.node.tier, (u.get(m.node.tier) ?? 0) + 1);
-    const d = Math.max(
+      d.set(m.node.tier, (d.get(m.node.tier) ?? 0) + 1);
+    const c = Math.max(
       440,
-      ...[...u.values()].map((m) => m * $s + (m + 1) * $p)
+      ...[...d.values()].map((m) => m * Ts + (m + 1) * Kp)
     ), p = await Promise.all(
       o.nodes.map(async (m) => {
         const h = await this.#t(m.node.abilityUuid), f = m.state === "owned" && s.has(m.node.id), A = h?.description ?? m.node.abilitySnapshot.description ?? "", v = o.diagnostics.some(
           (P) => P.code === "invalid-owned-progression" && P.nodeId === m.node.id || P.severity === "error" && (!P.nodeId || P.nodeId === m.node.id)
-        ), E = m.state !== "owned" && m.node.tier > i, H = m.state !== "owned" && m.reason === "no-owned-prerequisite", R = m.state !== "owned" && (m.state !== "available" || v), G = t.editable && t.progress && !t.gmProgressionEdit ? m.state === "owned" ? "undoFocusAcquisition" : "acquireFocusNode" : "openFocusNode";
+        ), E = m.state !== "owned" && m.node.tier > i, H = m.state !== "owned" && m.reason === "no-owned-prerequisite", R = m.state !== "owned" && (m.state !== "available" || v), U = t.editable && t.progress && !t.gmProgressionEdit ? m.state === "owned" ? "undoFocusAcquisition" : "acquireFocusNode" : "openFocusNode";
         return {
           id: m.node.id,
           abilityUuid: m.node.abilityUuid,
           abilityName: h?.name || m.node.abilitySnapshot.name || m.node.id,
-          descriptionExcerpt: Tp(A),
+          descriptionExcerpt: Qp(A),
           descriptionHtml: await this.#i(A, h?.relativeTo ?? e),
           tier: m.node.tier,
           state: m.state,
@@ -13963,12 +14041,12 @@ class zp {
           canUndoAcquisition: !!(t.editable && t.progress && m.state === "owned" && !t.gmProgressionEdit),
           canGmMarkOwned: !!(t.editable && t.progress && t.gmOverrideAllowed && t.gmProgressionEdit && m.state !== "owned"),
           canGmRemoveOwned: !!(t.editable && t.progress && t.gmOverrideAllowed && t.gmProgressionEdit && m.state === "owned"),
-          primaryAction: t.editor?.connectionSourceNodeId ? "completeFocusConnection" : t.editor ? "selectFocusEditorNode" : G,
+          primaryAction: t.editor?.connectionSourceNodeId ? "completeFocusConnection" : t.editor ? "selectFocusEditorNode" : U,
           selected: t.editor?.selectedNodeId === m.node.id,
           connectionSource: t.editor?.connectionSourceNodeId === m.node.id,
           xPercent: r.get(m.node.id) ?? 50,
-          width: $s,
-          height: Hp
+          width: Ts,
+          height: Wp
         };
       })
     ), y = e.system.graph.connections.map(({ id: m, from: h, to: f }) => ({ id: m, from: h, to: f }));
@@ -13978,15 +14056,15 @@ class zp {
       markerId: `focus-arrow-${e.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`,
       mode: t.editor ? "editor" : t.progress ? "progression" : "focus",
       editor: !!t.editor,
-      width: d,
-      height: l * Vs,
+      width: c,
+      height: l * zs,
       nodes: p,
       connections: y,
       tiers: Array.from({ length: l }, (m, h) => {
         const f = h + 1;
         return {
           tier: f,
-          top: h * Vs,
+          top: h * zs,
           nodes: p.filter((A) => A.tier === f).sort((A, v) => A.xPercent - v.xPercent || A.id.localeCompare(v.id))
         };
       }),
@@ -13995,19 +14073,19 @@ class zp {
     };
   }
 }
-function st(n) {
+function ot(n) {
   return structuredClone(n);
 }
 function Me(n) {
   return new Set(n).size === n.length;
 }
-function En(n, e) {
-  return !n?.name || !n.system || typeof n.system != "object" ? null : { name: n.name, img: n.img, type: e, system: st(n.system) };
+function Mn(n, e) {
+  return !n?.name || !n.system || typeof n.system != "object" ? null : { name: n.name, img: n.img, type: e, system: ot(n.system) };
 }
-function Pp(n, e) {
-  return !n?.name || !n.system || typeof n.system != "object" ? null : { name: n.name, ...n.img ? { img: n.img } : {}, type: e, system: st(n.system) };
+function ef(n, e) {
+  return !n?.name || !n.system || typeof n.system != "object" ? null : { name: n.name, ...n.img ? { img: n.img } : {}, type: e, system: ot(n.system) };
 }
-function Ds(n, e, t, i, a) {
+function Ps(n, e, t, i, a) {
   return {
     kind: n,
     sourceUuid: e,
@@ -14016,10 +14094,10 @@ function Ds(n, e, t, i, a) {
     status: "active",
     contentUuid: a.contentUuid,
     contentKey: a.contentKey,
-    replacement: Ea()
+    replacement: Ma()
   };
 }
-function Ea() {
+function Ma() {
   return {
     active: !1,
     originalName: "",
@@ -14031,7 +14109,7 @@ function Ea() {
     selectionKind: "none"
   };
 }
-function In() {
+function Gn() {
   return {
     kind: "other",
     sourceUuid: "",
@@ -14040,14 +14118,14 @@ function In() {
     status: "active",
     contentUuid: "",
     contentKey: "",
-    replacement: Ea()
+    replacement: Ma()
   };
 }
-function Ot(n) {
-  return { name: n.name, img: n.img, type: n.type, system: st(n.system) };
+function Bt(n) {
+  return { name: n.name, img: n.img, type: n.type, system: ot(n.system) };
 }
-function Rn(n, e) {
-  const t = Ot(n);
+function Un(n, e) {
+  const t = Bt(n);
   return t.type = e, t;
 }
 function ze(n) {
@@ -14055,19 +14133,19 @@ function ze(n) {
     (e) => e.type === "characterType" || e.type === "descriptor" || e.type === "species"
   );
 }
-function xp(n, e) {
+function tf(n, e) {
   return [...n.items].filter(
     (t) => t.system.grantedBy?.instanceId === e
   );
 }
-function Wn(n, e) {
-  return xp(n, e).flatMap((i) => {
+function Jn(n, e) {
+  return tf(n, e).flatMap((i) => {
     if (i.type !== "descriptor" && i.type !== "characterType" && i.type !== "species") return [i];
     const a = i.system.instance?.instanceId;
-    return [i, ...a ? Wn(n, a) : []];
+    return [i, ...a ? Jn(n, a) : []];
   });
 }
-class qp {
+class nf {
   #e;
   #t;
   #i;
@@ -14079,36 +14157,36 @@ class qp {
     const a = i.replaceItemId ? ze(e).find((R) => R.id === i.replaceItemId && R.type === "characterType") : void 0;
     if (ze(e).some((R) => R.type === "characterType" && R.id !== a?.id))
       throw new Error("This Character already has an active Type.");
-    const s = st(t.system), o = s.edgeGrant.mode === "choice" ? i.edgePool : s.edgeGrant.pool;
+    const s = ot(t.system), o = s.edgeGrant.mode === "choice" ? i.edgePool : s.edgeGrant.pool;
     if (s.edgeGrant.mode === "choice" && !o) throw new Error("This Type requires an Edge Pool choice.");
     const r = s.genre === "superhero" && s.superhero?.superheroics?.enabled === !0, l = i.superheroicsPool;
     if (r && !l)
       throw new Error("This Superhero Type requires a Superheroics Pool choice.");
     if (l && !k.includes(l))
       throw new Error("Invalid Superheroics Pool choice.");
-    const u = Number.isInteger(s.superhero?.powerShiftCount) ? Math.max(0, Number(s.superhero?.powerShiftCount)) : 0, d = Array.from(
-      { length: u },
-      (R, G) => String(i.powerShifts?.[G] ?? "").trim()
+    const d = Number.isInteger(s.superhero?.powerShiftCount) ? Math.max(0, Number(s.superhero?.powerShiftCount)) : 0, c = Array.from(
+      { length: d },
+      (R, U) => String(i.powerShifts?.[U] ?? "").trim()
     ), p = this.#f(s.choiceGroups ?? [], i.skillChoices ?? {}), y = this.#p(
       s.abilityChoiceGroups ?? [],
       i.abilityChoices ?? {}
     ), m = this.#t(), h = s.instance?.sourceUuid || t.uuid, f = (s.abilityChoiceGroups ?? []).flatMap(
-      (R) => R.options.filter((G) => y[R.id]?.includes(G.id)).map((G) => ({ ...G, id: `${R.id}:${G.id}` }))
+      (R) => R.options.filter((U) => y[R.id]?.includes(U.id)).map((U) => ({ ...U, id: `${R.id}:${U.id}` }))
     ), A = [
-      ...await this.#l(
+      ...await this.#s(
         [...s.abilityGrants ?? [], ...f],
         "type",
         h,
         m
       ),
       ...await this.#r(s.skillGrants ?? [], "type", h, m),
-      ...await this.#s(s.choiceGroups ?? [], p, "type", h, m)
+      ...await this.#l(s.choiceGroups ?? [], p, "type", h, m)
     ], { grants: v, skippedGrantIds: E } = await this.#o(
       e,
       A,
       t,
       i.conflictResolver
-    ), H = Ot(t);
+    ), H = Bt(t);
     return H.system = {
       ...s,
       instance: {
@@ -14119,14 +14197,14 @@ class qp {
         selections: {
           edgePool: o ?? "none",
           superheroicsPool: r ? l : "none",
-          powerShifts: d,
+          powerShifts: c,
           poolChoices: [],
-          skillChoices: Object.entries(p).map(([R, G]) => ({ groupId: R, optionIds: G })),
-          abilityChoices: Object.entries(y).map(([R, G]) => ({ groupId: R, optionIds: G })),
+          skillChoices: Object.entries(p).map(([R, U]) => ({ groupId: R, optionIds: U })),
+          abilityChoices: Object.entries(y).map(([R, U]) => ({ groupId: R, optionIds: U })),
           descriptorChoices: [],
           suppressedGrantIds: E
         },
-        parent: In()
+        parent: Gn()
       }
     }, this.#n(
       e,
@@ -14139,20 +14217,20 @@ class qp {
   }
   async attachDescriptor(e, t, i) {
     this.#S(e, t, "descriptor");
-    const a = st(t.system), s = a.instance?.sourceUuid || t.uuid;
+    const a = ot(t.system), s = a.instance?.sourceUuid || t.uuid;
     if (ze(e).some((m) => m.type === "descriptor" && m.system.instance.sourceUuid === s))
       throw new Error("This Descriptor is already attached.");
     if (i.role === "primary" && ze(e).some((m) => m.type === "descriptor" && m.system.instance.role === "primary"))
       throw new Error("This Character already has a primary Descriptor.");
-    const o = this.#t(), r = this.#m(a.poolBonusChoiceGroups ?? [], i.poolChoices ?? {}), l = this.#f(a.choiceGroups ?? [], i.skillChoices ?? {}), u = [
+    const o = this.#t(), r = this.#m(a.poolBonusChoiceGroups ?? [], i.poolChoices ?? {}), l = this.#f(a.choiceGroups ?? [], i.skillChoices ?? {}), d = [
       ...await this.#r(a.skillGrants ?? [], "descriptor", s, o),
-      ...await this.#s(a.choiceGroups ?? [], l, "descriptor", s, o)
-    ], { grants: d, skippedGrantIds: p } = await this.#o(
+      ...await this.#l(a.choiceGroups ?? [], l, "descriptor", s, o)
+    ], { grants: c, skippedGrantIds: p } = await this.#o(
       e,
-      u,
+      d,
       t,
       i.conflictResolver
-    ), y = Ot(t);
+    ), y = Bt(t);
     return y.system = {
       ...a,
       instance: {
@@ -14170,49 +14248,49 @@ class qp {
           descriptorChoices: [],
           suppressedGrantIds: p
         },
-        parent: i.parent ?? In()
+        parent: i.parent ?? Gn()
       }
-    }, i.parent && (y.system.grantedBy = i.parent), this.#n(e, y, d, void 0, "delete", p);
+    }, i.parent && (y.system.grantedBy = i.parent), this.#n(e, y, c, void 0, "delete", p);
   }
   async attachSpecies(e, t, i = {}) {
     this.#S(e, t, "species");
     const a = i.replaceItemId ? ze(e).find((M) => M.id === i.replaceItemId && M.type === "species") : void 0;
     if (ze(e).some((M) => M.type === "species" && M.id !== a?.id))
       throw new Error("This Character already has an active Species.");
-    const s = st(t.system), o = s.edgeGrant.mode === "choice" ? i.edgePool : s.edgeGrant.pool;
+    const s = ot(t.system), o = s.edgeGrant.mode === "choice" ? i.edgePool : s.edgeGrant.pool;
     if (s.edgeGrant.mode === "choice" && !o) throw new Error("This Species requires an Edge Pool choice.");
     const r = this.#f(s.choiceGroups ?? [], i.skillChoices ?? {}), l = this.#p(
       s.abilityChoiceGroups ?? [],
       i.abilityChoices ?? {}
-    ), u = new Map(
+    ), d = new Map(
       (i.resolvedDescriptorChoiceGroups ?? []).map((M) => [M.id, M])
-    ), d = (s.descriptorChoiceGroups ?? []).map((M) => {
+    ), c = (s.descriptorChoiceGroups ?? []).map((M) => {
       if ((M.sourceMode ?? "fixed") !== "catalog") return M;
-      const D = u.get(M.id);
+      const D = d.get(M.id);
       return { ...M, options: D?.options ?? M.options };
     }), p = this.#h(
-      d,
+      c,
       i.descriptorChoices ?? {}
     ), y = this.#t(), m = s.instance?.sourceUuid || t.uuid, h = (s.abilityChoiceGroups ?? []).flatMap(
       (M) => M.options.filter((D) => l[M.id]?.includes(D.id)).map((D) => ({ ...D, id: `${M.id}:${D.id}` }))
-    ), f = d.flatMap(
+    ), f = c.flatMap(
       (M) => M.options.filter((D) => p[M.id]?.includes(D.id)).map((D) => ({ ...D, id: `${M.id}:${D.id}` }))
     ), A = [
-      ...await this.#l(
+      ...await this.#s(
         [...s.abilityGrants ?? [], ...h],
         "species",
         m,
         y
       ),
       ...await this.#r(s.skillGrants ?? [], "species", m, y),
-      ...await this.#s(
+      ...await this.#l(
         s.choiceGroups ?? [],
         r,
         "species",
         m,
         y
       )
-    ], v = await this.#o(e, A, t, i.conflictResolver), E = [...v.grants], H = [...v.skippedGrantIds], R = [...v.skippedGrantIds], G = new Set(
+    ], v = await this.#o(e, A, t, i.conflictResolver), E = [...v.grants], H = [...v.skippedGrantIds], R = [...v.skippedGrantIds], U = new Set(
       ze(e).filter((M) => M.type === "descriptor").map((M) => M.system.instance.sourceUuid || `snapshot:${M.name.trim().toLocaleLowerCase()}`)
     ), P = [...s.descriptorGrants ?? [], ...f];
     if (!Me(P.map((M) => M.id)))
@@ -14221,18 +14299,18 @@ class qp {
       const D = M.descriptorUuid ? await this.#e(M.descriptorUuid) : null;
       if (D && D.type !== "descriptor")
         throw new Error("A Species Descriptor grant references a non-Descriptor Item.");
-      const I = D ? Ot(D) : Pp(M.snapshot, "descriptor");
+      const I = D ? Bt(D) : ef(M.snapshot, "descriptor");
       if (!I)
         throw new Error(`Descriptor grant '${M.id}' has neither a source nor a usable snapshot.`);
-      const ne = st(
+      const ne = ot(
         I.system
-      ), _ = ne.instance?.sourceUuid || M.descriptorUuid, He = _ || `snapshot:${String(I.name).trim().toLocaleLowerCase()}`;
-      if (G.has(He)) {
+      ), W = ne.instance?.sourceUuid || M.descriptorUuid, He = W || `snapshot:${String(I.name).trim().toLocaleLowerCase()}`;
+      if (U.has(He)) {
         H.push(M.id), R.push(M.id);
         continue;
       }
-      G.add(He);
-      const O = this.#t(), Q = this.#m(
+      U.add(He);
+      const B = this.#t(), Q = this.#m(
         ne.poolBonusChoiceGroups ?? [],
         i.descriptorPoolChoices?.[M.id] ?? {}
       ), $e = this.#f(
@@ -14242,19 +14320,19 @@ class qp {
         ...await this.#r(
           ne.skillGrants ?? [],
           "descriptor",
-          _,
-          O
+          W,
+          B
         ),
-        ...await this.#s(
+        ...await this.#l(
           ne.choiceGroups ?? [],
           $e,
           "descriptor",
-          _,
-          O
+          W,
+          B
         )
       ], Ie = {
         id: String(D?.id ?? M.id),
-        uuid: _,
+        uuid: W,
         name: String(I.name),
         type: "descriptor",
         ...I.img ? { img: String(I.img) } : {},
@@ -14268,7 +14346,7 @@ class qp {
       );
       R.push(...ce.skippedGrantIds);
       const Z = {
-        contentUuid: _,
+        contentUuid: W,
         contentKey: `descriptor:${String(I.name).trim().toLocaleLowerCase()}`
       }, Ae = {
         kind: "species",
@@ -14277,14 +14355,14 @@ class qp {
         grantId: M.id,
         status: "active",
         ...Z,
-        replacement: Ea()
+        replacement: Ma()
       };
       I.system = {
         ...ne,
         grantedBy: Ae,
         instance: {
-          sourceUuid: _,
-          instanceId: O,
+          sourceUuid: W,
+          instanceId: B,
           role: "speciesGranted",
           attachedAt: this.#i(),
           selections: {
@@ -14301,8 +14379,8 @@ class qp {
         }
       }, E.push(I, ...ce.grants);
     }
-    const X = Ot(t);
-    return X.system = {
+    const Y = Bt(t);
+    return Y.system = {
       ...s,
       instance: {
         sourceUuid: m,
@@ -14319,11 +14397,11 @@ class qp {
           descriptorChoices: Object.entries(p).map(([M, D]) => ({ groupId: M, optionIds: D })),
           suppressedGrantIds: H
         },
-        parent: In()
+        parent: Gn()
       }
     }, this.#n(
       e,
-      X,
+      Y,
       E,
       a,
       i.replaceGrantedItemsMode ?? "delete",
@@ -14331,31 +14409,31 @@ class qp {
     );
   }
   async remove(e, t, i) {
-    const a = ze(e).find((d) => d.id === t);
+    const a = ze(e).find((c) => c.id === t);
     if (!a) throw new Error("Character Package not found.");
-    const s = a.system.instance.instanceId, o = Wn(e, s), r = Object.fromEntries(k.map((d) => [d, e.system.derived.pools[d].max])), l = nn(a), u = i === "delete" ? o.map((d) => d.id) : [];
+    const s = a.system.instance.instanceId, o = Jn(e, s), r = Object.fromEntries(k.map((c) => [c, e.system.derived.pools[c].max])), l = rn(a), d = i === "delete" ? o.map((c) => c.id) : [];
     return i === "keep" && await Promise.all(
       o.map(
-        (d) => d.update({
+        (c) => c.update({
           "system.grantedBy.status": "retained",
-          ...d.type === "descriptor" || d.type === "characterType" || d.type === "species" ? { "system.instance.parent.status": "retained" } : {}
+          ...c.type === "descriptor" || c.type === "characterType" || c.type === "species" ? { "system.instance.parent.status": "retained" } : {}
         })
       )
-    ), await e.deleteEmbeddedDocuments("Item", [a.id, ...u]), await this.#a(
+    ), await e.deleteEmbeddedDocuments("Item", [a.id, ...d]), await this.#a(
       e,
       r,
-      Object.fromEntries(k.map((d) => [d, r[d] - l[d]]))
+      Object.fromEntries(k.map((c) => [c, r[c] - l[c]]))
     ), {
       removedPackageId: a.id,
-      deletedGrantedItemIds: u,
-      retainedGrantedItemIds: i === "keep" ? o.map((d) => d.id) : []
+      deletedGrantedItemIds: d,
+      retainedGrantedItemIds: i === "keep" ? o.map((c) => c.id) : []
     };
   }
   async #n(e, t, i, a, s = "delete", o = []) {
-    const r = Object.fromEntries(k.map((y) => [y, e.system.derived.pools[y].max])), l = nn(t), u = a ? nn(a) : { might: 0, speed: 0, intellect: 0 }, d = await e.createEmbeddedDocuments("Item", [t, ...i]);
+    const r = Object.fromEntries(k.map((y) => [y, e.system.derived.pools[y].max])), l = rn(t), d = a ? rn(a) : { might: 0, speed: 0, intellect: 0 }, c = await e.createEmbeddedDocuments("Item", [t, ...i]);
     try {
       if (a) {
-        const m = Wn(e, a.system.instance.instanceId);
+        const m = Jn(e, a.system.instance.instanceId);
         s === "keep" && await Promise.all(
           m.map(
             (h) => h.update({
@@ -14369,38 +14447,38 @@ class qp {
         ]);
       }
       const y = Object.fromEntries(
-        k.map((m) => [m, r[m] + l[m] - u[m]])
+        k.map((m) => [m, r[m] + l[m] - d[m]])
       );
       await this.#a(e, r, y);
     } catch (y) {
-      const m = d.map((h) => h.id).filter((h) => !!h);
+      const m = c.map((h) => h.id).filter((h) => !!h);
       throw m.length && await e.deleteEmbeddedDocuments("Item", m), y;
     }
     const p = t.system.instance.instanceId;
-    return { packageItem: d[0], grantedItems: d.slice(1), instanceId: p, skippedGrantIds: o };
+    return { packageItem: c[0], grantedItems: c.slice(1), instanceId: p, skippedGrantIds: o };
   }
   async #a(e, t, i) {
     const a = {};
     for (const s of k)
-      a[`system.stats.${s}.value`] = co(
+      a[`system.stats.${s}.value`] = Co(
         e.system.stats[s].value,
         t[s],
         Math.max(0, i[s])
       );
     await e.update(a);
   }
-  async #l(e, t, i, a) {
+  async #s(e, t, i, a) {
     if (!Me(e.map((s) => s.id))) throw new Error("Type Ability grant IDs must be unique.");
     return Promise.all(
       e.map(async (s) => {
         const o = s.abilityUuid ? await this.#e(s.abilityUuid) : null;
         if (o && o.type !== "ability") throw new Error("An Ability grant references a non-Ability Item.");
-        const r = o ? Rn(o, "ability") : En(s.snapshot, "ability");
+        const r = o ? Un(o, "ability") : Mn(s.snapshot, "ability");
         if (!r) throw new Error(`Ability grant '${s.id}' has neither a source nor a usable snapshot.`);
         const l = Ge("ability", String(r.name ?? s.snapshot.name), s.abilityUuid);
         return r.system = {
           ...r.system,
-          grantedBy: Ds(t, i, a, s.id, l)
+          grantedBy: Ps(t, i, a, s.id, l)
         }, r;
       })
     );
@@ -14411,13 +14489,13 @@ class qp {
       e.map((s) => this.#c(s, s.rank, t, i, a, s.id))
     );
   }
-  async #s(e, t, i, a, s) {
+  async #l(e, t, i, a, s) {
     const o = [];
     for (const r of e)
       for (const l of t[r.id] ?? []) {
-        const u = r.options.find((d) => d.id === l);
+        const d = r.options.find((c) => c.id === l);
         o.push(
-          await this.#c(u, r.rank, i, a, s, `${r.id}:${u.id}`)
+          await this.#c(d, r.rank, i, a, s, `${r.id}:${d.id}`)
         );
       }
     return o;
@@ -14425,29 +14503,29 @@ class qp {
   async #c(e, t, i, a, s, o) {
     const r = e.skillUuid ? await this.#e(e.skillUuid) : null;
     if (r && r.type !== "skill") throw new Error("A Skill grant references a non-Skill Item.");
-    const l = r ? Rn(r, "skill") : En(e.snapshot, "skill") ?? (e.customName ? { name: e.customName, type: "skill", system: {} } : null);
+    const l = r ? Un(r, "skill") : Mn(e.snapshot, "skill") ?? (e.customName ? { name: e.customName, type: "skill", system: {} } : null);
     if (!l) throw new Error(`Skill grant '${o}' has neither a source, custom name, nor usable snapshot.`);
-    const u = Ge("skill", String(l.name ?? e.customName), e.skillUuid), d = l.system, p = d.acquisition && typeof d.acquisition == "object" ? d.acquisition : {}, y = String(e.notes ?? "");
+    const d = Ge("skill", String(l.name ?? e.customName), e.skillUuid), c = l.system, p = c.acquisition && typeof c.acquisition == "object" ? c.acquisition : {}, y = String(e.notes ?? "");
     return l.system = {
-      ...d,
+      ...c,
       ...y ? { acquisition: { ...p, notes: y } } : {},
       rank: t,
-      grantedBy: Ds(i, a, s, o, u)
+      grantedBy: Ps(i, a, s, o, d)
     }, l;
   }
   async #o(e, t, i, a, s = []) {
-    const o = [], r = [], l = [...e.items], u = s.filter(
-      (d) => d.type === "ability" || d.type === "skill"
+    const o = [], r = [], l = [...e.items], d = s.filter(
+      (c) => c.type === "ability" || c.type === "skill"
     );
-    for (const d of t) {
-      let p = d;
+    for (const c of t) {
+      let p = c;
       const y = p.type;
       if (y !== "ability" && y !== "skill") {
         o.push(p);
         continue;
       }
       for (; ; ) {
-        const m = p.system.grantedBy ?? {}, h = { type: y, contentUuid: m.contentUuid, contentKey: m.contentKey }, f = [...l, ...u, ...o], A = Wi(f, h);
+        const m = p.system.grantedBy ?? {}, h = { type: y, contentUuid: m.contentUuid, contentKey: m.contentKey }, f = [...l, ...d, ...o], A = Yi(f, h);
         if (!A) {
           o.push(p);
           break;
@@ -14462,27 +14540,27 @@ class qp {
           packageName: i.name,
           packageSourceUuid: i.uuid,
           grantId: m.grantId,
-          existing: this.#d(A, y),
-          proposed: this.#d(p, y),
+          existing: this.#u(A, y),
+          proposed: this.#u(p, y),
           suggestions: this.#A(e, i, y, m.grantId),
           allowCustom: y === "skill",
           allowSuppress: !0,
           allowGmOverride: !1,
           context: "package"
         }, E = await a(v);
-        if (E.action === "cancel") throw new We();
+        if (E.action === "cancel") throw new _e();
         if (E.action === "suppress") {
           r.push(m.grantId);
           break;
         }
         if (E.action !== "replace")
           throw new Error("GM Override is not a valid Character Package grant resolution.");
-        p = await this.#u(p, E.replacement, E.selectionKind);
+        p = await this.#d(p, E.replacement, E.selectionKind);
       }
     }
     return { grants: o, skippedGrantIds: r };
   }
-  #d(e, t) {
+  #u(e, t) {
     const i = e, a = i.system ?? {}, s = a.grantedBy ?? {}, o = Ge(t, String(i.name ?? ""), String(s.contentUuid ?? ""));
     return {
       id: String(i.id ?? i.uuid ?? o.contentKey),
@@ -14493,105 +14571,105 @@ class qp {
       contentKey: String(s.contentKey ?? o.contentKey)
     };
   }
-  async #u(e, t, i) {
+  async #d(e, t, i) {
     const a = e.type;
     if (a !== "ability" && a !== "skill") throw new Error("Only Skill and Ability grants can be replaced.");
     if (t.type !== a) throw new Error("A grant replacement must use the same Item type.");
     const s = t.itemUuid ? await this.#e(t.itemUuid) : null;
     if (s && s.type !== a) throw new Error(`The selected replacement is not a ${a} Item.`);
-    const o = s ? Rn(s, a) : En(t.snapshot, a) ?? (a === "skill" && t.custom ? { name: t.name, type: a, system: {} } : null);
+    const o = s ? Un(s, a) : Mn(t.snapshot, a) ?? (a === "skill" && t.custom ? { name: t.name, type: a, system: {} } : null);
     if (!o) throw new Error(`The selected ${a} replacement is unavailable and has no usable snapshot.`);
-    const r = e.system, l = r.grantedBy ?? {}, u = l.replacement?.active ? l.replacement : {
+    const r = e.system, l = r.grantedBy ?? {}, d = l.replacement?.active ? l.replacement : {
       originalName: String(e.name ?? ""),
       originalContentUuid: l.contentUuid,
       originalContentKey: l.contentKey
-    }, d = Ge(a, String(o.name ?? t.name), t.itemUuid), p = o.system, y = r.acquisition && typeof r.acquisition == "object" ? r.acquisition : {}, m = p.acquisition && typeof p.acquisition == "object" ? p.acquisition : {};
+    }, c = Ge(a, String(o.name ?? t.name), t.itemUuid), p = o.system, y = r.acquisition && typeof r.acquisition == "object" ? r.acquisition : {}, m = p.acquisition && typeof p.acquisition == "object" ? p.acquisition : {};
     return o.system = {
       ...p,
       ...a === "skill" ? { rank: r.rank } : {},
       ...a === "skill" && y.notes ? { acquisition: { ...m, notes: y.notes } } : {},
       grantedBy: {
         ...l,
-        contentUuid: d.contentUuid,
-        contentKey: d.contentKey,
+        contentUuid: c.contentUuid,
+        contentKey: c.contentKey,
         replacement: {
           active: !0,
-          originalName: u.originalName,
-          originalContentUuid: u.originalContentUuid,
-          originalContentKey: u.originalContentKey,
+          originalName: d.originalName,
+          originalContentUuid: d.originalContentUuid,
+          originalContentKey: d.originalContentKey,
           replacementName: String(o.name ?? t.name),
-          replacementContentUuid: d.contentUuid,
-          replacementContentKey: d.contentKey,
+          replacementContentUuid: c.contentUuid,
+          replacementContentKey: c.contentKey,
           selectionKind: i
         }
       }
     }, o;
   }
   #A(e, t, i, a) {
-    const s = [], o = (d, p, y) => {
-      const m = d.snapshot?.name || d.customName;
+    const s = [], o = (c, p, y) => {
+      const m = c.snapshot?.name || c.customName;
       m && s.push({
-        id: `${y}:${d.id}`,
+        id: `${y}:${c.id}`,
         type: i,
         name: m,
-        itemUuid: d.itemUuid,
-        snapshot: d.snapshot,
+        itemUuid: c.itemUuid,
+        snapshot: c.snapshot,
         reason: p,
         reasonSourceUuid: y,
-        ...i === "skill" && !d.itemUuid ? { custom: !0 } : {}
+        ...i === "skill" && !c.itemUuid ? { custom: !0 } : {}
       });
-    }, r = (d, p, y) => {
-      for (const m of d ?? []) o(m, p, y);
-    }, l = (d, p = !1) => {
-      const y = d.system, m = "instance" in y ? y.instance?.selections : void 0;
+    }, r = (c, p, y) => {
+      for (const m of c ?? []) o(m, p, y);
+    }, l = (c, p = !1) => {
+      const y = c.system, m = "instance" in y ? y.instance?.selections : void 0;
       if (i === "skill") {
         for (const h of y.skillGrants ?? [])
-          d.uuid === t.uuid && h.id === a && r(h.alternatives, `${d.name} — declared alternative`, d.uuid);
+          c.uuid === t.uuid && h.id === a && r(h.alternatives, `${c.name} — declared alternative`, c.uuid);
         for (const h of y.choiceGroups ?? []) {
           const f = m?.skillChoices.find((v) => v.groupId === h.id)?.optionIds ?? [], A = a.startsWith(`${h.id}:`) ? a.slice(h.id.length + 1) : "";
-          if (d.uuid === t.uuid && A)
+          if (c.uuid === t.uuid && A)
             for (const v of h.options)
               v.id !== A && o(
                 { id: v.id, itemUuid: v.skillUuid, customName: v.customName, snapshot: v.snapshot },
-                `${d.name} — Skill choice`,
-                d.uuid
+                `${c.name} — Skill choice`,
+                c.uuid
               );
           else if (!p)
             for (const v of h.options)
               f.includes(v.id) || o(
                 { id: v.id, itemUuid: v.skillUuid, customName: v.customName, snapshot: v.snapshot },
-                `${d.name} — unused Skill choice`,
-                d.uuid
+                `${c.name} — unused Skill choice`,
+                c.uuid
               );
         }
       } else {
         for (const h of y.abilityGrants ?? [])
-          d.uuid === t.uuid && h.id === a && r(h.alternatives, `${d.name} — declared alternative`, d.uuid);
+          c.uuid === t.uuid && h.id === a && r(h.alternatives, `${c.name} — declared alternative`, c.uuid);
         for (const h of y.abilityChoiceGroups ?? []) {
           const f = m?.abilityChoices.find((v) => v.groupId === h.id)?.optionIds ?? [], A = a.startsWith(`${h.id}:`) ? a.slice(h.id.length + 1) : "";
-          if (d.uuid === t.uuid && A)
+          if (c.uuid === t.uuid && A)
             for (const v of h.options)
               v.id !== A && o(
                 { id: v.id, itemUuid: v.abilityUuid, customName: "", snapshot: v.snapshot },
-                `${d.name} — Ability choice`,
-                d.uuid
+                `${c.name} — Ability choice`,
+                c.uuid
               );
           else if (!p)
             for (const v of h.options)
               f.includes(v.id) || o(
                 { id: v.id, itemUuid: v.abilityUuid, customName: "", snapshot: v.snapshot },
-                `${d.name} — unused Ability choice`,
-                d.uuid
+                `${c.name} — unused Ability choice`,
+                c.uuid
               );
         }
       }
     };
     l(t, !0);
-    for (const d of ze(e)) l(d);
-    const u = /* @__PURE__ */ new Set();
-    return s.filter((d) => {
-      const p = Ge(i, d.name, d.itemUuid), y = p.contentUuid || p.contentKey;
-      return u.has(y) || _o(e.items, p) ? !1 : (u.add(y), !0);
+    for (const c of ze(e)) l(c);
+    const d = /* @__PURE__ */ new Set();
+    return s.filter((c) => {
+      const p = Ge(i, c.name, c.itemUuid), y = p.contentUuid || p.contentKey;
+      return d.has(y) || ir(e.items, p) ? !1 : (d.add(y), !0);
     });
   }
   #f(e, t) {
@@ -14648,12 +14726,12 @@ class qp {
     if (t.type !== i) throw new Error(`Expected a ${i} Item.`);
   }
 }
-function Ii(n, e, t = 0) {
+function Ri(n, e, t = 0) {
   if (!Number.isInteger(n) || n < t)
     throw new Error(`${e} must be an integer of at least ${t}.`);
   return n;
 }
-function Fs(n, e, t) {
+function Os(n, e, t) {
   if (!Number.isInteger(e) || e < -10 || e > 10)
     throw new Error(`${t} modifier must be an integer from -10 to +10.`);
   return e === 0 ? null : {
@@ -14665,7 +14743,7 @@ function Fs(n, e, t) {
     sourceId: n.id
   };
 }
-function Op(n) {
+function af(n) {
   return n.type === "npc" ? Ut(n) : {
     actorId: n.id,
     ...n.actorUuid ?? n.uuid ? { actorUuid: n.actorUuid ?? n.uuid } : {},
@@ -14673,7 +14751,7 @@ function Op(n) {
     ...n.tokenUuid ? { tokenUuid: n.tokenUuid } : {}
   };
 }
-class Bp {
+class sf {
   #e;
   #t;
   #i;
@@ -14691,12 +14769,12 @@ class Bp {
     return i.length === 1 ? i[0] : t ?? null;
   }
   previewPayment(e, t, i) {
-    j(e), this.#l(t);
-    const a = Ye(t), s = Ii(t.system.cost.amount, "Ability cost");
+    j(e), this.#s(t);
+    const a = Ye(t), s = Ri(t.system.cost.amount, "Ability cost");
     if (s <= 0 || a.length === 0)
       throw new Error("This Ability has no payable Pool cost.");
     if (!a.includes(i)) throw new Error(`${i} is not an allowed Pool for this Ability.`);
-    const o = Ii(e.system.stats[i].value, `${i} Pool value`), r = Math.max(0, Math.trunc(e.system.derived.pools[i].edge)), l = Ln(s, 0, r, t.system.cost.ignoresEdge), u = o - l.poolCost;
+    const o = Ri(e.system.stats[i].value, `${i} Pool value`), r = Math.max(0, Math.trunc(e.system.derived.pools[i].edge)), l = Xn(s, 0, r, t.system.cost.ignoresEdge), d = o - l.poolCost;
     return {
       ability: t,
       pool: i,
@@ -14706,8 +14784,8 @@ class Bp {
       edgeApplied: l.edgeApplied,
       costPaid: l.poolCost,
       currentBefore: o,
-      currentAfter: u,
-      canPay: u >= 0
+      currentAfter: d,
+      canPay: d >= 0
     };
   }
   async payCost(e, t, i) {
@@ -14717,13 +14795,13 @@ class Bp {
     return a.costPaid > 0 && await e.update({ [`system.stats.${i}.value`]: a.currentAfter }), a;
   }
   async executeNoRoll(e, t, i = {}) {
-    if (this.#l(t), !this.canUse(t)) throw new Error("Passive, Enabler, and Perpetual Abilities have no direct Use action.");
+    if (this.#s(t), !this.canUse(t)) throw new Error("Passive, Enabler, and Perpetual Abilities have no direct Use action.");
     if (t.system.roll !== "none") throw new Error("This Ability requires a roll.");
     const a = this.#a(t, i.targets ?? []), s = this.pool(t, i.pool), o = this.#r(t);
     if (o > 0 && !s) throw new Error("A Pool is required to pay this Ability cost.");
     if (!s)
       return { ability: t, actor: { id: e.id, name: e.name }, pool: null, costPaid: 0, edgeApplied: 0, targets: a };
-    const r = e.system.stats[s].value, l = Ln(o, 0, e.system.derived.pools[s].edge, t.system.cost.ignoresEdge);
+    const r = e.system.stats[s].value, l = Xn(o, 0, e.system.derived.pools[s].edge, t.system.cost.ignoresEdge);
     if (r < l.poolCost)
       throw new Error(`${s} has ${r} points but this action costs ${l.poolCost}.`);
     return l.poolCost > 0 && await e.update({ [`system.stats.${s}.value`]: r - l.poolCost }), {
@@ -14736,7 +14814,7 @@ class Bp {
     };
   }
   buildRollPlan(e, t, i = {}) {
-    if (this.#l(t), !this.canUse(t)) throw new Error("Passive, Enabler, and Perpetual Abilities have no direct Use action.");
+    if (this.#s(t), !this.canUse(t)) throw new Error("Passive, Enabler, and Perpetual Abilities have no direct Use action.");
     if (t.system.roll === "none") throw new Error("This Ability does not require a roll.");
     const a = this.pool(t, i.pool);
     if (!a) throw new Error("Choose a Pool for this Ability roll.");
@@ -14746,11 +14824,11 @@ class Bp {
       ...t.system.roll === "attack" ? ["attack", "attack.ability", "defense.speed"] : [],
       ...t.system.roll === "defense" ? ["defense"] : [],
       ...a === "speed" ? ["speed-task"] : []
-    ], u = { tags: l, pool: a }, d = r.map(
-      (f) => f?.type === "npc" ? this.#i.resolve(f, u, s) : null
-    ), p = [], y = Fs(t, t.system.rollModifier, "roll");
+    ], d = { tags: l, pool: a }, c = r.map(
+      (f) => f?.type === "npc" ? this.#i.resolve(f, d, s) : null
+    ), p = [], y = Os(t, t.system.rollModifier, "roll");
     if (y && p.push(y), t.system.roll === "attack") {
-      const f = Fs(t, t.system.attackModifier, "attack");
+      const f = Os(t, t.system.attackModifier, "attack");
       f && p.push(f);
     }
     const m = i.skill ? this.#t.rankContribution(i.skill, s) : null;
@@ -14758,7 +14836,7 @@ class Bp {
     const h = r.map((f, A) => ({
       label: t.name,
       pool: a,
-      difficulty: d[A] ? { mode: "hidden", value: d[A].difficulty } : i.difficulty ?? { mode: "unknown" },
+      difficulty: c[A] ? { mode: "hidden", value: c[A].difficulty } : i.difficulty ?? { mode: "unknown" },
       skillSteps: i.skillSteps ?? 0,
       assets: i.assets ?? 0,
       paidEffort: i.paidEffort ?? 0,
@@ -14769,7 +14847,7 @@ class Bp {
       actionCostIgnoresEdge: t.system.cost.ignoresEdge,
       otherEase: i.otherEase ?? 0,
       otherHindrance: i.otherHindrance ?? 0,
-      contributions: [...p, ...d[A]?.contributions ?? [], ...i.contributions ?? []],
+      contributions: [...p, ...c[A]?.contributions ?? [], ...i.contributions ?? []],
       purpose: t.system.roll === "attack" ? "damage" : "task",
       tags: l,
       origin: {
@@ -14778,33 +14856,33 @@ class Bp {
         name: t.name,
         activation: t.system.activation,
         rollType: t.system.roll,
-        damage: Ii(t.system.damage, "Ability damage"),
+        damage: Ri(t.system.damage, "Ability damage"),
         damageEffect: t.system.damageEffect,
         stressAmount: t.system.stressAmount
       },
       ...f ? {
         target: {
-          ...Op(f),
+          ...af(f),
           name: f.name,
           type: f.type === "npc" ? "npc" : "character"
         }
       } : {}
     }));
-    return { ability: t, pool: a, requests: h, targets: r, targetResolutions: d, damage: t.system.damage };
+    return { ability: t, pool: a, requests: h, targets: r, targetResolutions: c, damage: t.system.damage };
   }
   async executeRoll(e, t, i, a) {
     const s = this.buildRollPlan(e, t, i), o = await this.#e.executeBatch(e, s.requests, a), r = this.#n.policy(i.enabledRuleModuleIds ?? []).damageEffortBonus;
-    return o.map((l, u) => {
-      const d = t.system.roll === "attack" ? l.result.prepared.damageEffortApplied * r : 0, p = t.system.roll === "attack" ? Xt(l.result) : 0;
+    return o.map((l, d) => {
+      const c = t.system.roll === "attack" ? l.result.prepared.damageEffortApplied * r : 0, p = t.system.roll === "attack" ? Jt(l.result) : 0;
       return {
         ability: t,
-        target: s.targets[u] ?? null,
-        targetResolution: s.targetResolutions[u] ?? null,
+        target: s.targets[d] ?? null,
+        targetResolution: s.targetResolutions[d] ?? null,
         execution: l,
         baseDamage: s.damage,
-        effortDamage: d,
+        effortDamage: c,
         naturalDamage: p,
-        grossDamage: s.damage + d + p,
+        grossDamage: s.damage + c + p,
         damageEffect: t.system.damageEffect,
         stressAmount: t.system.stressAmount
       };
@@ -14813,7 +14891,7 @@ class Bp {
   chooseAttackOutcomes(e, t) {
     return e.map((i) => {
       if (i.ability.system.roll !== "attack") return i;
-      const a = vr(i.execution.result, t), s = Xt(a);
+      const a = kr(i.execution.result, t), s = Jt(a);
       return {
         ...i,
         execution: { ...i.execution, result: a },
@@ -14828,24 +14906,24 @@ class Bp {
       throw new Error("This Ability can target only one Character or NPC.");
     return t;
   }
-  #l(e) {
+  #s(e) {
     if (e.type !== "ability") throw new Error("Ability use requires an Ability Item.");
   }
   #r(e) {
-    const t = Ii(e.system.cost.amount, "Ability cost");
+    const t = Ri(e.system.cost.amount, "Ability cost");
     return Ye(e).length > 0 ? t : 0;
   }
 }
-function Ts(n) {
-  return n.type === "npc" ? Ut(n) : Vi(n);
+function xs(n) {
+  return n.type === "npc" ? Ut(n) : Ti(n);
 }
-function zs(n, e) {
+function qs(n, e) {
   const t = n.target;
   return t ? t.type === "npc" && n.grossDamage > 0 ? {
     damage: n.grossDamage,
     action: {
       kind: "npcDamage",
-      ...Ti(Ts(t)),
+      ...Oi(xs(t)),
       requestedDamage: n.grossDamage,
       applied: !1
     }
@@ -14854,7 +14932,7 @@ function zs(n, e) {
     stressAmount: n.stressAmount,
     action: {
       kind: "characterDamage",
-      ...Ti(Ts(t)),
+      ...Oi(xs(t)),
       effect: n.damageEffect,
       stressAmount: n.stressAmount,
       sourceActorId: e,
@@ -14863,14 +14941,14 @@ function zs(n, e) {
     }
   } : {} : {};
 }
-class Lp {
+class of {
   #e;
   constructor(e) {
     this.#e = e;
   }
   async publishRoll(e, t, i, a = !1) {
     const s = t.execution.result.success === !0, o = t.execution.result.success !== !1, l = {
-      ...s ? zs(t, e.id) : {},
+      ...s ? qs(t, e.id) : {},
       ...o && t.ability.system.roll === "attack" ? {
         damage: t.grossDamage,
         damageBreakdown: [
@@ -14891,7 +14969,7 @@ class Lp {
   async publishNoRoll(e, t) {
     const i = t.targets.length ? t.targets : [null];
     for (const a of i) {
-      const s = a ? zs(
+      const s = a ? qs(
         {
           ability: t.ability,
           target: a,
@@ -14949,23 +15027,23 @@ class Lp {
     });
   }
 }
-const jp = async (n) => {
+const rf = async (n) => {
   const e = await new Roll(n).evaluate();
   if (e.total === null) throw new Error("The Artifact level roll did not produce a total.");
   return { total: e.total, chatRoll: e };
 };
-class Wp {
+class lf {
   #e;
-  constructor(e = jp) {
+  constructor(e = rf) {
     this.#e = e;
   }
   canRollLevel(e) {
-    return qn(e.system) && Fi(e.system);
+    return _n(e.system) && Pi(e.system);
   }
   async rollLevel(e) {
-    if (!qn(e.system)) throw new Error("This Artifact is depleted.");
-    if (!Fi(e.system)) throw new Error("This Artifact has a fixed Level.");
-    const t = Qi(e.system), i = await this.#e(t);
+    if (!_n(e.system)) throw new Error("This Artifact is depleted.");
+    if (!Pi(e.system)) throw new Error("This Artifact has a fixed Level.");
+    const t = nn(e.system), i = await this.#e(t);
     return await e.update({ "system.level": String(i.total) }), {
       itemId: e.id,
       itemName: e.name,
@@ -14975,14 +15053,14 @@ class Wp {
     };
   }
 }
-function _p(n) {
+function cf(n) {
   return game.i18n.localize(`MAGNUSARCHIVES.Pools.${n[0].toUpperCase()}${n.slice(1)}`);
 }
-function Kp(n) {
+function uf(n) {
   const e = n._source?.system?.description;
   return typeof e == "string" ? e : "";
 }
-function Xp(n) {
+function df(n) {
   const e = n.system;
   if (n.type === "equipment")
     return [
@@ -14996,7 +15074,7 @@ function Xp(n) {
       ] : []
     ];
   if (n.type === "cypher") {
-    const t = dr(e.manifestation), i = ur(e.power);
+    const t = Ar(e.manifestation), i = br(e.power);
     return [
       {
         label: game.i18n.localize("MAGNUSARCHIVES.Cypher.Manifestation.Label"),
@@ -15007,13 +15085,13 @@ function Xp(n) {
         label: game.i18n.localize("MAGNUSARCHIVES.Cypher.Power.Label"),
         value: game.i18n.localize(`MAGNUSARCHIVES.Cypher.Power.${i}`)
       },
-      { label: game.i18n.localize("MAGNUSARCHIVES.Inventory.Level"), value: Ca(e) }
+      { label: game.i18n.localize("MAGNUSARCHIVES.Inventory.Level"), value: Na(e) }
     ];
   }
   if (n.type === "artifact") {
     const t = e.depletion;
     return [
-      { label: game.i18n.localize("MAGNUSARCHIVES.Inventory.Level"), value: Qi(e) },
+      { label: game.i18n.localize("MAGNUSARCHIVES.Inventory.Level"), value: nn(e) },
       ...t?.enabled === !0 ? [
         {
           label: game.i18n.localize("MAGNUSARCHIVES.Inventory.Depletion"),
@@ -15077,10 +15155,10 @@ function Xp(n) {
     ];
   }
   if (n.type === "ability") {
-    const t = n, i = Ye(t), a = Eo(
+    const t = n, i = Ye(t), a = Fo(
       t.system.cost.amount,
       i,
-      _p,
+      cf,
       {
         pair: game.i18n.localize("MAGNUSARCHIVES.Ability.CostDisplay.Or"),
         middle: game.i18n.localize("MAGNUSARCHIVES.Ability.CostDisplay.Separator"),
@@ -15092,14 +15170,14 @@ function Xp(n) {
   }
   return [];
 }
-function Yp(n) {
-  return Xp(n).filter(
+function mf(n) {
+  return df(n).filter(
     ({ label: e, value: t }) => e.trim().length > 0 && (typeof t == "number" || t.trim().length > 0)
   );
 }
-class Jp {
+class pf {
   async publish(e) {
-    const t = e.system, i = Kp(e), a = i ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(i, {
+    const t = e.system, i = uf(e), a = i ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(i, {
       async: !0,
       relativeTo: e
     }) : "", s = t.depletion, o = await foundry.applications.handlebars.renderTemplate(
@@ -15108,7 +15186,7 @@ class Jp {
         itemName: e.name,
         ...Ue(e.actor),
         itemType: game.i18n.localize(`TYPES.Item.${e.type}`),
-        properties: Yp(e),
+        properties: mf(e),
         enrichedDescription: a,
         hasDescription: !!i.trim(),
         canRollDepletion: e.type === "artifact" && s?.enabled === !0 && t.depleted !== !0,
@@ -15138,7 +15216,7 @@ class Jp {
     t.chatRoll !== void 0 && (a.rolls = [t.chatRoll]), await ChatMessage.create(a);
   }
 }
-class Qp {
+class ff {
   canUse(e) {
     return e.type === "character" && e.system.xp >= 1;
   }
@@ -15154,15 +15232,15 @@ class Qp {
     };
   }
 }
-function Zp(n) {
+function gf(n) {
   return { actorName: n.actorName, xpSpent: n.xpSpent };
 }
-class ef {
+class hf {
   async publish(e, t) {
     const i = await foundry.applications.handlebars.renderTemplate(
       "systems/magnusarchives/templates/chat/player-intrusion-card.hbs",
       {
-        ...Zp(e),
+        ...gf(e),
         ...Ue(t)
       }
     );
@@ -15173,54 +15251,54 @@ class ef {
     });
   }
 }
-function tf(n) {
-  const e = new Ar(), t = new _m(), i = new qm(), a = new jm(), s = new cp(n), o = new up(n), r = new Sp(n), l = new sp(), u = new wp(), d = new Cp(), p = new fr(t), y = new Up(), m = new wr(), h = new ha(), f = new Np(
+function yf(n) {
+  const e = new Mr(), t = new lp(), i = new ip(), a = new op(), s = new Ep(n), o = new Rp(n), r = new $p(n), l = new bp(), d = new Fp(), c = new zp(), p = new Cr(t), y = new jp(), m = new Ur(), h = new ba(), f = new qp(
     n,
     s,
     o,
     r,
     t,
     e,
-    u,
     d,
+    c,
     p,
     m
   );
   return Object.freeze({
     conditions: e,
     wounds: t,
-    recovery: new Lm(i, a),
-    rally: new Mc(t),
+    recovery: new sp(i, a),
+    rally: new Bc(t),
     rolls: s,
     rollChat: l,
     skills: o,
-    intrusions: new fp(n),
-    intrusionChat: new Yc(),
-    playerIntrusions: new Qp(),
-    playerIntrusionChat: new ef(),
+    intrusions: new Gp(n),
+    intrusionChat: new du(),
+    playerIntrusions: new ff(),
+    playerIntrusionChat: new hf(),
     targets: r,
     combat: f,
-    combatChat: new Mp(l, p),
-    abilities: new Bp(s, o, r, f),
-    abilityChat: new Lp(l),
+    combatChat: new Bp(l, p),
+    abilities: new sf(s, o, r, f),
+    abilityChat: new of(l),
     shields: p,
-    artifacts: new Wp(),
-    itemChat: new Jp(),
-    genres: new jd(),
+    artifacts: new lf(),
+    itemChat: new pf(),
+    genres: new od(),
     weapons: m,
     depletion: y,
-    depletionChat: new kp(),
-    combatStatuses: d,
+    depletionChat: new _p(),
+    combatStatuses: c,
     focusEvaluator: h,
-    focusTrees: new zp(h),
-    focusAcquisition: new Rd(h),
-    advancement: new kd(n),
-    focusAssociations: new Pd(),
-    characterInitialization: new qd(),
-    characterPackages: new qp()
+    focusTrees: new Zp(h),
+    focusAcquisition: new xu(h),
+    advancement: new _u(n),
+    focusAssociations: new ed(),
+    characterInitialization: new id(),
+    characterPackages: new nf()
   });
 }
-const nf = {
+const Sf = {
   id: "core",
   label: "MAGNUSARCHIVES.Themes.Core",
   sourceId: "magnusarchives.core",
@@ -15272,7 +15350,7 @@ const nf = {
     "--magnusarchives-scrollbar-track": "color-mix(in srgb, var(--magnusarchives-color-bg) 70%, transparent)"
   }
 };
-class af {
+class Af {
   #e = /* @__PURE__ */ new Map();
   #t = /* @__PURE__ */ new Set();
   register(e) {
@@ -15308,21 +15386,21 @@ class af {
     return t.dataset.magnusarchivesTheme = i.id, i;
   }
 }
-function Ps(n) {
+function Bs(n) {
   return n.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
-function sf(n) {
+function bf(n) {
   return n === !0 || n === "true" || n === "on";
 }
-async function of() {
+async function wf() {
   if (!game.user.isGM) throw new Error("Only a GM can initiate a GM Intrusion.");
   const n = [...game.actors].filter((r) => r.type === "character").sort((r, l) => r.name.localeCompare(l.name));
   if (n.length === 0) {
     ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Intrusion.NoCharacters"));
     return;
   }
-  const e = n.map((r) => '<option value="' + r.id + '">' + Ps(r.name) + "</option>").join(""), t = n.map(
-    (r) => '<label class="intrusion-character-choice"><input name="group-' + r.id + '" type="checkbox"> ' + Ps(r.name) + "</label>"
+  const e = n.map((r) => '<option value="' + r.id + '">' + Bs(r.name) + "</option>").join(""), t = n.map(
+    (r) => '<label class="intrusion-character-choice"><input name="group-' + r.id + '" type="checkbox"> ' + Bs(r.name) + "</label>"
   ).join(""), i = [
     '<div class="magnusarchives-dialog-fields magnusarchives-intrusion-dialog">',
     "<label>" + game.i18n.localize("MAGNUSARCHIVES.Intrusion.ModeLabel"),
@@ -15343,35 +15421,35 @@ async function of() {
     rejectClose: !1,
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Intrusion.Create") },
     render: (r, l) => {
-      const u = l.element.querySelector('[name="mode"]'), d = l.element.querySelector('[data-intrusion-selection="single"]'), p = l.element.querySelector('[data-intrusion-selection="group"]'), y = () => {
-        const m = u?.value === "group";
-        d && (d.hidden = m), p && (p.hidden = !m);
+      const d = l.element.querySelector('[name="mode"]'), c = l.element.querySelector('[data-intrusion-selection="single"]'), p = l.element.querySelector('[data-intrusion-selection="group"]'), y = () => {
+        const m = d?.value === "group";
+        c && (c.hidden = m), p && (p.hidden = !m);
       };
-      u?.addEventListener("change", y), y();
+      d?.addEventListener("change", y), y();
     }
   });
   if (!a) return;
-  const s = a.mode === "group" || a.mode === "free" ? a.mode : "targeted", o = s === "group" ? n.filter((r) => sf(a["group-" + r.id])).map((r) => r.id) : [String(a.targetActorId ?? "")];
+  const s = a.mode === "group" || a.mode === "free" ? a.mode : "targeted", o = s === "group" ? n.filter((r) => bf(a["group-" + r.id])).map((r) => r.id) : [String(a.targetActorId ?? "")];
   try {
-    await ai().createManual({ mode: s, actorIds: o });
+    await oi().createManual({ mode: s, actorIds: o });
   } catch (r) {
     ui.notifications.error(r instanceof Error ? r.message : String(r));
   }
 }
-function Nn(n, e, t) {
-  const i = t > dt, a = n.querySelector("[data-horror-summary]"), s = n.querySelector("[data-horror-explanation]"), o = n.querySelector("[data-horror-value]");
-  n.dataset.horrorBand = Ro(t), n.style.setProperty("--magnusarchives-horror-fill", `${No(t)}%`), e.value = String(t), e.setAttribute("aria-valuetext", i ? `1–${t}` : "Natural 1"), o && (o.value = String(t)), a && (a.textContent = i ? game.i18n.format("MAGNUSARCHIVES.Horror.RangeSummary", { range: t }) : game.i18n.localize("MAGNUSARCHIVES.Horror.NormalSummary")), s && (s.textContent = i ? game.i18n.format("MAGNUSARCHIVES.Horror.Explanation", { range: t }) : game.i18n.localize("MAGNUSARCHIVES.Horror.NormalExplanation"));
+function kn(n, e, t) {
+  const i = t > 1, a = n.querySelector("[data-horror-summary]"), s = n.querySelector("[data-horror-explanation]"), o = n.querySelector("[data-horror-value]");
+  n.dataset.horrorBand = io(t), n.style.setProperty("--magnusarchives-horror-fill", `${no(t)}%`), e.value = String(t), e.setAttribute("aria-valuetext", i ? `1–${t}` : "Natural 1"), o && (o.value = String(t)), a && (a.textContent = i ? game.i18n.format("MAGNUSARCHIVES.Horror.RangeSummary", { range: t }) : game.i18n.localize("MAGNUSARCHIVES.Horror.NormalSummary")), s && (s.textContent = i ? game.i18n.format("MAGNUSARCHIVES.Horror.Explanation", { range: t }) : game.i18n.localize("MAGNUSARCHIVES.Horror.NormalExplanation"));
 }
-async function rf() {
+async function vf() {
   if (!game.user.isGM) throw new Error(game.i18n.localize("MAGNUSARCHIVES.Horror.Errors.GMOnly"));
-  const n = $n(), e = `<div class="magnusarchives magnusarchives-dialog magnusarchives-horror-dialog" data-horror-dialog data-horror-band="${Ro(n)}" style="--magnusarchives-horror-fill: ${No(n)}%">
+  const n = Qt(), e = `<div class="magnusarchives magnusarchives-dialog magnusarchives-horror-dialog" data-horror-dialog data-horror-band="${io(n)}" style="--magnusarchives-horror-fill: ${no(n)}%">
     <header class="magnusarchives-dialog-heading">
       <span>${game.i18n.localize("MAGNUSARCHIVES.Horror.Title")}</span>
       <strong data-horror-summary></strong>
     </header>
     <section class="magnusarchives-dialog-section">
       <div class="horror-range-control">
-        <input class="horror-range-input" id="magnusarchives-horror-intrusion-range" name="horrorIntrusionRange" type="range" min="${dt}" max="${ni}" step="1" value="${n}" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Horror.RangeLabel")}">
+        <input class="horror-range-input" id="magnusarchives-horror-intrusion-range" name="horrorIntrusionRange" type="range" min="1" max="20" step="1" value="${n}" aria-label="${game.i18n.localize("MAGNUSARCHIVES.Horror.RangeLabel")}">
         <output class="horror-range-value" data-horror-value for="magnusarchives-horror-intrusion-range">${n}</output>
       </div>
       <p class="magnusarchives-dialog-help" data-horror-explanation></p>
@@ -15384,17 +15462,17 @@ async function rf() {
     ok: { label: game.i18n.localize("MAGNUSARCHIVES.Horror.Close") },
     render: (t, i) => {
       const a = i.element.querySelector("[data-horror-dialog]"), s = a?.querySelector("[name='horrorIntrusionRange']");
-      !a || !s || (Nn(a, s, n), s.addEventListener("input", () => {
-        Nn(a, s, Number(s.value));
+      !a || !s || (kn(a, s, n), s.addEventListener("input", () => {
+        kn(a, s, Number(s.value));
       }), s.addEventListener("change", () => {
-        Rc(Number(s.value)).catch((o) => {
-          ui.notifications.error(o instanceof Error ? o.message : String(o)), Nn(a, s, $n());
+        oo(Number(s.value)).catch((o) => {
+          ui.notifications.error(o instanceof Error ? o.message : String(o)), kn(a, s, Qt());
         });
       }));
     }
   });
 }
-function lf() {
+function Cf() {
   Hooks.on("getSceneControlButtons", (n) => {
     const e = n.tokens;
     if (!e) return;
@@ -15407,7 +15485,7 @@ function lf() {
       button: !0,
       visible: game.user.isGM,
       onChange: () => {
-        of();
+        wf();
       }
     }, t.magnusarchivesHorrorMode = {
       name: "magnusarchivesHorrorMode",
@@ -15417,19 +15495,19 @@ function lf() {
       button: !0,
       visible: game.user.isGM,
       onChange: () => {
-        rf();
+        vf();
       }
     };
   });
 }
-const Cr = `system.${U}`;
-function zi(n) {
+const Hr = `system.${G}`;
+function xi(n) {
   return game.user.isGM || n.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER);
 }
-function _n(n) {
+function Qn(n) {
   (n.tokenId || n.tokenUuid) && ui.notifications.error(game.i18n.localize("MAGNUSARCHIVES.Combat.Errors.OriginalTokenMissing"));
 }
-function Er(n) {
+function $r(n) {
   return {
     actorId: n.targetActorId,
     ...n.targetActorUuid ? { actorUuid: n.targetActorUuid } : {},
@@ -15437,7 +15515,7 @@ function Er(n) {
     ...n.targetTokenUuid ? { tokenUuid: n.targetTokenUuid } : {}
   };
 }
-function Ir(n) {
+function Vr(n) {
   return {
     actorId: n.targetActorId,
     ...n.targetActorUuid ? { actorUuid: n.targetActorUuid } : {},
@@ -15445,7 +15523,7 @@ function Ir(n) {
     ...n.targetTokenUuid ? { tokenUuid: n.targetTokenUuid } : {}
   };
 }
-function cf(n) {
+function Ef(n) {
   return {
     actorId: n.sourceActorId,
     ...n.sourceActorUuid ? { actorUuid: n.sourceActorUuid } : {},
@@ -15453,28 +15531,28 @@ function cf(n) {
     ...n.sourceTokenUuid ? { tokenUuid: n.sourceTokenUuid } : {}
   };
 }
-function Rr(n) {
-  const e = n.getFlag(U, "combatAction");
+function Dr(n) {
+  const e = n.getFlag(G, "combatAction");
   if (!e || typeof e != "object") return null;
   const t = e;
   return t.kind !== "npcDamage" && t.kind !== "characterDamage" && t.kind !== "shieldWound" || typeof t.targetActorId != "string" || typeof t.applied != "boolean" ? null : e;
 }
-function Nr(n) {
-  const e = n.getFlag(U, "defenseRequest");
+function Fr(n) {
+  const e = n.getFlag(G, "defenseRequest");
   if (!e || typeof e != "object") return null;
   const t = e;
   return t.kind !== "defenseRequest" || typeof t.sourceActorId != "string" || typeof t.targetActorId != "string" ? null : e;
 }
-async function df(n, e) {
-  const t = Rr(n);
+async function If(n, e) {
+  const t = Dr(n);
   if (!t || t.applied) return;
-  const i = Er(t), a = await Dn(i);
+  const i = $r(t), a = await On(i);
   if (!a) {
-    _n(i);
+    Qn(i);
     return;
   }
-  if (!zi(a)) return;
-  const s = Qt(a, i);
+  if (!xi(a)) return;
+  const s = ti(a, i);
   e.disabled = !0;
   try {
     if (t.kind === "npcDamage")
@@ -15503,24 +15581,24 @@ async function df(n, e) {
         r
       ), ui.notifications.info(game.i18n.localize("MAGNUSARCHIVES.Combat.WoundApplied"));
     }
-    await n.setFlag(U, "combatAction", { ...t, applied: !0 }), e.textContent = game.i18n.localize("MAGNUSARCHIVES.Combat.Applied");
+    await n.setFlag(G, "combatAction", { ...t, applied: !0 }), e.textContent = game.i18n.localize("MAGNUSARCHIVES.Combat.Applied");
   } catch (o) {
     e.disabled = !1, ui.notifications.error(o instanceof Error ? o.message : String(o));
   }
 }
-async function uf(n, e, t, i) {
+async function Rf(n, e, t, i) {
   if (e.resolved || !e.allowedDefenses.includes(t)) return;
-  const a = Ir(e), s = cf(e), o = await Dn(a), r = await Dn(s);
+  const a = Vr(e), s = Ef(e), o = await On(a), r = await On(s);
   if (!o || !r) {
-    o || _n(a), r || _n(s);
+    o || Qn(a), r || Qn(s);
     return;
   }
-  if (!zi(o)) return;
-  if (i.disabled = !0, !await Fn(
-    Qt(o, a),
+  if (!xi(o)) return;
+  if (i.disabled = !0, !await xn(
+    ti(o, a),
     t,
     {
-      source: Qt(r, s),
+      source: ti(r, s),
       effect: e.effect,
       stressAmount: e.stressAmount
     }
@@ -15528,65 +15606,65 @@ async function uf(n, e, t, i) {
     i.disabled = !1;
     return;
   }
-  game.socket.emit(Cr, { type: "resolveDefenseRequest", messageId: n.id }), game.user.isGM && await n.setFlag(U, "defenseRequest", { ...e, resolved: !0 });
+  game.socket.emit(Hr, { type: "resolveDefenseRequest", messageId: n.id }), game.user.isGM && await n.setFlag(G, "defenseRequest", { ...e, resolved: !0 });
 }
-function mf(n, e) {
-  const t = Rr(n), i = e.querySelector("[data-action='applyCombatOutcome']");
+function Nf(n, e) {
+  const t = Dr(n), i = e.querySelector("[data-action='applyCombatOutcome']");
   if (i) {
-    const r = t ? Vn(Er(t)) : null;
-    !t || !r || !zi(r) ? i.remove() : t.applied ? (i.disabled = !0, i.textContent = game.i18n.localize("MAGNUSARCHIVES.Combat.Applied")) : i.addEventListener("click", () => {
-      df(n, i);
+    const r = t ? Pn($r(t)) : null;
+    !t || !r || !xi(r) ? i.remove() : t.applied ? (i.disabled = !0, i.textContent = game.i18n.localize("MAGNUSARCHIVES.Combat.Applied")) : i.addEventListener("click", () => {
+      If(n, i);
     }, { once: !0 });
   }
-  const a = Nr(n), s = [...e.querySelectorAll("[data-action='rollRequestedDefense']")];
+  const a = Fr(n), s = [...e.querySelectorAll("[data-action='rollRequestedDefense']")];
   if (s.length === 0) return;
-  const o = a ? Vn(Ir(a)) : null;
-  if (!a || !o || !zi(o) || a.resolved) {
+  const o = a ? Pn(Vr(a)) : null;
+  if (!a || !o || !xi(o) || a.resolved) {
     for (const r of s) r.remove();
     return;
   }
   for (const r of s) {
     const l = r.dataset.defense;
-    if (!Ls.includes(l)) {
+    if (!Qs.includes(l)) {
       r.remove();
       continue;
     }
     r.addEventListener("click", () => {
-      uf(n, a, l, r);
+      Rf(n, a, l, r);
     }, {
       once: !0
     });
   }
 }
-function pf() {
+function Mf() {
   Hooks.on("renderChatMessageHTML", (n, e) => {
-    mf(n, e);
-  }), game.socket.on(Cr, (n) => {
+    Nf(n, e);
+  }), game.socket.on(Hr, (n) => {
     if (!game.user.isGM || n.type !== "resolveDefenseRequest") return;
     const e = game.messages.get(n.messageId);
     if (!e) return;
-    const t = Nr(e);
-    !t || t.resolved || e.setFlag(U, "defenseRequest", { ...t, resolved: !0 });
+    const t = Fr(e);
+    !t || t.resolved || e.setFlag(G, "defenseRequest", { ...t, resolved: !0 });
   });
 }
-function ff(n) {
+function Gf(n) {
   return n.actor ? n.actor.testUserPermission(game.user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) : game.user.isGM;
 }
-function gf() {
+function Uf() {
   Hooks.on("renderChatMessageHTML", (n, e) => {
     for (const t of e.querySelectorAll("[data-action='rollItemCardDepletion']"))
       t.addEventListener("click", async (i) => {
         i.preventDefault(), i.stopPropagation();
         const a = t.dataset.itemUuid, s = a ? await fromUuid(a) : null;
-        if (!s || s.type !== "artifact" || !ff(s)) {
+        if (!s || s.type !== "artifact" || !Gf(s)) {
           ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.Inventory.NotAuthorized"));
           return;
         }
-        t.disabled = !0, await Di(s), t.disabled = s.system.depleted === !0;
+        t.disabled = !0, await zi(s), t.disabled = s.system.depleted === !0;
       });
   });
 }
-async function hf() {
+async function kf() {
   if (!game.user.isGM) return;
   const n = [...game.items].filter((e) => e.type === "genre");
   if (n.length)
@@ -15595,7 +15673,7 @@ async function hf() {
         if (e.type !== "character") continue;
         const t = e, i = [...e.items].find((s) => s.type === "characterType");
         if (!i || t.system.genre.sourceUuid) continue;
-        const a = await Jo(
+        const a = await or(
           i.system,
           n,
           async (s) => await fromUuid(s)
@@ -15606,7 +15684,7 @@ async function hf() {
         console.warn("magnusarchives | Could not migrate a legacy Type Genre suggestion", e.uuid, t);
       }
 }
-class yf {
+class Hf {
   #e = /* @__PURE__ */ new Set();
   constructor(e = []) {
     for (const t of e) this.#e.add(t.id);
@@ -15616,54 +15694,54 @@ class yf {
     return !i || this.#e.has(e.id) ? !1 : (this.#e.add(e.id), i.classList.add("magnusarchives-chat-card-enter"), !0);
   }
 }
-function Sf() {
-  const n = new yf(game.messages);
+function $f() {
+  const n = new Hf(game.messages);
   return Hooks.on("renderChatMessageHTML", (e, t) => {
     n.mark(e, t);
   }), n;
 }
-const Pi = "doneThisRound";
-function Mr(n, e) {
+const qi = "doneThisRound";
+function Tr(n, e) {
   return !!(e && (n.isGM || e.testUserPermission(n, "OWNER")));
 }
-function Af(n, e) {
-  return e > 0 && n?.getFlag(U, Pi) === e;
+function Vf(n, e) {
+  return e > 0 && n?.getFlag(G, qi) === e;
 }
-async function bf(n, e, t) {
+async function Df(n, e, t) {
   if (!n.started) return { ok: !1, reason: "not-started" };
   if (!n.turns.length) return { ok: !1, reason: "empty" };
   const i = n.combatant;
-  return n.turn === null || !i ? { ok: !1, reason: "no-current" } : i.id !== t ? { ok: !1, reason: "stale" } : Mr(e, i) ? (await i.setFlag(U, Pi, n.round), await n.nextTurn(), { ok: !0 }) : { ok: !1, reason: "not-authorized" };
+  return n.turn === null || !i ? { ok: !1, reason: "no-current" } : i.id !== t ? { ok: !1, reason: "stale" } : Tr(e, i) ? (await i.setFlag(G, qi, n.round), await n.nextTurn(), { ok: !0 }) : { ok: !1, reason: "not-authorized" };
 }
-async function wf(n) {
-  const e = Array.from(n.combatants).filter((t) => t.getFlag(U, Pi) !== void 0).map((t) => ({
+async function Ff(n) {
+  const e = Array.from(n.combatants).filter((t) => t.getFlag(G, qi) !== void 0).map((t) => ({
     _id: t.id,
-    [`flags.${U}.-=${Pi}`]: null
+    [`flags.${G}.-=${qi}`]: null
   }));
   e.length && await n.updateEmbeddedDocuments("Combatant", e, { turnEvents: !1 });
 }
-function vf(n, e, t, i) {
+function Tf(n, e, t, i) {
   if (!n.includes(e)) return [...n];
   const a = n.filter((o) => o !== e);
   if (!t) return [...a, e];
   const s = a.indexOf(t);
   return s < 0 ? [...n] : (a.splice(s + (i ? 1 : 0), 0, e), a);
 }
-function Cf(n) {
+function zf(n) {
   return n.map((e, t) => ({
     _id: e,
     initiative: (n.length - t) * 10
   }));
 }
-const Ef = foundry.applications.sidebar.tabs.CombatTracker, xs = "application/x-magnusarchives-combatant";
-function Mn(n) {
+const Pf = foundry.applications.sidebar.tabs.CombatTracker, Ls = "application/x-magnusarchives-combatant";
+function Hn(n) {
   return n?.dataset.combatantId ?? null;
 }
-class Ia extends Ef {
+class Ga extends Pf {
   static DEFAULT_OPTIONS = {
     classes: ["magnusarchives-combat-tracker"],
     actions: {
-      endCypherTurn: Ia.#e
+      endCypherTurn: Ga.#e
     }
   };
   static PARTS = {
@@ -15679,14 +15757,14 @@ class Ia extends Ef {
     }
   };
   static async #e(e, t) {
-    const i = this.viewed, a = Mn(t.closest("[data-combatant-id]"));
+    const i = this.viewed, a = Hn(t.closest("[data-combatant-id]"));
     if (!i || !a) {
       ui.notifications.warn(game.i18n.localize("MAGNUSARCHIVES.CombatTracker.Errors.NoCombat"));
       return;
     }
     t.setAttribute("disabled", "");
     try {
-      const s = await bf(i, game.user, a);
+      const s = await Df(i, game.user, a);
       s.ok || ui.notifications.warn(game.i18n.localize(`MAGNUSARCHIVES.CombatTracker.Errors.${s.reason}`));
     } finally {
       t.removeAttribute("disabled");
@@ -15697,7 +15775,7 @@ class Ia extends Ef {
     const i = this.viewed;
     for (const a of e.turns ?? []) {
       const s = i?.combatants.get(a.id);
-      a.doneThisRound = Af(s, i?.round ?? 0), a.canEndTurn = !!(i?.started && a.active && !a.doneThisRound && Mr(game.user, s));
+      a.doneThisRound = Vf(s, i?.round ?? 0), a.canEndTurn = !!(i?.started && a.active && !a.doneThisRound && Tr(game.user, s));
     }
   }
   async _onRender(e, t) {
@@ -15719,23 +15797,23 @@ class Ia extends Ef {
   }
   #t(e) {
     if (!game.user.isGM || !e.dataTransfer) return;
-    const t = e.currentTarget?.closest("[data-combatant-id]") ?? null, i = Mn(t);
-    i && (e.dataTransfer.effectAllowed = "move", e.dataTransfer.setData(xs, i), e.dataTransfer.setData("text/plain", i), t?.classList.add("magnusarchives-combatant-dragging"));
+    const t = e.currentTarget?.closest("[data-combatant-id]") ?? null, i = Hn(t);
+    i && (e.dataTransfer.effectAllowed = "move", e.dataTransfer.setData(Ls, i), e.dataTransfer.setData("text/plain", i), t?.classList.add("magnusarchives-combatant-dragging"));
   }
   #i(e) {
     !game.user.isGM || !e.dataTransfer || (e.preventDefault(), e.dataTransfer.dropEffect = "move");
   }
   async #n(e) {
     if (e.preventDefault(), !game.user.isGM || !e.dataTransfer) return;
-    const t = this.viewed, i = e.dataTransfer.getData(xs) || e.dataTransfer.getData("text/plain");
+    const t = this.viewed, i = e.dataTransfer.getData(Ls) || e.dataTransfer.getData("text/plain");
     if (!t || !i || !t.combatants.get(i)) return;
-    const a = e.target?.closest(".combatant[data-combatant-id]") ?? null, s = Mn(a), o = a?.getBoundingClientRect(), r = !!(o && e.clientY > o.top + o.height / 2), l = t.turns.map((y) => y.id), u = vf(l, i, s, r);
-    if (u.every((y, m) => y === l[m])) {
+    const a = e.target?.closest(".combatant[data-combatant-id]") ?? null, s = Hn(a), o = a?.getBoundingClientRect(), r = !!(o && e.clientY > o.top + o.height / 2), l = t.turns.map((y) => y.id), d = Tf(l, i, s, r);
+    if (d.every((y, m) => y === l[m])) {
       this.#a();
       return;
     }
-    const d = t.combatant?.id, p = d ? u.indexOf(d) : void 0;
-    await t.updateEmbeddedDocuments("Combatant", Cf(u), {
+    const c = t.combatant?.id, p = c ? d.indexOf(c) : void 0;
+    await t.updateEmbeddedDocuments("Combatant", zf(d), {
       ...p === void 0 || p < 0 ? {} : { combatTurn: p },
       turnEvents: !1
     }), this.#a();
@@ -15746,77 +15824,238 @@ class Ia extends Ef {
     });
   }
 }
-function If() {
-  CONFIG.ui.combat = Ia;
+function Of() {
+  CONFIG.ui.combat = Ga;
 }
-function Rf() {
+function xf() {
   Hooks.on("updateCombat", (n, e) => {
-    !("round" in e) || !game.user.isActiveGM || wf(n).catch((t) => {
+    !("round" in e) || !game.user.isActiveGM || Ff(n).catch((t) => {
       console.error("magnusarchives | Failed to reset Combat Tracker DONE states", t);
     });
   });
 }
-const Nf = CONFIG.ui.pause;
-class Mf extends Nf {
+const qf = CONFIG.ui.pause;
+class Bf extends qf {
   static DEFAULT_OPTIONS = {
     classes: ["magnusarchives-game-pause"]
   };
   async _prepareContext(e) {
     return {
       ...await super._prepareContext(e),
-      icon: sa.gamePaused,
+      icon: Xi.gamePaused,
       spin: !1
     };
   }
 }
-function Gf() {
-  CONFIG.ui.pause = Mf;
+function Lf() {
+  CONFIG.ui.pause = Bf;
 }
-function Uf() {
-  CONFIG.Combat.fallbackTurnMarker = sa.turnMarker;
+function jf() {
+  CONFIG.Combat.fallbackTurnMarker = Xi.turnMarker;
 }
-const kf = "--magnusarchives-blank-canvas-background-image";
-function Hf(n) {
+const _f = "--magnusarchives-blank-canvas-background-image";
+function Wf(n) {
   return `url("${n.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replace(/[\n\r\f;]/g, "")}")`;
 }
-function $f(n = document.body, e = (t) => foundry.utils.getRoute(t)) {
-  const t = So(sa.lobby, e);
-  n.style.setProperty(kf, Hf(t));
+function Kf(n = document.body, e = (t) => foundry.utils.getRoute(t)) {
+  const t = sa(Xi.lobby, e);
+  n.style.setProperty(_f, Wf(t));
 }
-const Gr = ["system.options.totalEffortCapMode"];
-function Vf(n = CONFIG.Item.compendiumIndexFields) {
-  for (const e of Gr)
+const Xf = Object.freeze({
+  vignette: !0,
+  blood: !0,
+  static: !0,
+  glitch: !0
+}), Ni = Object.freeze({
+  vignette: 2,
+  blood: 3,
+  static: 6,
+  glitch: 12
+}), zr = Object.freeze([
+  { x: 0, y: 0, rotate: 135, size: 46, flip: !1 },
+  { x: 100, y: 100, rotate: -45, size: 50, flip: !0 },
+  { x: 100, y: 0, rotate: 215, size: 40, flip: !0 },
+  { x: 0, y: 100, rotate: 40, size: 44, flip: !1 },
+  { x: 0, y: 48, rotate: 90, size: 34, flip: !0 },
+  { x: 100, y: 58, rotate: -90, size: 36, flip: !1 },
+  { x: 30, y: 0, rotate: 180, size: 30, flip: !1 },
+  { x: 68, y: 100, rotate: 10, size: 32, flip: !0 },
+  { x: 74, y: 0, rotate: 160, size: 28, flip: !0 },
+  { x: 26, y: 100, rotate: -15, size: 30, flip: !1 },
+  { x: 0, y: 78, rotate: 70, size: 26, flip: !1 },
+  { x: 100, y: 22, rotate: -110, size: 26, flip: !0 }
+]);
+function Mi(n, e) {
+  if (n < e) return 0;
+  const t = 20 - e;
+  return t <= 0 ? 1 : Math.min(1, (n - e + 1) / (t + 1));
+}
+function Pt(n) {
+  return Math.round(n * 1e3) / 1e3;
+}
+function Yf(n, e = Xf) {
+  const t = Qe(n), i = e.vignette ? Mi(t, Ni.vignette) : 0, a = e.blood ? Mi(t, Ni.blood) : 0, s = e.static ? Mi(t, Ni.static) : 0, o = e.glitch ? Mi(t, Ni.glitch) : 0;
+  return {
+    level: t,
+    vignette: Pt(i),
+    blood: Pt(a),
+    bloodCount: a > 0 ? Math.max(1, Math.round(a * zr.length)) : 0,
+    static: Pt(s),
+    glitch: Pt(o),
+    // 14s apart when glitches first appear, every 3s or so at level 20
+    glitchIntervalSeconds: o > 0 ? Pt(14 - o * 11) : 0
+  };
+}
+const js = "magnusarchives-horror-layer", _s = 256, Ws = 144, Jf = 24, Qf = 6;
+class Zf {
+  root;
+  #e;
+  #t;
+  #i = null;
+  #n = null;
+  #a = null;
+  #s = null;
+  #r;
+  constructor(e = document, t = sa(Xi.horrorBlood)) {
+    this.#r = t;
+    const i = e.createElement("div");
+    i.id = js, i.className = "magnusarchives-horror-layer", i.setAttribute("aria-hidden", "true");
+    const a = e.createElement("div");
+    a.className = "horror-vignette", this.#e = e.createElement("div"), this.#e.className = "horror-blood", this.#t = e.createElement("canvas"), this.#t.className = "horror-static", this.#t.width = _s, this.#t.height = Ws;
+    const s = e.createElement("div");
+    s.className = "horror-scanlines";
+    const o = e.createElement("div");
+    o.className = "horror-glitch", i.append(a, this.#e, this.#t, s, o), this.root = i;
+  }
+  /** Put the layer right after the map canvas; fall back to the top of <body>. */
+  mount(e = document) {
+    if (this.root.isConnected) return;
+    e.getElementById(js)?.remove();
+    const t = e.getElementById("board");
+    t ? t.after(this.root) : e.body.prepend(this.root);
+  }
+  get state() {
+    return this.#i;
+  }
+  apply(e) {
+    this.#i = e;
+    const t = this.root;
+    t.dataset.horrorLevel = String(e.level), t.toggleAttribute("data-vignette", e.vignette > 0), t.toggleAttribute("data-blood", e.bloodCount > 0), t.toggleAttribute("data-static", e.static > 0), t.toggleAttribute("data-glitch", e.glitch > 0), t.toggleAttribute("data-calm", $n()), t.style.setProperty("--horror-vignette", String(e.vignette)), t.style.setProperty("--horror-blood", String(e.blood)), t.style.setProperty("--horror-static", String(e.static)), t.style.setProperty("--horror-glitch", String(e.glitch)), this.#l(e.bloodCount), e.static > 0 ? this.#c() : this.#o(), e.glitch > 0 ? this.#u() : this.#d();
+  }
+  destroy() {
+    this.#o(), this.#d(), this.root.remove();
+  }
+  #l(e) {
+    const t = this.#e.children;
+    for (; t.length > e; ) t[t.length - 1]?.remove();
+    for (let i = t.length; i < e; i += 1) {
+      const a = zr[i];
+      if (!a) break;
+      const s = this.#e.ownerDocument.createElement("img");
+      s.className = "horror-blood-splat", s.src = this.#r, s.alt = "", s.decoding = "async", s.draggable = !1, s.dataset.slot = String(i), s.style.setProperty("--slot-x", `${a.x}%`), s.style.setProperty("--slot-y", `${a.y}%`), s.style.setProperty("--slot-rotate", `${a.rotate}deg`), s.style.setProperty("--slot-size", `${a.size}vmin`), s.style.setProperty("--slot-flip", a.flip ? "-1" : "1"), this.#e.append(s);
+    }
+  }
+  #c() {
+    if (this.#n !== null) return;
+    const e = this.root.ownerDocument.defaultView;
+    if (!e?.requestAnimationFrame) return;
+    const t = this.#t.getContext("2d");
+    if (!t) return;
+    const i = 1e3 / ($n() ? Qf : Jf), a = t.createImageData(_s, Ws), s = a.data;
+    let o = 0;
+    const r = (l) => {
+      if (!this.root.isConnected) {
+        this.#n = null;
+        return;
+      }
+      if (l - o >= i) {
+        o = l;
+        for (let d = 0; d < s.length; d += 4) {
+          const c = Math.random() * 255;
+          s[d] = c, s[d + 1] = c, s[d + 2] = c, s[d + 3] = 255;
+        }
+        t.putImageData(a, 0, 0);
+      }
+      this.#n = e.requestAnimationFrame(r);
+    };
+    this.#n = e.requestAnimationFrame(r);
+  }
+  #o() {
+    this.#n !== null && (this.root.ownerDocument.defaultView?.cancelAnimationFrame(this.#n), this.#n = null);
+  }
+  /** Random short tracking tears; the CSS animation runs while data-glitching is set. */
+  #u() {
+    if (this.#a !== null || $n()) return;
+    const e = () => {
+      const t = this.#i?.glitchIntervalSeconds ?? 0;
+      if (t <= 0) {
+        this.#a = null;
+        return;
+      }
+      const i = t * (0.5 + Math.random()) * 1e3;
+      this.#a = setTimeout(() => {
+        this.root.setAttribute("data-glitching", ""), this.#s = setTimeout(
+          () => {
+            this.root.removeAttribute("data-glitching"), this.#s = null;
+          },
+          180 + Math.random() * 320
+        ), e();
+      }, i);
+    };
+    e();
+  }
+  #d() {
+    this.#a !== null && clearTimeout(this.#a), this.#s !== null && clearTimeout(this.#s), this.#a = null, this.#s = null, this.root.removeAttribute("data-glitching");
+  }
+}
+function $n() {
+  try {
+    if (game.settings.get("core", "photosensitiveMode")) return !0;
+  } catch {
+  }
+  return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? !1;
+}
+let Lt = null, Ks = !1;
+function Vn() {
+  Lt?.apply(Yf(Qt(), so()));
+}
+function eg() {
+  return Lt?.destroy(), Lt = new Zf(), Lt.mount(), Vn(), Ks || (Ks = !0, Hooks.on("magnusarchivesHorrorIntrusionRangeChanged", Vn), Hooks.on("magnusarchivesHorrorOverlaySettingsChanged", Vn)), Lt;
+}
+const Pr = ["system.options.totalEffortCapMode"];
+function tg(n = CONFIG.Item.compendiumIndexFields) {
+  for (const e of Pr)
     n.includes(e) || n.push(e);
 }
-function qs(n) {
+function Xs(n) {
   const e = n.split(".");
   return e.length >= 5 && e[0] === "Compendium" && e[3] === "Item" ? `${e[1]}.${e[2]}` : null;
 }
-async function Df(n = game.actors, e = game.packs, t = (i, a) => console.warn(i, a)) {
+async function ig(n = game.actors, e = game.packs, t = (i, a) => console.warn(i, a)) {
   const i = [...n].filter(
-    (s) => s.type === "character" && qs(s.system.genre.sourceUuid) !== null
-  ), a = new Set(i.map((s) => qs(s.system.genre.sourceUuid)));
+    (s) => s.type === "character" && Xs(s.system.genre.sourceUuid) !== null
+  ), a = new Set(i.map((s) => Xs(s.system.genre.sourceUuid)));
   for (const s of a)
     try {
-      await e.get(s)?.getIndex({ fields: [...Gr] });
+      await e.get(s)?.getIndex({ fields: [...Pr] });
     } catch (o) {
       t(`magnusarchives | Could not enrich Genre Compendium index ${s}`, o);
     }
   for (const s of i) s.reset();
 }
 Hooks.once("init", async () => {
-  console.info(`${U} | Initializing`);
-  const n = new Pm();
-  Dm(n);
-  const e = new af();
-  e.register(nf), Vf(), game.magnusarchives = Br(n, tf(n), e), Cc(), fc(), Gm(), If(), Gf(), Uf(), lf(), Hooks.callAll("magnusarchives.registerRules", n), Hooks.callAll("magnusarchives.registerThemes", e), Ic(e), await foundry.applications.handlebars.loadTemplates(["systems/magnusarchives/templates/focus/focus-tree.hbs"]);
+  console.info(`${G} | Initializing`);
+  const n = new ep();
+  Ym(n);
+  const e = new Af();
+  e.register(Sf), tg(), game.magnusarchives = rl(n, yf(n), e), xc(), Hc(), Lm(), Of(), Lf(), jf(), Cf(), Hooks.callAll("magnusarchives.registerRules", n), Hooks.callAll("magnusarchives.registerThemes", e), il(e), await foundry.applications.handlebars.loadTemplates(["systems/magnusarchives/templates/focus/focus-tree.hbs"]);
 });
 Hooks.once("ready", async () => {
-  $f();
-  const n = String(game.settings.get(U, B.theme));
-  game.magnusarchives.themes.apply(game.magnusarchives.themes.has(n) ? n : "core"), ed(game.magnusarchives.services.intrusions, game.magnusarchives.services.intrusionChat), im(
+  Kf(), eg();
+  const n = String(game.settings.get(G, q.theme));
+  game.magnusarchives.themes.apply(game.magnusarchives.themes.has(n) ? n : "core"), gu(game.magnusarchives.services.intrusions, game.magnusarchives.services.intrusionChat), ym(
     game.magnusarchives.services.playerIntrusions,
     game.magnusarchives.services.playerIntrusionChat
-  ), pf(), gf(), Sf(), Ip(game.magnusarchives.services.combatStatuses), Rf(), await Df(), await hf(), console.info(`${U} | Ready`);
+  ), Mf(), Uf(), $f(), Op(game.magnusarchives.services.combatStatuses), xf(), await ig(), await kf(), console.info(`${G} | Ready`);
 });
 //# sourceMappingURL=magnusarchives.mjs.map

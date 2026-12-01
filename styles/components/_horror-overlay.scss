@@ -1,0 +1,249 @@
+// Horror mode screen layer: sits over the map, under Foundry's UI.
+// src/horror/horror-overlay.ts builds the markup, places it right after canvas#board and sets
+// the 0-1 strengths below from the shared horror dial (1-20).
+#magnusarchives-horror-layer {
+  --horror-vignette: 0;
+  --horror-blood: 0;
+  --horror-static: 0;
+  --horror-glitch: 0;
+  --horror-scanline-size: 3px;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-canvas, 0);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+
+  > * {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  // Dark edges that close in, with a faint red bleed
+  .horror-vignette {
+    opacity: 0;
+    background: radial-gradient(
+      ellipse at center,
+      transparent calc((0.78 - var(--horror-vignette) * 0.42) * 100%),
+      rgb(8 0 0 / calc(0.35 + var(--horror-vignette) * 0.55)) 100%
+    );
+    box-shadow: inset 0 0 calc(var(--horror-vignette) * 22vmin) rgb(70 0 0 / calc(var(--horror-vignette) * 0.6));
+    transition: opacity 1.2s ease;
+  }
+
+  &[data-vignette] .horror-vignette {
+    opacity: 1;
+  }
+
+  // Blood splats centred on the screen edges, so only the inner half shows
+  .horror-blood {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  &[data-blood] .horror-blood {
+    opacity: 1;
+  }
+
+  .horror-blood-splat {
+    position: absolute;
+    left: var(--slot-x);
+    top: var(--slot-y);
+    width: calc(var(--slot-size) * (0.6 + var(--horror-blood) * 0.55));
+    height: auto;
+    max-width: none;
+    border: 0;
+    opacity: calc(0.65 + var(--horror-blood) * 0.35);
+    transform: translate(-50%, -50%) rotate(var(--slot-rotate)) scaleX(var(--slot-flip));
+    filter: drop-shadow(0 0 0.6vmin rgb(20 0 0 / 0.7)) saturate(0.85) brightness(0.8);
+    transition:
+      width 1.2s ease,
+      opacity 1.2s ease;
+    animation: magnusarchives-horror-seep 1.8s ease-out both;
+  }
+
+  // VCR grain: tiny canvas stretched to the screen, heavier at the edges
+  .horror-static {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    image-rendering: pixelated;
+    mix-blend-mode: screen;
+    mask-image: radial-gradient(ellipse at center, rgb(0 0 0 / 0.35) 25%, black 100%);
+    transition: opacity 1s ease;
+  }
+
+  &[data-static] .horror-static {
+    opacity: calc(0.05 + var(--horror-static) * 0.17);
+  }
+
+  // Scanlines, a faint blue tint and a rolling tracking band
+  .horror-scanlines {
+    opacity: 0;
+    background:
+      linear-gradient(rgb(90 190 255 / 0.04), rgb(90 190 255 / 0.04)),
+      repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent calc(var(--horror-scanline-size) - 1px),
+        rgb(0 0 0 / 0.35) var(--horror-scanline-size)
+      );
+    transition: opacity 1s ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgb(255 255 255 / 0.05) 45%,
+        rgb(255 255 255 / 0.1) 50%,
+        rgb(255 255 255 / 0.05) 55%,
+        transparent 100%
+      );
+      background-repeat: no-repeat;
+      background-size: 100% 30%;
+      background-position: 0 -40%;
+      animation: magnusarchives-horror-roll 9s linear infinite;
+    }
+  }
+
+  &[data-static] .horror-scanlines {
+    opacity: calc(0.25 + var(--horror-static) * 0.75);
+    animation: magnusarchives-horror-flicker 0.3s linear infinite;
+  }
+
+  // Tracking tear: a band of the map behind gets colour-shifted and dragged sideways.
+  // Only shows while the controller sets data-glitching for a fraction of a second.
+  .horror-glitch {
+    display: none;
+    background:
+      linear-gradient(90deg, rgb(255 0 64 / 0.18), transparent 30%, transparent 70%, rgb(0 255 255 / 0.18)),
+      repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 4px);
+    backdrop-filter: hue-rotate(150deg) saturate(2.2) contrast(1.4);
+    clip-path: inset(40% 0 52% 0);
+  }
+
+  &[data-glitch][data-glitching] .horror-glitch {
+    display: block;
+    animation: magnusarchives-horror-tear 0.45s steps(1, end) infinite;
+  }
+
+  &[data-glitch][data-glitching] .horror-blood,
+  &[data-glitch][data-glitching] .horror-static {
+    transform: translateX(calc(var(--horror-glitch) * 6px));
+  }
+
+  // At the top of the dial the edges throb like a heartbeat
+  &[data-horror-level="20"][data-vignette] .horror-vignette {
+    animation: magnusarchives-horror-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes magnusarchives-horror-seep {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--slot-rotate)) scaleX(var(--slot-flip)) scale(0.45);
+  }
+}
+
+@keyframes magnusarchives-horror-roll {
+  0% {
+    background-position: 0 -40%;
+  }
+
+  // sweep in the first third, then park off-screen
+  33%,
+  100% {
+    background-position: 0 140%;
+  }
+}
+
+@keyframes magnusarchives-horror-flicker {
+  0%,
+  95% {
+    filter: none;
+  }
+
+  96% {
+    filter: brightness(1.4);
+  }
+
+  98% {
+    filter: brightness(0.8);
+  }
+}
+
+@keyframes magnusarchives-horror-tear {
+  0% {
+    clip-path: inset(38% 0 54% 0);
+    transform: translateX(-14px);
+  }
+
+  25% {
+    clip-path: inset(62% 0 30% 0);
+    transform: translateX(10px);
+  }
+
+  50% {
+    clip-path: inset(12% 0 84% 0);
+    transform: translateX(-6px);
+  }
+
+  75% {
+    clip-path: inset(78% 0 14% 0);
+    transform: translateX(18px);
+  }
+}
+
+@keyframes magnusarchives-horror-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  20% {
+    opacity: 0.82;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.88;
+  }
+}
+
+// Calm keeps every effect but drops the parts that flash or snap: flicker, the rolling band,
+// tears and the heartbeat. data-calm is set from Foundry's Photosensitivity Mode.
+@mixin horror-calm {
+  .horror-scanlines,
+  .horror-scanlines::after,
+  .horror-vignette,
+  .horror-glitch {
+    animation: none !important;
+  }
+
+  .horror-glitch {
+    display: none !important;
+  }
+
+  .horror-blood,
+  .horror-static {
+    transform: none !important;
+  }
+}
+
+#magnusarchives-horror-layer[data-calm] {
+  @include horror-calm;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #magnusarchives-horror-layer {
+    @include horror-calm;
+  }
+}

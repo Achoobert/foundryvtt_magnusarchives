@@ -15,3 +15,9 @@ No runtime image is currently documented here as a known third-party asset with 
 The missing asset-by-asset provenance details must be supplied before making any more specific public licensing claim about these images. The repository does not identify any of the current runtime images as copied legacy or CRD artwork, but this notice does not manufacture or substitute for a complete provenance record.
 
 Future assets must record the file path, author, source URL, license, required attribution, and date reviewed.
+
+## Asset records
+
+| File | Source | Author | License | Reviewed |
+| --- | --- | --- | --- | --- |
+| `assets/ui/horror-blood.webp` | Converted (768px wide WebP, alpha kept) from `blood-splatter.png` in the maintainer's `carl-rpg` Foundry system | Not yet recorded | Not yet recorded | 2026-12-01 |

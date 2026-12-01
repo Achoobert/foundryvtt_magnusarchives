@@ -9,6 +9,7 @@ import {
   isValidHorrorIntrusionRange,
   normalizeHorrorIntrusionRange
 } from "../horror/horror-mode";
+import type {HorrorOverlayToggles} from "../horror/horror-overlay-state";
 
 export const SETTING_KEYS = {
   difficultyVisibility: "difficultyVisibility",
@@ -20,6 +21,10 @@ export const SETTING_KEYS = {
   worldSchemaVersion: "worldSchemaVersion",
   theme: "theme",
   horrorIntrusionRange: "horrorIntrusionRange",
+  horrorOverlayVignette: "horrorOverlayVignette",
+  horrorOverlayBlood: "horrorOverlayBlood",
+  horrorOverlayStatic: "horrorOverlayStatic",
+  horrorOverlayGlitch: "horrorOverlayGlitch",
   pendingIntrusionXP: "gmIntrusions"
 } as const;
 
@@ -117,6 +122,18 @@ export function registerSettings(themes: ThemeRegistry): void {
       Hooks.callAll("magnusarchivesHorrorIntrusionRangeChanged", normalizeHorrorIntrusionRange(range))
   });
 
+  for (const [key, label] of HORROR_OVERLAY_SETTINGS) {
+    game.settings.register(SYSTEM_ID, SETTING_KEYS[key], {
+      name: `MAGNUSARCHIVES.Horror.Overlay.${label}.Name`,
+      hint: `MAGNUSARCHIVES.Horror.Overlay.${label}.Hint`,
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: true,
+      onChange: () => Hooks.callAll("magnusarchivesHorrorOverlaySettingsChanged", currentHorrorOverlayToggles())
+    });
+  }
+
   // Reuse the former setting key so the first GM startup can discard legacy history.
   // Only minimal unresolved second-XP obligations are stored here now.
   game.settings.register(SYSTEM_ID, SETTING_KEYS.pendingIntrusionXP, {
@@ -160,6 +177,30 @@ export function showGmRollAuditEnabled(): boolean {
 export function currentHorrorIntrusionRange(): number {
   if (typeof game === "undefined") return HORROR_INTRUSION_RANGE_DEFAULT;
   return normalizeHorrorIntrusionRange(game.settings.get(SYSTEM_ID, SETTING_KEYS.horrorIntrusionRange));
+}
+
+const HORROR_OVERLAY_SETTINGS = [
+  ["horrorOverlayVignette", "Vignette"],
+  ["horrorOverlayBlood", "Blood"],
+  ["horrorOverlayStatic", "Static"],
+  ["horrorOverlayGlitch", "Glitch"]
+] as const;
+
+/** Which horror overlay effects the GM allows. Missing settings (early boot, tests) count as on. */
+export function currentHorrorOverlayToggles(): HorrorOverlayToggles {
+  const read = (key: (typeof HORROR_OVERLAY_SETTINGS)[number][0]): boolean => {
+    try {
+      return game.settings.get(SYSTEM_ID, SETTING_KEYS[key]) !== false;
+    } catch {
+      return true;
+    }
+  };
+  return {
+    vignette: read("horrorOverlayVignette"),
+    blood: read("horrorOverlayBlood"),
+    static: read("horrorOverlayStatic"),
+    glitch: read("horrorOverlayGlitch")
+  };
 }
 
 export async function setHorrorIntrusionRange(range: number): Promise<number> {

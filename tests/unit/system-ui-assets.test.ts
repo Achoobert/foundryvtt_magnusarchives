@@ -13,6 +13,7 @@ describe("system UI assets", () => {
   it("uses packaged root-relative system paths for pause and turn marker artwork", () => {
     expect(SYSTEM_UI_ASSETS).toEqual({
       gamePaused: "systems/magnusarchives/assets/ui/magnusgamepaused.webp",
+      horrorBlood: "systems/magnusarchives/assets/ui/horror-blood.webp",
       lobby: "systems/magnusarchives/assets/magnuslobby.webp",
       turnMarker: "systems/magnusarchives/assets/ui/magnusturnmarker.webp"
     });

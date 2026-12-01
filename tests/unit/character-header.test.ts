@@ -224,8 +224,6 @@ describe("Character Header HUD V1.1", () => {
     expect(template).toContain('class="character-hud-card character-hud-damage-track');
     expect(template).toContain('class="character-hud-card character-hud-stress"');
     expect(template).toContain('data-action="setDamageTrackStep"');
-    expect(template).toContain('data-action="applySeriousInjury"');
-    expect(template).toContain('data-action="healDamageTrack"');
     expect(template).toContain('data-action="adjustStress"');
     expect(template).toContain('name="system.stress.value"');
     expect(template).toContain("{{header.stress.level}}");
@@ -247,7 +245,8 @@ describe("Character Header HUD V1.1", () => {
 
   it("prints the book's step penalties beside the damage track, as the sheet does (p381)", () => {
     expect(template).toContain('class="character-hud-damage-step-notes"');
-    expect(template).toContain("{{#each entry.notes as |note|}}");
+    expect(template).toContain("{{#each header.damageTrack.currentNotes as |note|}}");
+    expect(sheet).toContain("currentNotes: damageTrackSteps.find((entry) => entry.current)?.notes ?? []");
     expect(sheet).toContain("notes: entry.noteLabels.map(");
     expect(headerSource).toContain("DAMAGE_TRACK_NOTE_COUNT");
     expect(headerSource).toContain("hale: 0");

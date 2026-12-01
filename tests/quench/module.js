@@ -2,8 +2,15 @@ import registerSystemBatch from "./batches/system.js";
 import registerActorsBatch from "./batches/actors.js";
 import registerItemsBatch from "./batches/items.js";
 import registerSheetsBatch from "./batches/sheets.js";
+import registerHorrorBatch from "./batches/horror.js";
 
-const BATCH_REGISTRARS = [registerSystemBatch, registerActorsBatch, registerItemsBatch, registerSheetsBatch];
+const BATCH_REGISTRARS = [
+  registerSystemBatch,
+  registerActorsBatch,
+  registerItemsBatch,
+  registerSheetsBatch,
+  registerHorrorBatch
+];
 
 Hooks.on("quenchReady", (quench) => {
   for (const register of BATCH_REGISTRARS) register(quench);

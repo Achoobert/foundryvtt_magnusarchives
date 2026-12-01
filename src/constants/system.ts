@@ -48,6 +48,9 @@ export const WOUND_SEVERITIES = ["minor", "moderate", "major"] as const;
  */
 export const DAMAGE_TRACK_STEPS = ["hale", "hurt", "impaired", "debilitated", "dead"] as const;
 
+/** Ability slugs that grant the "hurt" step: Protector Tough (p39) and Never Says Die Tough. */
+export const HURT_STEP_ABILITY_SLUGS: readonly string[] = ["protector-tough", "never-says-die-tough"];
+
 /**
  * What an attack does to a PC. PCs never take Pool damage: a minor wound or a
  * shock is Stress, and anything worse is a serious injury that moves them down
