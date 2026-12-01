@@ -24,7 +24,7 @@ export const ITEM_DEFAULT_ICONS: Readonly<Record<ItemType, string>> = {
 };
 
 export const SYSTEM_UI_ASSETS = {
-  gamePaused: `${SYSTEM_ASSET_ROOT}/ui/magnusgamepaused.webp`,
+  gamePaused: `${SYSTEM_ASSET_ROOT}/ui/owl.svg`,
   horrorBlood: `${SYSTEM_ASSET_ROOT}/ui/horror-blood.webp`,
   lobby: `${SYSTEM_ASSET_ROOT}/magnuslobby.webp`,
   turnMarker: `${SYSTEM_ASSET_ROOT}/ui/magnusturnmarker.webp`

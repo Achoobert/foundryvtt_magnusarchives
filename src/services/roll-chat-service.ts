@@ -2,6 +2,7 @@ import type {RollExecution, RollResult} from "../rolls/roll-types";
 import type {RollCharacterDocumentLike} from "./roll-service";
 import type {RollChatCombatPresentation} from "../combat/combat-chat-types";
 import {formatStepModifier} from "../rolls/step-modifier";
+import {resultPromptKeys, type ResultPromptKind} from "../rolls/result-prompts";
 import {chatCardActorImageData} from "./chat-card-presentation";
 
 export type DifficultyVisibility = "full" | "resultOnly" | "rollOnly";
@@ -31,6 +32,14 @@ interface RollCardDetailEntry {
 interface RollCardSpecialRollPresentation {
   readonly label: string;
   readonly damage?: string;
+}
+
+export interface RollCardResultPrompt {
+  readonly kind: ResultPromptKind;
+  readonly gmOnly: boolean;
+  readonly title: string;
+  readonly hint: string;
+  readonly ideas: readonly string[];
 }
 
 interface RollCardBase {
@@ -64,6 +73,7 @@ interface RollCardBase {
   readonly hasNaturalEffectDisclosure: boolean;
   readonly gmIntrusion: boolean;
   readonly hasExceptionalResult: boolean;
+  readonly resultPrompt: RollCardResultPrompt | null;
   readonly skillName?: string;
   readonly skillRank?: string;
   readonly skillRankClass?: string;
@@ -274,6 +284,19 @@ function costDetailRows(result: RollResult, localize: Localize): readonly RollCa
   ];
 }
 
+/** Helper reminder shown under a Special Roll: what the table can do with this result. */
+function resultPromptPresentation(result: RollResult, localize: Localize): RollCardResultPrompt | null {
+  const keys = resultPromptKeys(result);
+  if (!keys) return null;
+  return {
+    kind: keys.kind,
+    gmOnly: keys.gmOnly,
+    title: localize(keys.titleKey),
+    hint: localize(keys.hintKey),
+    ideas: keys.ideaKeys.map((key) => localize(key))
+  };
+}
+
 function horrorModeDetailRows(result: RollResult, localize: Localize): readonly RollCardDetailEntry[] {
   const effect = result.naturalEffects.find(
     (candidate) =>
@@ -339,6 +362,7 @@ function baseCardData(result: RollResult, localize: Localize): RollCardBase {
     hasNaturalEffectDisclosure: visibleNaturalEffects.length > 0,
     gmIntrusion: naturalEffects.some((effect) => effect.isIntrusion),
     hasExceptionalResult: naturalEffects.length > 0,
+    resultPrompt: resultPromptPresentation(result, localize),
     ...(prepared.context.origin?.kind === "skill"
       ? {
           skillName: prepared.context.origin.name,

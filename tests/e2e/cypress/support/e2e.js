@@ -27,8 +27,8 @@ Cypress.Commands.add("loginAsGM", () => {
     cy.get('select[name="userid"]').select(gm.value, {force: true});
   });
 
-  // Foundry v14 refuses to join a user whose stored password is null, so the dev
-  // world is seeded with a known Gamemaster password (see scripts/seed-dev-world.mjs).
+  // The dev world is seeded with a hash of the configured GM password, blank by
+  // default (see scripts/seed-dev-world.mjs). Blank: leave the field empty.
   const gmPassword = Cypress.env("GM_PASSWORD");
   if (gmPassword) {
     cy.get('input[name="password"]').clear().type(gmPassword, {log: false});

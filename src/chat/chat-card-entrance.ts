@@ -19,10 +19,17 @@ export class ChatCardEntranceTracker {
   }
 }
 
+/** GM-facing helper text (e.g. GM Intrusion ideas) is stored in the public card but stripped for players. */
+export function removeGmOnlyContent(html: ParentNode, isGM: boolean): void {
+  if (isGM) return;
+  for (const element of html.querySelectorAll("[data-magnusarchives-gm-only]")) element.remove();
+}
+
 export function initializeChatCardEntrance(): ChatCardEntranceTracker {
   const tracker = new ChatCardEntranceTracker(game.messages);
   Hooks.on("renderChatMessageHTML", (message: ChatMessage, html: HTMLElement) => {
     tracker.mark(message, html);
+    removeGmOnlyContent(html, game.user.isGM);
   });
   return tracker;
 }

@@ -7,6 +7,19 @@ async function settle() {
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
 }
 
+/** z-index of the outermost positioned ancestor (or self) that sets one; that is what competes with the layer. */
+function stackingZ(element) {
+  let z = 0;
+  for (let node = element; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    const parentDisplay = node.parentElement ? getComputedStyle(node.parentElement).display : "";
+    // Flex and grid items honor z-index even when position is static.
+    const honorsZ = style.position !== "static" || /flex|grid/.test(parentDisplay);
+    if (honorsZ && style.zIndex !== "auto") z = Number(style.zIndex);
+  }
+  return z;
+}
+
 export default function register(quench) {
   quench.registerBatch(
     "magnusarchives.horror",
@@ -28,13 +41,14 @@ export default function register(quench) {
           const layer = document.getElementById(LAYER_ID);
           assert.exists(layer, "layer should be mounted on ready");
           const board = document.getElementById("board");
-          const ui = document.getElementById("interface");
           if (board) assert.strictEqual(board.nextElementSibling, layer, "layer should follow canvas#board");
-          if (ui) {
-            assert.isTrue(
-              Boolean(layer.compareDocumentPosition(ui) & Node.DOCUMENT_POSITION_FOLLOWING),
-              "#interface should paint after the layer"
-            );
+          // Foundry v14 puts #board after #interface in the DOM, so DOM order no longer decides
+          // paint order. Each visible UI piece must sit in a stacking context above the layer.
+          const layerZ = Number(getComputedStyle(layer).zIndex) || 0;
+          for (const id of ["sidebar", "hotbar", "scene-controls", "players", "scene-navigation"]) {
+            const element = document.getElementById(id);
+            if (!element) continue;
+            assert.isAbove(stackingZ(element), layerZ, `#${id} should paint above the layer`);
           }
           const style = getComputedStyle(layer);
           assert.equal(style.pointerEvents, "none");

@@ -29,6 +29,15 @@
           </ul>
         </details>
       {{/if}}
+      {{#if resultPrompt}}
+        <details class="roll-card-disclosure roll-card-prompt roll-card-prompt-{{resultPrompt.kind}}"{{#if resultPrompt.gmOnly}} data-magnusarchives-gm-only{{/if}}>
+          <summary>{{resultPrompt.title}}</summary>
+          <p class="roll-card-prompt-hint">{{resultPrompt.hint}}</p>
+          <ul class="roll-card-prompt-ideas">
+            {{#each resultPrompt.ideas as |idea|}}<li>{{idea}}</li>{{/each}}
+          </ul>
+        </details>
+      {{/if}}
     </section>
   {{/if}}
 

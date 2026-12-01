@@ -12,7 +12,7 @@ const trackerSource = readFileSync("src/applications/combat-tracker.ts", "utf8")
 describe("system UI assets", () => {
   it("uses packaged root-relative system paths for pause and turn marker artwork", () => {
     expect(SYSTEM_UI_ASSETS).toEqual({
-      gamePaused: "systems/magnusarchives/assets/ui/magnusgamepaused.webp",
+      gamePaused: "systems/magnusarchives/assets/ui/owl.svg",
       horrorBlood: "systems/magnusarchives/assets/ui/horror-blood.webp",
       lobby: "systems/magnusarchives/assets/magnuslobby.webp",
       turnMarker: "systems/magnusarchives/assets/ui/magnusturnmarker.webp"
@@ -30,7 +30,8 @@ describe("system UI assets", () => {
     expect(pauseSource).toContain("spin: false");
     expect(pauseSource).not.toContain('Hooks.on("renderPause"');
     expect(pauseStyles).toContain("#pause.magnusarchives-game-pause");
-    expect(pauseStyles).toContain("clip: rect(0, 0, 0, 0)");
+    // The owl logo has no text, so Foundry's "Game Paused" caption must stay visible.
+    expect(pauseStyles).not.toContain("figcaption");
     expect(mainSource).toContain("registerGamePause();");
   });
 

@@ -1,11 +1,13 @@
 /**
  * Prepares the local dev world so the Cypress + Quench suite can run unattended:
  *   - enables the `quench` module and this system's Quench test module
- *   - sets a known Gamemaster password, so `cy.loginAsGM()` can sign in
+ *   - sets the Gamemaster password from `gmPassword` (default: blank), so you and
+ *     `cy.loginAsGM()` can join without typing one
  *
  * Foundry v14 rejects any join for a user whose stored password is null
- * (`testPassword` throws and the request 401s), so the password has to be a real
- * pbkdf2 hash rather than simply cleared.
+ * (`testPassword` throws and the request 401s), so "no password" has to be a real
+ * pbkdf2 hash of the empty string rather than a cleared field. The join form posts
+ * `password: ""`, which then matches.
  *
  * Dev-world only. Foundry must be stopped, because LevelDB is single-writer.
  */
@@ -18,7 +20,7 @@ import {QUENCH_MODULE_ID, SYSTEM_ID} from "./lib/system-manifest.mjs";
 
 const WORLD_DATA = path.join(DATA_DIR, "worlds", SYSTEM_ID, "data");
 const MODULES_TO_ENABLE = ["quench", QUENCH_MODULE_ID];
-const GM_PASSWORD = config.gmPassword ?? "quench-dev";
+const GM_PASSWORD = config.gmPassword ?? "";
 
 // Matches Foundry v14's own hashPassword().
 function hashPassword(password, salt) {
@@ -69,7 +71,11 @@ await withDb("users", async (db) => {
     user.passwordSalt = salt;
     user.password = hashPassword(GM_PASSWORD, salt);
     await db.put(key, user);
-    console.log(`Set the dev password for Gamemaster "${user.name}".`);
+    console.log(
+      GM_PASSWORD
+        ? `Set the dev password for Gamemaster "${user.name}".`
+        : `Gamemaster "${user.name}" now joins with a blank password.`
+    );
     updated += 1;
   }
   if (!updated) console.warn("No Gamemaster user found — launch the world once, then re-run.");

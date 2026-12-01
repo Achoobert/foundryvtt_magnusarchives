@@ -472,6 +472,29 @@
     }
   }
 
+  .roll-card-prompt {
+    margin-top: 0.35rem;
+
+    .roll-card-prompt-hint {
+      margin: 0.38rem 0 0;
+      color: var(--magnusarchives-text-muted);
+      font-size: 0.74rem;
+      font-style: italic;
+    }
+
+    .roll-card-prompt-ideas {
+      margin: 0.3rem 0 0;
+      padding-left: 1.1rem;
+      color: var(--magnusarchives-text-primary);
+      font-size: 0.74rem;
+      line-height: 1.35;
+    }
+  }
+
+  .roll-card-prompt-intrusion > summary {
+    color: var(--magnusarchives-danger);
+  }
+
   .roll-card-detail-content {
     display: grid;
     gap: 0.42rem;

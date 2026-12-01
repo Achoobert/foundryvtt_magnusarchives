@@ -1,23 +1,9 @@
 #pause.magnusarchives-game-pause {
-  gap: 0;
-
+  // The owl logo carries no text, so Foundry's own "Game Paused" caption stays visible below it.
   img {
-    width: min(70vw, 34rem);
-    height: auto;
-    max-height: 8rem;
+    width: 8rem;
+    height: 8rem;
     object-fit: contain;
-  }
-
-  // The packaged artwork contains the visible GAME PAUSED text. Keep Foundry's caption for assistive technology.
-  figcaption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    filter: drop-shadow(0 0 0.6rem rgb(0 0 0 / 0.85));
   }
 }
